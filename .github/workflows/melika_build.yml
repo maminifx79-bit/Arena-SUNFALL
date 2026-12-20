@@ -58,32 +58,46 @@ jobs:
         env:
           SUNFALL_MELIKA_OUT: ${{ runner.temp }}/melika-A1
           MPFB2_REVISION: 232321450cb8f1090efb30dd70465c6749dc94d6
-        run: python -u scripts/authoring/build_melika_base.py
-      - name: Preserve A1 master and measurements on assigned branch
+        run: |
+          mkdir -p "$SUNFALL_MELIKA_OUT"
+          set +e
+          python -u scripts/authoring/build_melika_base.py > "$SUNFALL_MELIKA_OUT/build.log" 2>&1
+          result=$?
+          cat "$SUNFALL_MELIKA_OUT/build.log"
+          printf '%s\n' "$result" > "$SUNFALL_MELIKA_OUT/exit-status.txt"
+          exit "$result"
+      - name: Preserve A1 outputs and diagnostics on assigned branch
         if: always()
         env:
           OUTPUT_DIR: ${{ runner.temp }}/melika-A1
         run: |
           set -euo pipefail
-          if [[ ! -d "$OUTPUT_DIR" ]]; then exit 1; fi
+          mkdir -p "$OUTPUT_DIR"
           DEST=reports/authoring/melika/A1/${GITHUB_SHA}
           mkdir -p "$DEST" assets/masters/melika
-          if [[ -f "$OUTPUT_DIR/rig-report.json" ]]; then cp "$OUTPUT_DIR/rig-report.json" "$DEST/"; fi
+          cp -a "$OUTPUT_DIR/." "$DEST/"
           if [[ -f "$OUTPUT_DIR/melika-base-rigged.blend" ]]; then
             cp "$OUTPUT_DIR/melika-base-rigged.blend" assets/masters/melika/
-            cp "$OUTPUT_DIR/melika-base-rigged.blend" "$DEST/"
           fi
-          (cd "$DEST" && find . -type f -print0 | sort -z | xargs -0 -r sha256sum > sha256sums.txt)
-          if [[ -f "$DEST/rig-report.json" ]]; then
+          (cd "$DEST" && find . -type f ! -name sha256sums.txt -print0 | sort -z | xargs -0 -r sha256sum > sha256sums.txt)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+actions[bot]@users.noreply.github.com'
+          git add -- "$DEST"
+          if [[ -f assets/masters/melika/melika-base-rigged.blend ]]; then git add -- assets/masters/melika/melika-base-rigged.blend; fi
+          if [[ -f "$DEST/rig-report.json" && -f "$DEST/melika-base-rigged.blend" ]]; then
             bytes=$(stat -c %s "$DEST/melika-base-rigged.blend")
             sha=$(sha256sum "$DEST/melika-base-rigged.blend" | cut -d' ' -f1)
             printf '%s — A1 build → %s — %s bytes, SHA-256 %s\n' "$(date -u +%F)" "$DEST" "$bytes" "$sha" >> docs/JOURNAL.md
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add -- "$DEST" assets/masters/melika/melika-base-rigged.blend docs/JOURNAL.md
-            git commit -m "art: preserve Melika A1 rigged base"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            git add -- docs/JOURNAL.md
           else
-            echo "A1 report missing; retaining workflow failure." >&2
+            printf '%s — A1 failure evidence → %s — exit=%s\n' "$(date -u +%F)" "$DEST" "$(cat "$DEST/exit-status.txt" 2>/dev/null || echo no-exit-status)" >> docs/JOURNAL.md
+            git add -- docs/JOURNAL.md
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m "test: preserve Melika A1 output for ${GITHUB_SHA}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+          if [[ ! -f "$DEST/rig-report.json" ]]; then
+            echo "A1 report missing; failure output committed where available." >&2
             exit 1
           fi
