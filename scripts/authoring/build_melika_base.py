@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""A1 — create a real MPFB2 adult-female rigged base checkpoint in Blender 4.5.18.
+
+The pinned MPFB2 source checkout is supplied in SUNFALL_MPFB_ROOT. This produces a base only;
+clothes, weapons, semantic clips, approval and final quality qualification are later artifacts.
+"""
+import hashlib
+import json
+import os
+import sys
+from pathlib import Path
+
+import bpy
+
+ROOT = Path(__file__).resolve().parents[2]
+MPFB_ROOT = Path(os.environ["SUNFALL_MPFB_ROOT"]).resolve()
+OUT = Path(os.environ.get("SUNFALL_MELIKA_OUT", "/tmp/sunfall-melika-A1"))
+OUT.mkdir(parents=True, exist_ok=True)
+sys.path.insert(0, str(MPFB_ROOT / "src"))
+
+from mpfb.services.humanservice import HumanService  # noqa: E402
+from mpfb.services.targetservice import TargetService  # noqa: E402
+
+# Reset the file. MPFB's detailed_helpers=False excludes helper and joint marker geometry while loading,
+# rather than loading those meshes and deleting them later.
+bpy.ops.object.select_all(action="SELECT")
+bpy.ops.object.delete(use_global=False)
+info = TargetService.get_default_macro_info_dict()
+info["gender"] = 0.98
+info["age"] = 0.62  # adult, not a child preset
+# Keep neutral race defaults; this is a model control, not a real-world racial claim.
+scale_requested = 0.1003229
+body = HumanService.create_human(
+    mask_helpers=False,
+    detailed_helpers=False,
+    extra_vertex_groups=True,
+    feet_on_ground=True,
+    scale=scale_requested,
+    macro_detail_dict=info,
+)
+body.name = "Melika_Base"
+body.data.name = "Melika_BaseMesh"
+
+# Apply the actual adult feminine macro state before rigging; capture the resulting height and bake
+# a single uniform correction to exactly 1.70 m while keeping the feet on Z=0.
+bpy.context.view_layer.update()
+world_verts = [body.matrix_world @ v.co for v in body.data.vertices]
+min_z = min(v.z for v in world_verts)
+max_z = max(v.z for v in world_verts)
+height = max_z - min_z
+if height <= 0:
+    raise RuntimeError(f"Invalid generated body height: {height}")
+correction = 1.70 / height
+body.scale = (correction, correction, correction)
+body.location.z = -min_z * correction
+bpy.context.view_layer.objects.active = body
+body.select_set(True)
+bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+bpy.context.view_layer.update()
+
+# Inspect available MPFB standard rig file list and use the game-engine deform skeleton (no Rigify controls).
+rig = HumanService.add_builtin_rig(body, "game_engine", import_weights=True)
+if rig is None:
+    raise RuntimeError("MPFB2 game_engine rig creation returned no armature")
+rig.name = "Melika_Rig"
+rig.data.name = "Melika_GameEngineSkeleton"
+
+# Add real deform-chain bones to the generated skeleton. These are authoring joints for later actual hair/scarf
+# geometry, not fake mesh details; A3 must bind the authored surfaces to them.
+arm = rig.data
+bpy.context.view_layer.objects.active = rig
+bpy.ops.object.mode_set(mode="EDIT")
+edit = arm.edit_bones
+existing = {b.name for b in edit}
+root = edit.get("root") or edit.get("pelvis") or next(iter(edit))
+head_bone = edit.get("head") or max(edit, key=lambda b: b.head.z)
+
+# Anchor helper uses the measured 1.70 m body coordinate frame (Z up, X lateral, Y depth).
+def chain(prefix, start, direction, count, parent, length):
+    par = parent
+    p = start
+    for i in range(count):
+        name = f"{prefix}_{i+1:02d}"
+        if name in existing:
+            raise RuntimeError(f"Duplicate authored bone: {name}")
+        b = edit.new(name)
+        b.head = p
+        p = (p[0] + direction[0] * length, p[1] + direction[1] * length, p[2] + direction[2] * length)
+        b.tail = p
+        b.parent = par
+        b.use_connect = False
+        existing.add(name)
+        par = b
+
+# Four separated short hair locks, two scarf/cape falls and two weapon-holder/socket bones.
+for i, x in enumerate((-0.055, -0.018, 0.018, 0.055), 1):
+    chain(f"HairStrand{i}", (x, 0.015, 1.59), (x * 0.15, 0.10, -1.0), 3, head_bone, 0.035)
+for i, x in enumerate((-0.07, 0.07), 1):
+    chain(f"ScarfCape{i}", (x, 0.015, 1.48), (x * 0.10, 0.20, -1.0), 3, head_bone, 0.055)
+# Holder bones parented to the nearest named hand/wrist bones when available; fall back to root only
+# if the pinned game-engine skeleton has no hand names, and record the exact parent chosen.
+weapon_parents = []
+for side, sign in (("L", -1), ("R", 1)):
+    candidates = [b for b in edit if side.lower() in b.name.lower() and ("hand" in b.name.lower() or "wrist" in b.name.lower())]
+    parent = candidates[0] if candidates else root
+    weapon_parents.append({"side": side, "parent": parent.name})
+    b = edit.new(f"WeaponHolder_{side}")
+    b.head = (sign * 0.33, 0.0, 0.92)
+    b.tail = (sign * 0.42, 0.0, 0.92)
+    b.parent = parent
+    b.use_connect = False
+    existing.add(b.name)
+bpy.ops.object.mode_set(mode="OBJECT")
+
+# Decimate the body before garment/equipment authoring. Preserve face/hands by restricting simplification
+# to the torso/limbs interior via a vertex group; the report separately records region vertex and edge counts.
+# Region masks use normalized coordinates and are conservative; if the target or protected coverage fails,
+# abort rather than silently erode a focal region.
+protect = body.vertex_groups.new(name="A1_Protected_Face_Hands")
+face_ids, hand_ids = [], []
+for v in body.data.vertices:
+    co = body.matrix_world @ v.co
+    if co.z >= 1.42:
+        face_ids.append(v.index)
+    if 0.73 <= co.z <= 1.08 and abs(co.x) >= 0.26:
+        hand_ids.append(v.index)
+for idx in face_ids + hand_ids:
+    protect.add([idx], 1.0, "REPLACE")
+body.data.update()
+# Modifier's vertex-group protection reduces collapse locally; body geometry is measured from evaluated result.
+body_tris_source = sum(max(0, len(p.vertices) - 2) for p in body.data.polygons)
+dec = body.modifiers.new("A1_BodyBudget_Decimate", "DECIMATE")
+dec.decimate_type = "COLLAPSE"
+dec.ratio = min(1.0, 7200.0 / max(1, body_tris_source))
+dec.vertex_group = protect.name
+dec.invert_vertex_group = True
+bpy.context.view_layer.update()
+eval_obj = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+eval_mesh = eval_obj.to_mesh()
+triangles = sum(max(0, len(p.vertices) - 2) for p in eval_mesh.polygons)
+if not 6000 <= triangles <= 25000:
+    eval_obj.to_mesh_clear()
+    raise RuntimeError(f"A1 decimated body outside FULL body allocation 6,000..25,000 tris: {triangles}")
+# Validate protected focal vertex survival through evaluated geometry by nearest original coordinate.
+eval_coords = [eval_obj.matrix_world @ v.co for v in eval_mesh.vertices]
+def retained(ids, tolerance=0.035):
+    if not ids:
+        return 0.0
+    points = [body.matrix_world @ body.data.vertices[i].co for i in ids]
+    # Spatial grid bounds search, avoids quadratic all-pairs on the full mesh.
+    cell = tolerance
+    grid = {}
+    for p in eval_coords:
+        k = (round(p.x / cell), round(p.y / cell), round(p.z / cell))
+        grid.setdefault(k, []).append(p)
+    hit = 0
+    for p in points:
+        k = (round(p.x / cell), round(p.y / cell), round(p.z / cell))
+        near = [q for dx in (-1,0,1) for dy in (-1,0,1) for dz in (-1,0,1)
+                for q in grid.get((k[0]+dx,k[1]+dy,k[2]+dz), [])]
+        if near and min((p-q).length for q in near) <= tolerance:
+            hit += 1
+    return hit / len(points)
+face_retention = retained(face_ids)
+hands_retention = retained(hand_ids)
+eval_obj.to_mesh_clear()
+if face_ids and face_retention < 0.90:
+    raise RuntimeError(f"Face preservation below 90%: {face_retention:.4f}")
+if hand_ids and hands_retention < 0.90:
+    raise RuntimeError(f"Hand preservation below 90%: {hands_retention:.4f}")
+
+# Validate all original mesh vertices carry rig weights and record blended/unweighted ratios.
+armature_mod = next((m for m in body.modifiers if m.type == "ARMATURE"), None)
+if not armature_mod:
+    raise RuntimeError("MPFB2 rig did not attach an armature modifier")
+weighted = blended = 0
+for v in body.data.vertices:
+    influences = [g for g in v.groups if g.weight > 1e-6 and g.group < len(body.vertex_groups)
+                  and body.vertex_groups[g.group].name in {b.name for b in rig.data.bones}]
+    if influences:
+        weighted += 1
+    if len(influences) >= 2:
+        blended += 1
+unweighted_ratio = 1.0 - weighted / max(1, len(body.data.vertices))
+blended_ratio = blended / max(1, len(body.data.vertices))
+
+# Create a quiet neutral material so the base reads in A2; no textures or final art claim here.
+mat = bpy.data.materials.new("A1_Neutral_SkinScreen")
+mat.diffuse_color = (0.48, 0.24, 0.17, 1.0)
+mat.use_nodes = True
+bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+bsdf.inputs["Base Color"].default_value = (0.48, 0.24, 0.17, 1.0)
+if not body.data.materials:
+    body.data.materials.append(mat)
+
+bones = [{"name": b.name, "parent": b.parent.name if b.parent else None, "deform": b.use_deform}
+         for b in rig.data.bones]
+height_final = max((body.matrix_world @ v.co).z for v in body.data.vertices) - min((body.matrix_world @ v.co).z for v in body.data.vertices)
+body_tris_raw = sum(max(0, len(p.vertices)-2) for p in body.data.polygons)
+
+# Save editable master with live decimator and skin; export set is body + deform skeleton only.
+blend_path = OUT / "melika-base-rigged.blend"
+bpy.ops.wm.save_as_mainfile(filepath=str(blend_path), compress=True)
+report = {
+    "schema": "sunfall.melika.A1.v1",
+    "status": "PASS" if len(bones) >= 40 and unweighted_ratio <= 0.01 and blended_ratio >= 0.10 and 1.55 <= height_final <= 1.95 else "FAIL",
+    "route": "R3 MPFB2 generated CC0 base; owner amendment pending",
+    "source_revision": "232321450cb8f1090efb30dd70465c6749dc94d6",
+    "mpfb2_source_sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+    "mpfb2_addon_revision": os.environ.get("MPFB2_REVISION"),
+    "blender": bpy.app.version_string,
+    "creation_flags": {"detailed_helpers": False, "mask_helpers": False, "extra_vertex_groups": True, "scale_requested": scale_requested, "gender_macro": info["gender"], "age_macro": info["age"]},
+    "dimensions_m": {"height": height_final},
+    "baked_scale_correction": correction,
+    "feet_ground_z_m": min((body.matrix_world @ v.co).z for v in body.data.vertices),
+    "body_triangles_source": body_tris_raw,
+    "body_triangles_evaluated": triangles,
+    "body_decimation_ratio_requested": dec.ratio,
+    "face_protected_vertices": len(face_ids),
+    "hands_protected_vertices": len(hand_ids),
+    "face_retention_within_0_035m": face_retention,
+    "hands_retention_within_0_035m": hands_retention,
+    "joints": len(bones),
+    "bone_inventory": bones,
+    "weapon_holder_parents": weapon_parents,
+    "hair_chain_bones": [b["name"] for b in bones if b["name"].startswith("HairStrand")],
+    "scarf_chain_bones": [b["name"] for b in bones if b["name"].startswith("ScarfCape")],
+    "weighted_vertex_ratio": weighted / max(1, len(body.data.vertices)),
+    "blended_ratio": blended_ratio,
+    "unweighted_ratio": unweighted_ratio,
+    "editable_master": {"path": blend_path.name, "bytes": blend_path.stat().st_size,
+                         "sha256": hashlib.sha256(blend_path.read_bytes()).hexdigest()},
+    "limitations": ["no hair or scarf mesh yet; chain bones are authoring structure only", "no clothes or weapons", "not a qualified heroine", "no owner visual approval"],
+}
+(OUT / "rig-report.json").write_text(json.dumps(report, indent=2) + "\n")
+print(json.dumps(report, indent=2))
+if report["status"] != "PASS":
+    raise SystemExit("A1 hard checks did not pass")

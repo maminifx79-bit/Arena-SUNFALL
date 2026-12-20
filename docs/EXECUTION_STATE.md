@@ -3,7 +3,7 @@
 - Schema: `sunfall.execution-state.v1`
 - Branch: `arena/9538811e-arena-sunfall`
 - PRD: `docs/PRD.md` (registered and recovery-verified; do not repeat).
-- Current: **W1 CLOSED; W2 OPEN; R3 selected for W4 authoring; P1 Gate A is in progress but unqualified.**
+- Current: **W1 CLOSED; W2 OPEN; R3 selected; A1 rigged-base artifact in execution; no heroine qualification or P1 Gate A completion yet.**
 
 ## Verified
 
@@ -22,8 +22,8 @@
 
 ## Exact next action
 
-Use the preserved Blender checkpoint and measured source axis/bounds to clean helper/joint marker geometry, normalize height/ground/orientation, and add the first real authored rig/weighting in a new editable checkpoint. Investigate imported OBJ groups before deleting any geometry; preserve source-triangle lineage and verify ≥50% contribution. Then author/retarget distinct semantic actions and test export/harness offline. Do not claim P0, Gate A, or owner approval without their validators.
+Run `.github/workflows/melika_build.yml` on `arena/9538811e-arena-sunfall` for A1. It retrieves MPFB2 at the pinned revision, regenerates the adult-female base with helper/joint marker geometry excluded at creation, adds the MPFB2 game-engine rig and authored hair/scarf/weapon-holder chains, decimates before outfit authoring, validates protected face/hand regions and weights, then preserves `melika-base-rigged.blend` and `rig-report.json`. If A1 fails, fix the failure and rerun this workflow. On A1 PASS, start A2 captures next, then A3, A4, A5, A6, A7, A8 sequentially. Do not claim P0, Gate A, or owner approval without their validators.
 
-## Measurement follow-up
+## Measurement follow-up and delivery-storage risk
 
-Re-measure `.git` growth from the real Melika master when W4 completes. Recompute the active-set plan before retaining large outputs; keep at least 10,000,000 bytes headroom where feasible.
+Re-measure `.git` growth from the real Melika master at A5. The eventual FULL delivery is 71,303,168 bytes and cannot coexist as a normal Git blob in the active checkout alongside all masters under the 120,000,000-byte guard. At P9, decide storage by measured tests among: GitHub Release attachment with retry/backoff and chunked upload; lossless xz-chunked delivery plus verified deterministic rebuild recipe; or external durable storage only if the owner authorizes it. No route is pre-approved. Recompute the active-set plan before retaining large outputs; keep at least 10,000,000 bytes headroom where feasible.
