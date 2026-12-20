@@ -39,7 +39,7 @@ elif active_scene != scene:
 
 candidate_glb = os.path.join(OUT, "candidate-human.glb")
 print(f"Exporting screening derivative from scene {scene.name!r}", flush=True)
-bpy.ops.export_scene.gltf(filepath=candidate_glb, export_format="GLB", export_scenes=False)
+bpy.ops.export_scene.gltf(filepath=candidate_glb, export_format="GLB", use_selection=False)
 if not os.path.isfile(candidate_glb) or os.path.getsize(candidate_glb) == 0:
     raise RuntimeError("Blender export did not produce a GLB")
 with open(candidate_glb, "rb") as f:
