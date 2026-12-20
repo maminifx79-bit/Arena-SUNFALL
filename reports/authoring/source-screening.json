@@ -1,0 +1,52 @@
+{
+  "schema": "sunfall.source-screening.v1",
+  "status": "NO_QUALIFIED_CANDIDATE",
+  "purpose": "bounded source and rig screening; evidence-backed, not owner approval",
+  "screened_candidates": [
+    {
+      "id": "SRC_TERA_HUMAN_01",
+      "source_url": "https://github.com/Quaternius/TeraMisc/tree/ac52f3cd69be1fdaa656457a9fd9384869ac7ebe/blender/character/human/character.blend",
+      "source_revision": "ac52f3cd69be1fdaa656457a9fd9384869ac7ebe",
+      "source_path": "assets/sources/tera-human/character.blend",
+      "original_bytes": 691472,
+      "original_sha256": "1e65587e882684dbf9b2327377f84b999a5c4a343cdcf0ea0a660e5fd8d452dc",
+      "license": "CC-BY-SA-3.0",
+      "license_evidence": "assets/sources/tera-human/LICENSE_NOTES.txt",
+      "screen_evidence": "reports/feasibility/c92d84db615d8b643a70f11dda2d2978a105a15c/candidate/candidate-screen.json",
+      "vertices": 64,
+      "polygons": 48,
+      "bones": 7,
+      "materials": 1,
+      "native_actions": ["OriginalAction", "WalkAction"],
+      "hard_floor_result": "FAIL",
+      "reason": "fails geometry density, >=40 joints, >=5 FULL materials; visibly coarse and not a heroine",
+      "runtime_cost_full_lite": "NOT_MEASURED"
+    },
+    {
+      "id": "SRC_MPFB2_BASE_01",
+      "source_url": "https://github.com/makehumancommunity/mpfb2/tree/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/3dobjs/base.obj",
+      "source_revision": "232321450cb8f1090efb30dd70465c6749dc94d6",
+      "source_path": "src/mpfb/data/3dobjs/base.obj",
+      "original_bytes": 1749303,
+      "original_sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+      "license": "CC0-1.0 (bundled graphical asset class)",
+      "license_evidence": "https://github.com/makehumancommunity/mpfb2/blob/232321450cb8f1090efb30dd70465c6749dc94d6/LICENSE.ASSETS.md",
+      "vertices": 19158,
+      "faces": 18486,
+      "bones": 0,
+      "materials": 0,
+      "native_actions": [],
+      "hard_floor_result": "FAIL_AS_READY_SOURCE",
+      "reason": "OBJ does not establish rig, materials, UV integrity, silhouette measurements, or clips; generated-base route would require owner amendment under PRD 7.3 and >=50% source triangle contribution under 7.4",
+      "runtime_cost_full_lite": "NOT_MEASURED"
+    }
+  ],
+  "selection": null,
+  "owner_approval": false,
+  "gates": {
+    "P0_master_scale_archive_proof": "PARTIAL_2MB_REAL_BLEND_ONLY",
+    "P0_complete_heroine_payload_budget": "OPEN_NO_QUALIFIED_AUTHORED_HERO",
+    "P1_gate_a": "BLOCKED_NO_QUALIFIED_SOURCE_ROUTE"
+  },
+  "limitation": "No heroine runtime cost, quality floor, or final gate is claimed."
+}
