@@ -1,0 +1,7 @@
+# Execution journal
+
+- 2026-12-20 — W1 storage envelope — `reports/feasibility/storage/scale-transport.json` — derived a 48.0 MB planning envelope (32 MB editable .blend + 12 MB packed 2K albedo/normal/ORM + 4 MB twin weapon GLBs); actual Melika size remains a re-measurement at W4.
+- 2026-12-20 — W1 Release route — temporary release upload of exact 48,000,000-byte deterministic TRANSPORT_FIXTURE failed with uploads.github.com EOF; release and tag deleted; no Release asset retrieval occurred.
+- 2026-12-20 — W1 normal-Git fallback — commit `4f98ac0ee2300421bdf3fb9102fe1a4746a908e2`, isolated branch clone recovered 48,000,000 bytes in 2.003 s plus 0.099 s object extraction, exact SHA-256 and byte comparison PASS; `.git` 49,959,065 bytes; full active checkout 112,727,117 bytes.
+- 2026-12-20 — W1 cleanup — removed transport fixture from active tree in follow-up commit; its ~48 MB object remains in permanent branch history. Pre-cleanup local project footprint 118,073,123 bytes was under the 120,000,000-byte guard but lacked desired 10 MB margin; hydrate/retain a compact active set.
+- 2026-12-20 — W3 route lookup — queried GitHub for the named Quaternius/KayKit packages; candidate repository slugs `Quaternius/Ultimate-Modular-Characters`, `Quaternius/Ultimate-Characters`, and `KayKit/Character-Pack` each returned HTTP 404. This proves only those guessed repository paths unreachable, not that the commercial/free asset packs are unavailable; use verified canonical source URLs and pinned package bytes next.
