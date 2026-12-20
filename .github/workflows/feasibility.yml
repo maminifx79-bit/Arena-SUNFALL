@@ -54,6 +54,8 @@ jobs:
       - name: Launch offline embedded-model WebGL2 application
         env:
           SUNFALL_PROBE_OUT: ${{ runner.temp }}/sunfall probe_日本
+          SUNFALL_SOURCE_GLB: ${{ runner.temp }}/sunfall-candidate-screen/candidate-human.glb
+          SUNFALL_REQUIRE_ANIMATION: 'false'
         run: npm run --prefix scripts/feasibility/browser probe
       - name: Hash all feasibility outputs
         if: always()

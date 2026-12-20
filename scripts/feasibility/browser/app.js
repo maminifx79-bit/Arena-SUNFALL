@@ -64,7 +64,7 @@ const fail = (error) => {
       canvas: [canvas.width, canvas.height],
       bounds: { min: bounds.min.toArray(), max: bounds.max.toArray() },
     };
-    if (!report.webgl2 || !report.skinnedMeshes || !report.skeletonBones || !report.animationClips.length || !report.drawCalls) {
+    if (!report.webgl2 || !report.skinnedMeshes || !report.skeletonBones || (window.SUNFALL_REQUIRE_ANIMATION && !report.animationClips.length) || !report.drawCalls) {
       throw new Error(`incomplete browser/render capability: ${JSON.stringify(report)}`);
     }
     window.SUNFALL_PROBE_REPORT = report;

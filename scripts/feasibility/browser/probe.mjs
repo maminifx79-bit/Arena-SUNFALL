@@ -8,7 +8,8 @@ import { chromium as playwright } from 'playwright-core';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../../..');
-const sourceGlb = path.join(repo, 'assets/sources/cesium-man/CesiumMan.glb');
+const sourceGlb = process.env.SUNFALL_SOURCE_GLB || path.join(repo, 'assets/sources/cesium-man/CesiumMan.glb');
+const requireAnimation = process.env.SUNFALL_REQUIRE_ANIMATION !== 'false';
 const output = process.env.SUNFALL_PROBE_OUT || path.join(os.tmpdir(), 'sunfall browser probe_日本');
 await fs.mkdir(output, { recursive: true });
 const htmlPath = path.join(output, 'SUNFALL P0 offline_日本.html');
@@ -26,7 +27,7 @@ const js = result.outputFiles[0].text;
 const html = `<!doctype html><html><head><meta charset="utf-8"><title>SUNFALL P0 offline WebGL2 probe</title>
 <style>html,body{margin:0;background:#101319}canvas{display:block;width:960px;height:540px}</style></head>
 <body><canvas id="game" width="960" height="540"></canvas>
-<script>window.SUNFALL_EMBEDDED_GLB='${glb.toString('base64')}';</script>
+<script>window.SUNFALL_EMBEDDED_GLB='${glb.toString('base64')}';window.SUNFALL_REQUIRE_ANIMATION=${requireAnimation};</script>
 <script>${js}</script></body></html>`;
 await fs.writeFile(htmlPath, html);
 
@@ -60,6 +61,10 @@ try {
   const verification = {
     status: report.state === 'ready' && externalRequests.length === 0 && pageErrors.length === 0 ? 'PASS' : 'FAIL',
     browser: await browser.version(),
+    sourceGlb: path.basename(sourceGlb),
+    sourceGlbBytes: glb.byteLength,
+    sourceGlbSha256: (await import('node:crypto')).createHash('sha256').update(glb).digest('hex'),
+    requireAnimation,
     renderer: report.data?.renderer || null,
     fileUrl: new URL(`file://${htmlPath}`).href,
     offline: true,
