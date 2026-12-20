@@ -1,0 +1,119 @@
+Opening source with Blender 4.5.18 LTS: /home/runner/work/Arena-SUNFALL/Arena-SUNFALL/assets/sources/tera-human/character.blend
+Read blend: "/home/runner/work/Arena-SUNFALL/Arena-SUNFALL/assets/sources/tera-human/character.blend"
+Warning: region type 4 missing in space type "Info" (id: 7) - removing region
+Opened source; scenes=3 objects=21 actions=2
+Rendering scene='Attack' mesh_objects=1 vertices=64 polygons=48 bounds=[8.0, 4.400000095367432, 17.70298957824707]
+{
+  "status": "INSPECTED",
+  "blender": "4.5.18 LTS",
+  "source": "assets/sources/tera-human/character.blend",
+  "source_sha256": "1e65587e882684dbf9b2327377f84b999a5c4a343cdcf0ea0a660e5fd8d452dc",
+  "license": "CC-BY-SA-3.0",
+  "scene_count": 3,
+  "scenes": [
+    {
+      "name": "Attack",
+      "mesh_objects": 1,
+      "armatures": 1,
+      "vertices": 64,
+      "polygons": 48,
+      "materials": [
+        "Character"
+      ],
+      "bones": [
+        "Arm_Left",
+        "Arm_Right",
+        "Body",
+        "Cape",
+        "Head",
+        "Leg_Left",
+        "Leg_Right"
+      ]
+    },
+    {
+      "name": "Original",
+      "mesh_objects": 1,
+      "armatures": 1,
+      "vertices": 64,
+      "polygons": 48,
+      "materials": [
+        "Character"
+      ],
+      "bones": [
+        "Arm_Left",
+        "Arm_Right",
+        "Body",
+        "Cape",
+        "Head",
+        "Leg_Left",
+        "Leg_Right"
+      ]
+    },
+    {
+      "name": "Walk",
+      "mesh_objects": 1,
+      "armatures": 1,
+      "vertices": 64,
+      "polygons": 48,
+      "materials": [
+        "Character"
+      ],
+      "bones": [
+        "Arm_Left",
+        "Arm_Right",
+        "Body",
+        "Cape",
+        "Head",
+        "Leg_Left",
+        "Leg_Right"
+      ]
+    }
+  ],
+  "selected_scene": "Attack",
+  "bounds_min": [
+    -4.0,
+    -2.200000047683716,
+    0.0
+  ],
+  "bounds_max": [
+    4.0,
+    2.200000047683716,
+    17.70298957824707
+  ],
+  "dimensions": [
+    8.0,
+    4.400000095367432,
+    17.70298957824707
+  ],
+  "mesh_objects": [
+    "Player.002"
+  ],
+  "armatures": [
+    {
+      "name": "Armature.002",
+      "bones": 7
+    }
+  ],
+  "actions": [
+    {
+      "name": "OriginalAction",
+      "frames": [
+        0.0,
+        10.0
+      ],
+      "fcurves": 70
+    },
+    {
+      "name": "WalkAction",
+      "frames": [
+        0.0,
+        20.0
+      ],
+      "fcurves": 30
+    }
+  ],
+  "image": "candidate-human.png",
+  "limitation": "Screening render only; no heroine-quality or animation-semantic approval implied."
+}
+Starting read-only preview render
+Couldn't open libEGL.so.1: libEGL.so.1: cannot open shared object file: No such file or directory
