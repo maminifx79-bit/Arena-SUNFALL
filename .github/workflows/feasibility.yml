@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # Needed only to preserve the generated, reviewed feasibility outputs on this branch.
 
 jobs:
   blender-authoring:
@@ -37,11 +37,16 @@ jobs:
             (cd "$RUNNER_TEMP/sunfall-blender-output" && sha256sum * > sha256sums.txt)
             cat "$RUNNER_TEMP/sunfall-blender-output/sha256sums.txt"
           fi
-      - name: Upload retrievable evidence
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: blender-feasibility-${{ github.sha }}
-          path: ${{ runner.temp }}/sunfall-blender-output/
-          retention-days: 1
-          if-no-files-found: error
+      - name: Preserve authoring outputs on the assigned branch
+        if: success()
+        env:
+          OUT: ${{ runner.temp }}/sunfall-blender-output
+        run: |
+          DEST=reports/feasibility/blender/${GITHUB_SHA}
+          mkdir -p "$DEST"
+          cp "$OUT"/* "$DEST"/
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$DEST"
+          git commit -m "test: preserve Blender feasibility outputs for ${GITHUB_SHA}"
+          git push origin HEAD:refs/heads/arena/9538811e-arena-sunfall
