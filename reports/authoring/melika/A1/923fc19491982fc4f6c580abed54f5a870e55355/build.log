@@ -1,0 +1,23 @@
+Log config does not exist. Creating empty template.
+Will rewrite log config /home/runner/work/_temp/mpfb-user-data/mpfb/config/log_levels.json
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] services.locationservice ...............: Creating relevant directory: /home/runner/work/_temp/mpfb-user-data/mpfb/data
+[INFO ] services.locationservice ...............: Creating relevant directory: /home/runner/work/_temp/mpfb-user-data/mpfb/cache
+[INFO ] mpfb.init ..............................: Build info FROM_SOURCE
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+OBJ import of 'base.obj' took 12.62 ms
+Traceback (most recent call last):
+  File "/home/runner/work/Arena-SUNFALL/Arena-SUNFALL/scripts/authoring/build_melika_base.py", line 184, in <module>
+    raise RuntimeError(f"Hand preservation below 90%: {hands_retention:.4f}")
+RuntimeError: Hand preservation below 90%: 0.4441
+Error: Not freed memory blocks: 66340, total unfreed memory 17.215061 MB
+Freeing memory after the leak detector has run. This can happen when using static variables in C++ that are defined outside of functions. To fix this error, use the 'construct on first use' idiom.
+Freeing memory after the leak detector has run. This can happen when using static variables in C++ that are defined outside of functions. To fix this error, use the 'construct on first use' idiom.
+Freeing memory after the leak detector has run. This can happen when using static variables in C++ that are defined outside of functions. To fix this error, use the 'construct on first use' idiom.
+Freeing memory after the leak detector has run. This can happen when using static variables in C++ that are defined outside of functions. To fix this error, use the 'construct on first use' idiom.
+Freeing memory after the leak detector has run. This can happen when using static variables in C++ that are defined outside of functions. To fix this error, use the 'construct on first use' idiom.
+Freeing memory after the leak detector has run. This can happen when using static variables in C++ that are defined outside of functions. To fix this error, use the 'construct on first use' idiom.
+Freeing memory after the leak detector has run. This can happen when using static variables in C++ that are defined outside of functions. To fix this error, use the 'construct on first use' idiom.
+Freeing memory after the leak detector has run. This can happen when using static variables in C++ that are defined outside of functions. To fix this error, use the 'construct on first use' idiom.
+Freeing memory after the leak detector has run. This can happen when using static variables in C++ that are defined outside of functions. To fix this error, use the 'construct on first use' idiom.

@@ -24,3 +24,4 @@
 2026-12-20 — A1 failure evidence → reports/authoring/melika/A1/3d764b8e60be638843337385d5b8c9f1bd406c83 — exit=1
 - 2026-12-20 — A1 third run — `reports/authoring/melika/A1/3d764b8e60be638843337385d5b8c9f1bd406c83/build.log` — extension-path shim passed, but UiService then needed an addon preference unavailable in headless `bpy`; next run supplies MPFB's documented default preference values plus isolated user-data path before registration.
 - 2026-12-20 — A1 fourth run diagnostic action — run `50653170239` remained in build step without stage progress and was canceled to avoid a blind wait; added flushed stage markers around MPFB registration, generation, rigging, decimation, and save so the next hosted run localizes the hang rather than repeating an opaque long wait.
+- 2026-12-20 — A1 fifth run evidence — `reports/authoring/melika/A1/923fc19491982fc4f6c580abed54f5a870e55355` — run canceled while the script remained in the build step; no rig report was produced.
