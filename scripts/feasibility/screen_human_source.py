@@ -8,7 +8,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SOURCE = os.path.join(ROOT, "assets/sources/tera-human/character.blend")
 OUT = os.path.abspath(os.environ.get("SUNFALL_CANDIDATE_OUT", "candidate-screen"))
 os.makedirs(OUT, exist_ok=True)
+print(f"Opening source with Blender {bpy.app.version_string}: {SOURCE}", flush=True)
 bpy.ops.wm.open_mainfile(filepath=SOURCE)
+print(f"Opened source; scenes={len(bpy.data.scenes)} objects={len(bpy.data.objects)} actions={len(bpy.data.actions)}", flush=True)
 
 scenes = []
 for scene in bpy.data.scenes:
@@ -54,7 +56,7 @@ scene.display.shading.show_shadows = True
 scene.display.shading.show_cavity = True
 scene.display.shading.cavity_type = "BOTH"
 scene.render.filepath = os.path.join(OUT, "candidate-human.png")
-bpy.ops.render.render(write_still=True, scene=scene.name)
+print(f"Rendering scene={scene.name!r} mesh_objects={len(mesh_objects)} vertices={sum(len(o.data.vertices) for o in mesh_objects)} polygons={sum(len(o.data.polygons) for o in mesh_objects)} bounds={list(extent)}", flush=True)
 
 report = {
     "status": "INSPECTED",
@@ -74,6 +76,21 @@ report = {
     "image": os.path.basename(scene.render.filepath),
     "limitation": "Screening render only; no heroine-quality or animation-semantic approval implied.",
 }
-with open(os.path.join(OUT, "candidate-screen.json"), "w") as f:
+report_path = os.path.join(OUT, "candidate-screen.json")
+with open(report_path, "w") as f:
     json.dump(report, f, indent=2)
-print(json.dumps(report, indent=2))
+print(json.dumps(report, indent=2), flush=True)
+print("Starting read-only preview render", flush=True)
+try:
+    bpy.ops.render.render(write_still=True, scene=scene.name)
+    report["render_status"] = "PASS"
+except Exception as exc:
+    report["render_status"] = "FAIL"
+    report["render_error"] = repr(exc)
+    with open(report_path, "w") as f:
+        json.dump(report, f, indent=2)
+    raise
+report["status"] = "PASS"
+with open(report_path, "w") as f:
+    json.dump(report, f, indent=2)
+print("Preview render completed", flush=True)

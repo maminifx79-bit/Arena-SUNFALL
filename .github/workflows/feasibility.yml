@@ -35,7 +35,16 @@ jobs:
       - name: Inspect and render licensed human-source candidate
         env:
           SUNFALL_CANDIDATE_OUT: ${{ runner.temp }}/sunfall-candidate-screen
-        run: python scripts/feasibility/screen_human_source.py
+        run: |
+          mkdir -p "$SUNFALL_CANDIDATE_OUT"
+          ulimit -c 0
+          set +e
+          python -u scripts/feasibility/screen_human_source.py > "$SUNFALL_CANDIDATE_OUT/screen.log" 2>&1
+          code=$?
+          printf '%s\n' "$code" > "$SUNFALL_CANDIDATE_OUT/exit-status.txt"
+          cat "$SUNFALL_CANDIDATE_OUT/screen.log"
+          echo "candidate_screen_exit=$code"
+          exit 0
       - name: Set up pinned Node.js for offline browser probe
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -59,7 +68,7 @@ jobs:
             cat "$dir/sha256sums.txt"
           done
       - name: Preserve authoring outputs on the assigned branch
-        if: success()
+        if: always()
         env:
           BLENDER_OUT: ${{ runner.temp }}/sunfall-blender-output
           CANDIDATE_OUT: ${{ runner.temp }}/sunfall-candidate-screen
@@ -67,11 +76,16 @@ jobs:
         run: |
           DEST=reports/feasibility/${GITHUB_SHA}
           mkdir -p "$DEST/blender" "$DEST/candidate" "$DEST/browser"
-          cp "$BLENDER_OUT"/* "$DEST/blender"/
-          cp "$CANDIDATE_OUT"/* "$DEST/candidate"/
-          cp "$BROWSER_OUT"/* "$DEST/browser"/
+          cp -a "$BLENDER_OUT/." "$DEST/blender/"
+          cp -a "$CANDIDATE_OUT/." "$DEST/candidate/"
+          cp -a "$BROWSER_OUT/." "$DEST/browser/"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- "$DEST"
           git commit -m "test: preserve Blender feasibility outputs for ${GITHUB_SHA}"
           git push origin HEAD:refs/heads/arena/9538811e-arena-sunfall
+      - name: Report candidate inspection result after preserving evidence
+        if: always()
+        env:
+          CANDIDATE_OUT: ${{ runner.temp }}/sunfall-candidate-screen
+        run: test "$(cat "$CANDIDATE_OUT/exit-status.txt")" = 0
