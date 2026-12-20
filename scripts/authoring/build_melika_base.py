@@ -21,6 +21,12 @@ sys.path.insert(0, str(MPFB_ROOT / "src"))
 # Initialize MPFB's registered Blender properties/services before direct service use; importing a package
 # without register() leaves its contextual metadata unset and fails inside LogService.
 import mpfb  # noqa: E402
+# The addon is source-loaded for this deterministic headless run, not installed into Blender's extension
+# repository; MPFB's location service still asks Blender for an extension-owned user directory. Supply a
+# private, isolated user-data path for package name `mpfb` instead of invoking the extension registry.
+mpfb_user_path = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "mpfb-user-data"
+mpfb_user_path.mkdir(parents=True, exist_ok=True)
+bpy.utils.extension_path_user = lambda package, *args, **kwargs: str(mpfb_user_path / str(package))
 mpfb.register()
 from mpfb.services.humanservice import HumanService  # noqa: E402
 from mpfb.services.targetservice import TargetService  # noqa: E402

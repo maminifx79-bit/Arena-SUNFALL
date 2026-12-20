@@ -20,3 +20,4 @@
 2026-12-20 — A1 failure evidence → reports/authoring/melika/A1/447f7577924f0b4a586887523baecf16416d2e63 — exit=1
 - 2026-12-20 — A1 first Blender error recovered from preserved run `50646052203` — `reports/authoring/melika/A1/447f7577924f0b4a586887523baecf16416d2e63/build.log` — direct MPFB service imports failed because `MPFB_CONTEXTUAL_INFORMATION` remained `None`; registered MPFB add-on before importing services and rerun.
 2026-12-20 — A1 failure evidence → reports/authoring/melika/A1/1b3998258cfa5499a0f8d55f3bcaa6d9395bde2b — exit=no-exit-status
+- 2026-12-20 — A1 second run — run `50646231528` reached 60-minute timeout; preserved trace shows MPFB2 `register()` failed because Blender `extension_path_user` rejected source-loaded package name `mpfb` as not an extension. Override only the addon user-data directory to an isolated runner-temp path, then rerun; no source or project permissions bypassed.
