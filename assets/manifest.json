@@ -69,7 +69,7 @@
         "Blender 4.5.18 LTS"
       ],
       "git_path": "assets/sources/mpfb2-base/base.obj",
-      "git_commit": "ab54119",
+      "git_commit": "1c5df4b6d654160718f82e4564ba6872fe4508fd",
       "edition": null,
       "runtime_references": [],
       "editable_master": false,
@@ -78,7 +78,9 @@
         "checkpoint": null,
         "method": "pinned GitHub codeload archive extract, exact byte count and SHA-256 verified"
       },
-      "readiness": "UNQUALIFIED_GENERATED_BASE_CANDIDATE"
+      "readiness": "UNQUALIFIED_GENERATED_BASE_CANDIDATE",
+      "editable_master_git_path": "reports/feasibility/1c5df4b6d654160718f82e4564ba6872fe4508fd/mpfb/mpfb-base-import.blend",
+      "editable_master_git_commit": "a10dc9666ef1361c7b7d2fbd9949be3a21804581"
     },
     {
       "id": "SRC_KAYKIT_ROGUE_01",
@@ -96,7 +98,7 @@
         "GLB 2.0 parser (Python stdlib)"
       ],
       "git_path": "assets/sources/kaykit-adventurers/Rogue.glb",
-      "git_commit": "ab54119",
+      "git_commit": "1c5df4b6d654160718f82e4564ba6872fe4508fd",
       "edition": null,
       "runtime_references": [],
       "editable_master": false,
@@ -122,7 +124,7 @@
       "recipe": "xz -d -c assets/sources/quaternius-ual/UAL1_Standard.fbx.xz > /tmp/UAL1_Standard.fbx; verify original 24908124 bytes and SHA-256 before retarget",
       "tool_versions": [],
       "git_path": "assets/sources/quaternius-ual/UAL1_Standard.fbx.xz",
-      "git_commit": null,
+      "git_commit": "1c5df4b6d654160718f82e4564ba6872fe4508fd",
       "edition": null,
       "runtime_references": [],
       "editable_master": false,

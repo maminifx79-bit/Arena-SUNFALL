@@ -15,14 +15,14 @@
 ## Current gates
 
 - W2: complete character FULL/LITE payload model still requires an actual complete authored pack; no synthetic-only acceptance.
-- W3: bounded slate scored and R3 selected; its appearance/rig/retarget/budget are not yet demonstrated. Amendment status is `OWNER_DELEGATED_AMENDMENT_PENDING`, not ratified.
-- W4: first Blender import/report script `scripts/feasibility/screen_mpfb_base.py` added to hosted feasibility workflow. It preserves a real editable imported MPFB base master and exact geometry/UV/bounds measurements; it does not yet build Melika, clothing/equipment, a rig, or clips.
+- W3: four-route slate scored and R3 selected; see source comparison. Amendment status is `OWNER_DELEGATED_AMENDMENT_PENDING`, not ratified.
+- W4 started with hosted run `50644978290` PASS on source commit `1c5df4b6d654160718f82e4564ba6872fe4508fd`. Preserved editable imported MPFB base master: `reports/feasibility/1c5df4b6d654160718f82e4564ba6872fe4508fd/mpfb/mpfb-base-import.blend` (897,955 bytes, SHA-256 `0b8f456d9eeb04c943afed306dc6387ae84f72abc41475ccad67d03a5418aaa9`). Measurements: 19,158 vertices, 18,486 polygons, 36,972 fan-estimate tris, 73,944 UV loop entries, 0 materials, 0 joints; imported height 16.9455 source units implies 0.1003229 scale and +0.8478 m ground offset to reach 1.70 m. This is an editable base-only checkpoint, not authored Melika or a qualified/approved hero.
 - W5–W8: actual 23-clip heroine, FULL/LITE exports/budgets, keyboard inspection harness, real captures and clean rebuild recovery are open.
 - Gate B (composed room/exterior, matched builds, owner visual approval) remains open by design.
 
 ## Exact next action
 
-Push and run the updated `Feasibility probes` workflow; inspect `reports/feasibility/<workflow-source-sha>/mpfb/mpfb-source-screen.json` and editable `.blend`. Then use measured Blender axis/bounds/UV data to normalize the CC0 source and author the UAL-compatible rig with real skinned cloth/hair chains. Preserve all exact lineage; verify ≥50% registered source-triangle contribution before qualifying. Next build distinct, non-alias semantic actions and test the export/harness offline. Do not claim P0, Gate A, or owner approval without their validators.
+Use the preserved Blender checkpoint and measured source axis/bounds to clean helper/joint marker geometry, normalize height/ground/orientation, and add the first real authored rig/weighting in a new editable checkpoint. Investigate imported OBJ groups before deleting any geometry; preserve source-triangle lineage and verify ≥50% contribution. Then author/retarget distinct semantic actions and test export/harness offline. Do not claim P0, Gate A, or owner approval without their validators.
 
 ## Measurement follow-up
 
