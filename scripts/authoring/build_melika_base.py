@@ -139,15 +139,20 @@ bpy.ops.object.mode_set(mode="OBJECT")
 # to the torso/limbs interior via a vertex group; the report separately records region vertex and edge counts.
 # Region masks use normalized coordinates and are conservative; if the target or protected coverage fails,
 # abort rather than silently erode a focal region.
+# Use MPFB anatomical influence groups as the focal masks; the former broad coordinate masks
+# mislabeled arm/torso vertices as hands and protected too little actual hand topology.
+body_groups = {g.name: g.index for g in body.vertex_groups}
+def semantic_vertices(names):
+    group_ids = {body_groups[n] for n in names if n in body_groups}
+    return {v.index for v in body.data.vertices
+            if any(g.group in group_ids and g.weight > 0.05 for g in v.groups)}
+face_ids = semantic_vertices(("head", "neck"))
+hand_ids = semantic_vertices(("LeftHand", "RightHand", "LeftFinger", "RightFinger",
+                              "l-hand", "r-hand", "l-finger", "r-finger"))
+if not face_ids or not hand_ids:
+    raise RuntimeError(f"MPFB anatomical masks missing: face={len(face_ids)} hands={len(hand_ids)}; groups={sorted(body_groups)}")
 protect = body.vertex_groups.new(name="A1_Protected_Face_Hands")
-face_ids, hand_ids = [], []
-for v in body.data.vertices:
-    co = body.matrix_world @ v.co
-    if co.z >= 1.42:
-        face_ids.append(v.index)
-    if 0.73 <= co.z <= 1.08 and abs(co.x) >= 0.26:
-        hand_ids.append(v.index)
-for idx in face_ids + hand_ids:
+for idx in face_ids | hand_ids:
     protect.add([idx], 1.0, "REPLACE")
 body.data.update()
 # Modifier's vertex-group protection reduces collapse locally; body geometry is measured from evaluated result.
