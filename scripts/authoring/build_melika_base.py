@@ -27,6 +27,10 @@ import mpfb  # noqa: E402
 mpfb_user_path = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "mpfb-user-data"
 mpfb_user_path.mkdir(parents=True, exist_ok=True)
 bpy.utils.extension_path_user = lambda package, *args, **kwargs: str(mpfb_user_path / str(package))
+# In headless bpy there is no UI add-on preference collection. Supply only MPFB's documented default
+# preferences plus the isolated user-data path; all asset generation and rig APIs remain upstream.
+_headless_preferences = {"mpfb_user_data": str(mpfb_user_path / "mpfb")}
+mpfb.get_preference = lambda name: _headless_preferences.get(name)
 mpfb.register()
 from mpfb.services.humanservice import HumanService  # noqa: E402
 from mpfb.services.targetservice import TargetService  # noqa: E402

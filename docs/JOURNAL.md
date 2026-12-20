@@ -22,3 +22,4 @@
 2026-12-20 — A1 failure evidence → reports/authoring/melika/A1/1b3998258cfa5499a0f8d55f3bcaa6d9395bde2b — exit=no-exit-status
 - 2026-12-20 — A1 second run — run `50646231528` reached 60-minute timeout; preserved trace shows MPFB2 `register()` failed because Blender `extension_path_user` rejected source-loaded package name `mpfb` as not an extension. Override only the addon user-data directory to an isolated runner-temp path, then rerun; no source or project permissions bypassed.
 2026-12-20 — A1 failure evidence → reports/authoring/melika/A1/3d764b8e60be638843337385d5b8c9f1bd406c83 — exit=1
+- 2026-12-20 — A1 third run — `reports/authoring/melika/A1/3d764b8e60be638843337385d5b8c9f1bd406c83/build.log` — extension-path shim passed, but UiService then needed an addon preference unavailable in headless `bpy`; next run supplies MPFB's documented default preference values plus isolated user-data path before registration.
