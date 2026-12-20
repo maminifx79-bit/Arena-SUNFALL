@@ -106,6 +106,7 @@ jobs:
   melika-a1:
     name: Melika A1 rigged base
     needs: blender-authoring
+    if: always()
     uses: ./.github/workflows/melika_build.yml
     permissions:
       contents: write
