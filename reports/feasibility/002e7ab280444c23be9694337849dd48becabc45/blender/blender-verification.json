@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "blender": "4.5.18 LTS",
+  "source": "assets/sources/cesium-man/CesiumMan.glb",
+  "source_meshes": 2,
+  "source_armatures": 1,
+  "source_action_fcurves": 190,
+  "modified_source_material": "Cesium_Man-effect",
+  "reopened_meshes": 4,
+  "reopened_armatures": 1,
+  "authored_geometry": [
+    "SUNFALL_P0_Authored_Collar"
+  ],
+  "edited_glb": "cesium-man-edited.glb",
+  "editable_master": "cesium-man-edited.blend"
+}
