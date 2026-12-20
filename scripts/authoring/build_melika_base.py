@@ -17,6 +17,7 @@ MPFB_ROOT = Path(os.environ["SUNFALL_MPFB_ROOT"]).resolve()
 OUT = Path(os.environ.get("SUNFALL_MELIKA_OUT", "/tmp/sunfall-melika-A1"))
 OUT.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(MPFB_ROOT / "src"))
+print("A1 stage: addon import", flush=True)
 
 # Initialize MPFB's registered Blender properties/services before direct service use; importing a package
 # without register() leaves its contextual metadata unset and fails inside LogService.
@@ -31,19 +32,24 @@ bpy.utils.extension_path_user = lambda package, *args, **kwargs: str(mpfb_user_p
 # preferences plus the isolated user-data path; all asset generation and rig APIs remain upstream.
 _headless_preferences = {"mpfb_user_data": str(mpfb_user_path / "mpfb")}
 mpfb.get_preference = lambda name: _headless_preferences.get(name)
+print("A1 stage: MPFB registration", flush=True)
 mpfb.register()
+print("A1 stage: MPFB registered", flush=True)
 from mpfb.services.humanservice import HumanService  # noqa: E402
 from mpfb.services.targetservice import TargetService  # noqa: E402
+print("A1 stage: MPFB services imported", flush=True)
 
 # Reset the file. MPFB's detailed_helpers=False excludes helper and joint marker geometry while loading,
 # rather than loading those meshes and deleting them later.
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
+print("A1 stage: defaults", flush=True)
 info = TargetService.get_default_macro_info_dict()
 info["gender"] = 0.98
 info["age"] = 0.62  # adult, not a child preset
 # Keep neutral race defaults; this is a model control, not a real-world racial claim.
 scale_requested = 0.1003229
+print("A1 stage: create_human", flush=True)
 body = HumanService.create_human(
     mask_helpers=False,
     detailed_helpers=False,
@@ -52,6 +58,7 @@ body = HumanService.create_human(
     scale=scale_requested,
     macro_detail_dict=info,
 )
+print("A1 stage: human created", flush=True)
 body.name = "Melika_Base"
 body.data.name = "Melika_BaseMesh"
 
@@ -73,7 +80,9 @@ bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 bpy.context.view_layer.update()
 
 # Inspect available MPFB standard rig file list and use the game-engine deform skeleton (no Rigify controls).
+print("A1 stage: add_builtin_rig", flush=True)
 rig = HumanService.add_builtin_rig(body, "game_engine", import_weights=True)
+print("A1 stage: rig created", flush=True)
 if rig is None:
     raise RuntimeError("MPFB2 game_engine rig creation returned no armature")
 rig.name = "Melika_Rig"
@@ -143,6 +152,7 @@ for idx in face_ids + hand_ids:
 body.data.update()
 # Modifier's vertex-group protection reduces collapse locally; body geometry is measured from evaluated result.
 body_tris_source = sum(max(0, len(p.vertices) - 2) for p in body.data.polygons)
+print(f"A1 stage: decimate source_tris={body_tris_source}", flush=True)
 dec = body.modifiers.new("A1_BodyBudget_Decimate", "DECIMATE")
 dec.decimate_type = "COLLAPSE"
 dec.ratio = min(1.0, 7200.0 / max(1, body_tris_source))
@@ -213,6 +223,7 @@ height_final = max((body.matrix_world @ v.co).z for v in body.data.vertices) - m
 body_tris_raw = sum(max(0, len(p.vertices)-2) for p in body.data.polygons)
 
 # Save editable master with live decimator and skin; export set is body + deform skeleton only.
+print(f"A1 stage: save tris={triangles} bones={len(bones)} weighted={weighted}/{len(body.data.vertices)}", flush=True)
 blend_path = OUT / "melika-base-rigged.blend"
 bpy.ops.wm.save_as_mainfile(filepath=str(blend_path), compress=True)
 report = {
