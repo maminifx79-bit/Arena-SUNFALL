@@ -1,29 +1,29 @@
 # SUNFALL canonical execution state
 
 - Schema: `sunfall.execution-state.v1`
-- Updated at source revision: `77c4331`
-- Current gate: **P0 OPEN**; P1 Gate A not started (source screening is preflight only).
 - Branch: `arena/9538811e-arena-sunfall`
 - PRD: `docs/PRD.md` (registered and recovery-verified; do not repeat).
+- Current: **W1 CLOSED; W2 OPEN; R3 selected for W4 authoring; P1 Gate A is in progress but unqualified.**
 
-## Completed / verified
+## Verified
 
-- Blender 4.5.18 author/export/reopen and offline file-based WebGL2 rendering: prior evidence at `reports/feasibility/c92d84db615d8b643a70f11dda2d2978a105a15c/`.
-- Fresh GitHub retrieval of a real editable 2,029,878-byte `.blend`: `reports/feasibility/storage/blend-roundtrip.json` and `blend-roundtrip-transcript.txt`; SHA-256 verified, isolated clone 0.481 s, `.git` 5,289,573 bytes, active checkout 22,005,508 bytes.
-- W1 scale transport completed: expected Melika editable-master envelope is 48.0 decimal MB by explicit planning derivation (32 MB .blend + 3×4 MB packed atlas maps + 2×2 MB weapon GLBs). An incompressible deterministic 48,000,000-byte `TRANSPORT_FIXTURE` was freshly recovered from the assigned-branch Git commit with exact bytes/SHA-256. Evidence: `reports/feasibility/storage/scale-transport.json`. Release route upload failed with `uploads.github.com ... EOF`; temporary release and tag were removed. Normal-Git fallback succeeded; permanent history growth is ~48 MB. Re-measure `.git` growth from the real Melika master when W4 completes.
-- The test object has been removed from the active checkout in a follow-up commit; its object remains in branch history. Compact active checkout is required: full checkout measured 118,073,123 bytes (<120,000,000 guard, but below desired 10 MB headroom). Re-plan active set before adding deliverables.
-- Preflight source-screen evidence: `reports/authoring/source-screening.json` and `source-comparison.md`. Score Tera and MPFB with legitimate rig-extension joints per PRD §7.3; earlier rejection based only on source joint count is superseded. No winner recorded yet.
+- Blender 4.5.18 author/export/reopen and offline WebGL2 feasibility probes: `reports/feasibility/c92d84db615d8b643a70f11dda2d2978a105a15c/`.
+- W1 actual editable `.blend` Git roundtrip: `reports/feasibility/storage/blend-roundtrip.json` (2,029,878 bytes exact).
+- W1 scale route: `reports/feasibility/storage/scale-transport.json`; 48,000,000-byte deterministic `TRANSPORT_FIXTURE` recovered from a fresh isolated assigned-branch clone, exact SHA-256/bytes; release upload failed with `uploads.github.com ... EOF`, temporary release/tag removed. Normal Git fallback measured 49,959,065-byte clone `.git` and ~48 MB permanent history growth. Full active checkout briefly 118,073,123 bytes under the 120,000,000-byte guard; transport fixture was removed from active tree in a follow-up commit. Re-measure `.git` growth from the real Melika master when W4 completes.
+- Candidate slate and selection: `reports/authoring/source-comparison.md`, `reports/authoring/source-screening.json`. R3 selected for authoring, not qualified. MPFB2 CC0 base, KayKit CC0 candidate, UAL CC0 FBX, and Tera CC BY-SA sources/evidence are preserved under `assets/sources/`.
 
-## Open hard gates
+## Current gates
 
-1. P0 master-scale archive proof: repeat/extend with a meaningful representative master in the tens-of-MB range, fresh isolated retrieval, exact bytes/hash, measured clone/`.git`/active-set impact. Revisit when a genuinely useful master of that scale exists; do not synthesize filler bytes.
-2. P0 complete-character payload budget: requires an actually authored complete character pack; no synthetic-only acceptance. Record raw/compressed/embedded/base64 framing, FULL/LITE and uncertainty against PRD §8.1–8.3.
-3. Source qualification: no candidate has ≥40-joint compatible rig and required quality/material floors. MPFB2 base-only route requires owner-delegated source-free amendment pending under PRD §7.3 and verified source-triangle contribution ≥50% under §7.4 before it can qualify.
+- W2: complete character FULL/LITE payload model still requires an actual complete authored pack; no synthetic-only acceptance.
+- W3: bounded slate scored and R3 selected; its appearance/rig/retarget/budget are not yet demonstrated. Amendment status is `OWNER_DELEGATED_AMENDMENT_PENDING`, not ratified.
+- W4: first Blender import/report script `scripts/feasibility/screen_mpfb_base.py` added to hosted feasibility workflow. It preserves a real editable imported MPFB base master and exact geometry/UV/bounds measurements; it does not yet build Melika, clothing/equipment, a rig, or clips.
+- W5–W8: actual 23-clip heroine, FULL/LITE exports/budgets, keyboard inspection harness, real captures and clean rebuild recovery are open.
+- Gate B (composed room/exterior, matched builds, owner visual approval) remains open by design.
 
 ## Exact next action
 
-Continue bounded screening, maximum four source/rig/clip/material routes, seeking a legally clear complete adult heroine-quality source with ≥40 joints and compatible clips. For each, preserve exact bytes/hash/license/revision and measured hard-floor checks. In parallel, assess whether MPFB2 can generate a correctly proportioned, rigged, textured CC0 base with source-triangle contribution ≥50%; keep amendment status explicitly `OWNER_DELEGATED_AMENDMENT_PENDING`. Do not call P0 passed or P1 Gate A started until source qualification and the two remaining P0 demonstrations are complete.
+Push and run the updated `Feasibility probes` workflow; inspect `reports/feasibility/<workflow-source-sha>/mpfb/mpfb-source-screen.json` and editable `.blend`. Then use measured Blender axis/bounds/UV data to normalize the CC0 source and author the UAL-compatible rig with real skinned cloth/hair chains. Preserve all exact lineage; verify ≥50% registered source-triangle contribution before qualifying. Next build distinct, non-alias semantic actions and test the export/harness offline. Do not claim P0, Gate A, or owner approval without their validators.
 
-## Non-negotiable
+## Measurement follow-up
 
-Melika is the first heroine; preserve editable masters and full provenance. No proxy or male technical fixture as art, no aliases for semantic actions, no owner visual approval implied. Gate B (room, exterior, matched builds, owner visual approval) remains open by design. No second sister until Gate B approval.
+Re-measure `.git` growth from the real Melika master when W4 completes. Recompute the active-set plan before retaining large outputs; keep at least 10,000,000 bytes headroom where feasible.

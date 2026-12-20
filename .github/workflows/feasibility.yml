@@ -8,6 +8,9 @@ on:
       - 'assets/manifest.json'
       - 'assets/sources/cesium-man/**'
       - 'assets/sources/tera-human/**'
+      - 'assets/sources/mpfb2-base/**'
+      - 'assets/sources/kaykit-adventurers/**'
+      - 'assets/sources/quaternius-ual/**'
       - 'scripts/feasibility/**'
   workflow_dispatch:
 
@@ -45,6 +48,10 @@ jobs:
           cat "$SUNFALL_CANDIDATE_OUT/screen.log"
           echo "candidate_screen_exit=$code"
           exit 0
+      - name: Import and preserve MPFB2 CC0 source as editable Blender master
+        env:
+          SUNFALL_MPFB_OUT: ${{ runner.temp }}/sunfall-mpfb-source
+        run: python -u scripts/feasibility/screen_mpfb_base.py
       - name: Set up pinned Node.js for offline browser probe
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -63,9 +70,10 @@ jobs:
           BLENDER_OUT: ${{ runner.temp }}/sunfall-blender-output
           CANDIDATE_OUT: ${{ runner.temp }}/sunfall-candidate-screen
           BROWSER_OUT: ${{ runner.temp }}/sunfall probe_日本
+          MPFB_OUT: ${{ runner.temp }}/sunfall-mpfb-source
         run: |
-          mkdir -p "$BLENDER_OUT" "$CANDIDATE_OUT" "$BROWSER_OUT"
-          for dir in "$BLENDER_OUT" "$CANDIDATE_OUT" "$BROWSER_OUT"; do
+          mkdir -p "$BLENDER_OUT" "$CANDIDATE_OUT" "$BROWSER_OUT" "$MPFB_OUT"
+          for dir in "$BLENDER_OUT" "$CANDIDATE_OUT" "$BROWSER_OUT" "$MPFB_OUT"; do
             (cd "$dir" && find . -type f ! -name sha256sums.txt -print0 | sort -z | xargs -0 -r sha256sum > sha256sums.txt)
             cat "$dir/sha256sums.txt"
           done
@@ -75,12 +83,14 @@ jobs:
           BLENDER_OUT: ${{ runner.temp }}/sunfall-blender-output
           CANDIDATE_OUT: ${{ runner.temp }}/sunfall-candidate-screen
           BROWSER_OUT: ${{ runner.temp }}/sunfall probe_日本
+          MPFB_OUT: ${{ runner.temp }}/sunfall-mpfb-source
         run: |
           DEST=reports/feasibility/${GITHUB_SHA}
-          mkdir -p "$DEST/blender" "$DEST/candidate" "$DEST/browser"
+          mkdir -p "$DEST/blender" "$DEST/candidate" "$DEST/browser" "$DEST/mpfb"
           cp -a "$BLENDER_OUT/." "$DEST/blender/"
           cp -a "$CANDIDATE_OUT/." "$DEST/candidate/"
           cp -a "$BROWSER_OUT/." "$DEST/browser/"
+          cp -a "$MPFB_OUT/." "$DEST/mpfb/"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- "$DEST"

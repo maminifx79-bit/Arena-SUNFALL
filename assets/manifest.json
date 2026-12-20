@@ -13,7 +13,9 @@
       "source_revision": "6927e3f720516e33929f0361d564a2c075f4b3d2",
       "parent_ids": [],
       "recipe": "Original upstream GLB; feasibility-only Blender import/edit/export/reopen probe",
-      "tool_versions": ["Blender 4.5.18 LTS"],
+      "tool_versions": [
+        "Blender 4.5.18 LTS"
+      ],
       "git_path": "assets/sources/cesium-man/CesiumMan.glb",
       "git_commit": "72463f40767dd193258225665c8e178b820362e1",
       "edition": null,
@@ -50,6 +52,88 @@
         "method": null
       },
       "readiness": "SOURCE_CANDIDATE; NOT QUALIFIED OR SELECTED"
+    },
+    {
+      "id": "SRC_MPFB2_BASE_01",
+      "role": "generated-base-candidate; not heroine qualified",
+      "source_url": "https://github.com/makehumancommunity/mpfb2/tree/232321450cb8f1090efb30dd70465c6749dc94d6/src/mpfb/data/3dobjs/base.obj",
+      "author": "MakeHuman/MPFB2 contributors",
+      "license": "CC0-1.0 bundled graphical asset class",
+      "license_evidence": "assets/sources/mpfb2-base/LICENSE.ASSETS.md",
+      "original_sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+      "original_bytes": 1749303,
+      "source_revision": "232321450cb8f1090efb30dd70465c6749dc94d6",
+      "parent_ids": [],
+      "recipe": "Unmodified MPFB2 bundled base OBJ; generated-base route requires PRD 7.3 owner amendment pending and 7.4 >=50% source-triangle verification",
+      "tool_versions": [
+        "Blender 4.5.18 LTS"
+      ],
+      "git_path": "assets/sources/mpfb2-base/base.obj",
+      "git_commit": "ab54119",
+      "edition": null,
+      "runtime_references": [],
+      "editable_master": false,
+      "last_verified_retrieval": {
+        "result": "SOURCE_BYTES_HASH_VERIFIED",
+        "checkpoint": null,
+        "method": "pinned GitHub codeload archive extract, exact byte count and SHA-256 verified"
+      },
+      "readiness": "UNQUALIFIED_GENERATED_BASE_CANDIDATE"
+    },
+    {
+      "id": "SRC_KAYKIT_ROGUE_01",
+      "role": "CC0 rigged female-coded character screening candidate",
+      "source_url": "https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/tree/672074b73ba276876a19e8816ecdc5241817ab47",
+      "author": "Kay Lousberg",
+      "license": "CC0-1.0",
+      "license_evidence": "assets/sources/kaykit-adventurers/LICENSE.txt",
+      "original_sha256": "e825437cd4d2ee9c1960b517a74a69101e33eb409ae7fa8cedc7134a998fbb7d",
+      "original_bytes": 3616284,
+      "source_revision": "672074b73ba276876a19e8816ecdc5241817ab47",
+      "parent_ids": [],
+      "recipe": "Rogue.glb extracted from pinned KayKit character pack archive; 41 joints, 6377 triangles, 76 clips, 1 material observed from GLB; screen-only pending appearance assessment and Tier-3 tailoring",
+      "tool_versions": [
+        "GLB 2.0 parser (Python stdlib)"
+      ],
+      "git_path": "assets/sources/kaykit-adventurers/Rogue.glb",
+      "git_commit": "ab54119",
+      "edition": null,
+      "runtime_references": [],
+      "editable_master": false,
+      "last_verified_retrieval": {
+        "result": "BYTE_HASH_VERIFIED",
+        "checkpoint": null,
+        "method": "pinned codeload archive, extracted Rogue.glb, source and extracted bytes hashed"
+      },
+      "readiness": "UNQUALIFIED_SCREENING_CANDIDATE",
+      "source_archive_path": null
+    },
+    {
+      "id": "SRC_QUATERNIUS_UAL_01",
+      "role": "CC0 animation library screening input; not human base",
+      "source_url": "https://github.com/IAFahim/quaternius.universalAnimationLibrary.standard/tree/8456155dbae7eb861f553a2341871ccae633c857",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "license_evidence": "https://github.com/IAFahim/quaternius.universalAnimationLibrary.standard/blob/8456155dbae7eb861f553a2341871ccae633c857/LICENSE",
+      "original_sha256": "05b7912f6926eb023b3bf5133012dca1ee27e41f453909857e1d471e9eacef12",
+      "original_bytes": 24908124,
+      "source_revision": "8456155dbae7eb861f553a2341871ccae633c857",
+      "parent_ids": [],
+      "recipe": "xz -d -c assets/sources/quaternius-ual/UAL1_Standard.fbx.xz > /tmp/UAL1_Standard.fbx; verify original 24908124 bytes and SHA-256 before retarget",
+      "tool_versions": [],
+      "git_path": "assets/sources/quaternius-ual/UAL1_Standard.fbx.xz",
+      "git_commit": null,
+      "edition": null,
+      "runtime_references": [],
+      "editable_master": false,
+      "last_verified_retrieval": {
+        "result": "SOURCE_BYTES_HASH_VERIFIED",
+        "checkpoint": null,
+        "method": "pinned codeload archive extract, exact byte count and SHA-256 verified"
+      },
+      "readiness": "ANIMATION_SOURCE_ONLY_NOT_YET_RETARGETED",
+      "compressed_bytes": 3996816,
+      "compressed_sha256": "cae2abff65654be5561ac05d11e05a03f313a5e5dc8964962121abc42089da6f"
     }
   ]
 }
