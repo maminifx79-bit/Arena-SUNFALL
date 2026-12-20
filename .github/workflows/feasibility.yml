@@ -30,21 +30,37 @@ jobs:
         env:
           SUNFALL_PROBE_OUT: ${{ runner.temp }}/sunfall-blender-output
         run: python scripts/feasibility/blender_roundtrip.py
-      - name: Hash authoring outputs
+      - name: Set up pinned Node.js for offline browser probe
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.22.3'
+      - name: Install locked browser probe dependencies
+        run: npm ci --prefix scripts/feasibility/browser --no-audit --no-fund
+      - name: Launch offline embedded-model WebGL2 application
+        env:
+          SUNFALL_PROBE_OUT: ${{ runner.temp }}/sunfall probe_日本
+        run: npm run --prefix scripts/feasibility/browser probe
+      - name: Hash all feasibility outputs
         if: always()
+        env:
+          BLENDER_OUT: ${{ runner.temp }}/sunfall-blender-output
+          BROWSER_OUT: ${{ runner.temp }}/sunfall probe_日本
         run: |
-          if [ -d "$RUNNER_TEMP/sunfall-blender-output" ]; then
-            (cd "$RUNNER_TEMP/sunfall-blender-output" && sha256sum * > sha256sums.txt)
-            cat "$RUNNER_TEMP/sunfall-blender-output/sha256sums.txt"
-          fi
+          mkdir -p "$BLENDER_OUT" "$BROWSER_OUT"
+          for dir in "$BLENDER_OUT" "$BROWSER_OUT"; do
+            (cd "$dir" && find . -type f ! -name sha256sums.txt -print0 | sort -z | xargs -0 -r sha256sum > sha256sums.txt)
+            cat "$dir/sha256sums.txt"
+          done
       - name: Preserve authoring outputs on the assigned branch
         if: success()
         env:
-          OUT: ${{ runner.temp }}/sunfall-blender-output
+          BLENDER_OUT: ${{ runner.temp }}/sunfall-blender-output
+          BROWSER_OUT: ${{ runner.temp }}/sunfall probe_日本
         run: |
-          DEST=reports/feasibility/blender/${GITHUB_SHA}
-          mkdir -p "$DEST"
-          cp "$OUT"/* "$DEST"/
+          DEST=reports/feasibility/${GITHUB_SHA}
+          mkdir -p "$DEST/blender" "$DEST/browser"
+          cp "$BLENDER_OUT"/* "$DEST/blender"/
+          cp "$BROWSER_OUT"/* "$DEST/browser"/
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- "$DEST"
