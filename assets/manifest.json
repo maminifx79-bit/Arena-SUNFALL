@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "assets": [
+    {
+      "id": "SRC_CESIUM_MAN_001",
+      "role": "feasibility-source-not-production",
+      "source_url": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/6927e3f720516e33929f0361d564a2c075f4b3d2/Models/CesiumMan/glTF-Binary/CesiumMan.glb",
+      "author": "Cesium (2017)",
+      "license": "CC-BY-4.0; upstream notice excludes the Cesium trademark/logo",
+      "license_evidence": "assets/sources/cesium-man/LICENSE.md",
+      "original_sha256": "b7001eaeea8254bd44773bcd247e78696d94169388fbb2a1800fc69434e777d9",
+      "original_bytes": 438044,
+      "source_revision": "6927e3f720516e33929f0361d564a2c075f4b3d2",
+      "parent_ids": [],
+      "recipe": "Original upstream GLB; feasibility-only Blender import/edit/export/reopen probe",
+      "tool_versions": ["Blender 4.5.18 LTS"],
+      "git_path": "assets/sources/cesium-man/CesiumMan.glb",
+      "git_commit": "72463f40767dd193258225665c8e178b820362e1",
+      "edition": null,
+      "runtime_references": [],
+      "editable_master": false,
+      "last_verified_retrieval": {
+        "result": "PASS",
+        "checkpoint": "74792be9284fe74f093b14f87d5d47bd6ca63448",
+        "method": "fresh Git clone; raw bytes and SHA-256 verified"
+      },
+      "readiness": "PIPELINE_PROBE_ONLY; NOT A HEROINE CANDIDATE"
+    },
+    {
+      "id": "SRC_TERA_HUMAN_01",
+      "role": "human-character-screening-candidate",
+      "source_url": "https://github.com/Quaternius/TeraMisc/tree/ac52f3cd69be1fdaa656457a9fd9384869ac7ebe/blender/character/human/character.blend",
+      "author": "Original model by MirceaKitsune; upstream notes later scene/animation edits",
+      "license": "CC-BY-SA-3.0",
+      "license_evidence": "assets/sources/tera-human/LICENSE_NOTES.txt",
+      "original_sha256": "1e65587e882684dbf9b2327377f84b999a5c4a343cdcf0ea0a660e5fd8d452dc",
+      "original_bytes": 691472,
+      "source_revision": "ac52f3cd69be1fdaa656457a9fd9384869ac7ebe",
+      "parent_ids": [],
+      "recipe": "Unmodified upstream .blend, pending Blender scene/rig/animation/visual screening",
+      "tool_versions": [],
+      "git_path": "assets/sources/tera-human/character.blend",
+      "git_commit": null,
+      "edition": null,
+      "runtime_references": [],
+      "editable_master": true,
+      "last_verified_retrieval": {
+        "result": "NOT_YET_TESTED",
+        "checkpoint": null,
+        "method": null
+      },
+      "readiness": "SOURCE_CANDIDATE; NOT QUALIFIED OR SELECTED"
+    }
+  ]
+}

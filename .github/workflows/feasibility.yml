@@ -5,7 +5,9 @@ on:
     branches: [arena/9538811e-arena-sunfall]
     paths:
       - '.github/workflows/feasibility.yml'
+      - 'assets/manifest.json'
       - 'assets/sources/cesium-man/**'
+      - 'assets/sources/tera-human/**'
       - 'scripts/feasibility/**'
   workflow_dispatch:
 
@@ -30,6 +32,10 @@ jobs:
         env:
           SUNFALL_PROBE_OUT: ${{ runner.temp }}/sunfall-blender-output
         run: python scripts/feasibility/blender_roundtrip.py
+      - name: Inspect and render licensed human-source candidate
+        env:
+          SUNFALL_CANDIDATE_OUT: ${{ runner.temp }}/sunfall-candidate-screen
+        run: python scripts/feasibility/screen_human_source.py
       - name: Set up pinned Node.js for offline browser probe
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -44,10 +50,11 @@ jobs:
         if: always()
         env:
           BLENDER_OUT: ${{ runner.temp }}/sunfall-blender-output
+          CANDIDATE_OUT: ${{ runner.temp }}/sunfall-candidate-screen
           BROWSER_OUT: ${{ runner.temp }}/sunfall probe_日本
         run: |
-          mkdir -p "$BLENDER_OUT" "$BROWSER_OUT"
-          for dir in "$BLENDER_OUT" "$BROWSER_OUT"; do
+          mkdir -p "$BLENDER_OUT" "$CANDIDATE_OUT" "$BROWSER_OUT"
+          for dir in "$BLENDER_OUT" "$CANDIDATE_OUT" "$BROWSER_OUT"; do
             (cd "$dir" && find . -type f ! -name sha256sums.txt -print0 | sort -z | xargs -0 -r sha256sum > sha256sums.txt)
             cat "$dir/sha256sums.txt"
           done
@@ -55,11 +62,13 @@ jobs:
         if: success()
         env:
           BLENDER_OUT: ${{ runner.temp }}/sunfall-blender-output
+          CANDIDATE_OUT: ${{ runner.temp }}/sunfall-candidate-screen
           BROWSER_OUT: ${{ runner.temp }}/sunfall probe_日本
         run: |
           DEST=reports/feasibility/${GITHUB_SHA}
-          mkdir -p "$DEST/blender" "$DEST/browser"
+          mkdir -p "$DEST/blender" "$DEST/candidate" "$DEST/browser"
           cp "$BLENDER_OUT"/* "$DEST/blender"/
+          cp "$CANDIDATE_OUT"/* "$DEST/candidate"/
           cp "$BROWSER_OUT"/* "$DEST/browser"/
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
