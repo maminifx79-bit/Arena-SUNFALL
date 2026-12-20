@@ -22,7 +22,7 @@
 
 ## Exact next action
 
-Run `.github/workflows/melika_build.yml` on `arena/9538811e-arena-sunfall` for A1. It retrieves MPFB2 at the pinned revision, regenerates the adult-female base with helper/joint marker geometry excluded at creation, adds the MPFB2 game-engine rig and authored hair/scarf/weapon-holder chains, decimates before outfit authoring, validates protected face/hand regions and weights, then preserves `melika-base-rigged.blend` and `rig-report.json`. If A1 fails, fix the failure and rerun this workflow. On A1 PASS, start A2 captures next, then A3, A4, A5, A6, A7, A8 sequentially. Do not claim P0, Gate A, or owner approval without their validators.
+Push the updated registered `Feasibility probes` workflow; after its existing feasibility job, it invokes reusable `.github/workflows/melika_build.yml` for A1 on the same `github.ref_name` branch. A1 retrieves pinned MPFB2, regenerates an adult-female base with helper/joint marker geometry excluded at creation, adds MPFB2 game-engine rig and authored hair/scarf/weapon-holder chains, decimates before outfit authoring, validates face/hand regions and weights, then preserves `melika-base-rigged.blend` and `rig-report.json`. If A1 fails, fix and rerun. On A1 PASS, start A2 captures next, then A3–A8 sequentially. Do not claim P0, Gate A, or owner approval without their validators.
 
 ## Measurement follow-up and delivery-storage risk
 

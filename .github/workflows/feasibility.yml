@@ -5,6 +5,8 @@ on:
     branches: [arena/9538811e-arena-sunfall]
     paths:
       - '.github/workflows/feasibility.yml'
+      - '.github/workflows/melika_build.yml'
+      - 'scripts/authoring/**'
       - 'assets/manifest.json'
       - 'assets/sources/cesium-man/**'
       - 'assets/sources/tera-human/**'
@@ -101,3 +103,11 @@ jobs:
         env:
           CANDIDATE_OUT: ${{ runner.temp }}/sunfall-candidate-screen
         run: test "$(cat "$CANDIDATE_OUT/exit-status.txt")" = 0
+  melika-a1:
+    name: Melika A1 rigged base
+    needs: blender-authoring
+    uses: ./.github/workflows/melika_build.yml
+    permissions:
+      contents: write
+    with:
+      artifact: A1

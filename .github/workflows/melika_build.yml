@@ -1,11 +1,13 @@
 name: Melika artifact chain
 
 on:
-  push:
-    paths:
-      - '.github/workflows/melika_build.yml'
-      - 'scripts/authoring/build_melika_base.py'
-      - 'assets/sources/mpfb2-base/**'
+  workflow_call:
+    inputs:
+      artifact:
+        description: "Artifact in the Melika chain"
+        type: string
+        required: false
+        default: A1
   workflow_dispatch:
     inputs:
       artifact:
