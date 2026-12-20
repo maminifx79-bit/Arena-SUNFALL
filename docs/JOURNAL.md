@@ -19,3 +19,4 @@
 - 2026-12-20 — A1 first run — run `50645861078` failed at the Blender build step; GitHub log retrieval returned EOF from `results-receiver.actions.githubusercontent.com`, so exact traceback was not accessible through the allowed network route. Updated the reusable workflow to commit build.log and exit status even on failure; next push reruns the corrected artifact chain with evidence preserved.
 2026-12-20 — A1 failure evidence → reports/authoring/melika/A1/447f7577924f0b4a586887523baecf16416d2e63 — exit=1
 - 2026-12-20 — A1 first Blender error recovered from preserved run `50646052203` — `reports/authoring/melika/A1/447f7577924f0b4a586887523baecf16416d2e63/build.log` — direct MPFB service imports failed because `MPFB_CONTEXTUAL_INFORMATION` remained `None`; registered MPFB add-on before importing services and rerun.
+2026-12-20 — A1 failure evidence → reports/authoring/melika/A1/1b3998258cfa5499a0f8d55f3bcaa6d9395bde2b — exit=no-exit-status
