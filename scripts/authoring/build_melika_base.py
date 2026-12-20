@@ -18,6 +18,10 @@ OUT = Path(os.environ.get("SUNFALL_MELIKA_OUT", "/tmp/sunfall-melika-A1"))
 OUT.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(MPFB_ROOT / "src"))
 
+# Initialize MPFB's registered Blender properties/services before direct service use; importing a package
+# without register() leaves its contextual metadata unset and fails inside LogService.
+import mpfb  # noqa: E402
+mpfb.register()
 from mpfb.services.humanservice import HumanService  # noqa: E402
 from mpfb.services.targetservice import TargetService  # noqa: E402
 
