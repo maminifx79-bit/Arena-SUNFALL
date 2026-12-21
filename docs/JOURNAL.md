@@ -29,3 +29,4 @@
 - 2026-12-20 — A1 decimation diagnostics — hosted run `50659910543` confirmed MPFB registration and human/rig creation succeeded; decimation produced 36,972 source triangles but failed the broad hand-region preservation check at 0.4441. Run `50666655846` then showed semantic hand groups are actually named `hand_l`, `hand_r`, and digit groups (`thumb_01_l`, `index_01_r`, etc.); previous camel-case selector matched zero hand vertices (face 5,473). Updated the semantic selector to the exact MPFB naming convention in `scripts/authoring/build_melika_base.py`. Still no A1 pass.
 2026-12-20 — A1 failure evidence → reports/authoring/melika/A1/9d098ea99e5d80228cc8ff9c80083edd2e2b5084 — exit=no-exit-status
 2026-12-20 — A1 failure evidence → reports/authoring/melika/A1/137df3943457842fd3eaea5fb28ba074a0957836 — exit=no-exit-status
+2026-12-21 — A1 failure evidence → reports/authoring/melika/A1/f1bb181d77b20affc93b2afd0aae0154273edfab — exit=no-exit-status
