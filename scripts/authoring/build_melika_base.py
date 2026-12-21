@@ -146,9 +146,12 @@ def semantic_vertices(names):
     group_ids = {body_groups[n] for n in names if n in body_groups}
     return {v.index for v in body.data.vertices
             if any(g.group in group_ids and g.weight > 0.05 for g in v.groups)}
-face_ids = semantic_vertices(("head", "neck"))
-hand_ids = semantic_vertices(("LeftHand", "RightHand", "LeftFinger", "RightFinger",
-                              "l-hand", "r-hand", "l-finger", "r-finger"))
+face_ids = semantic_vertices(("head", "neck", "neck_01", "ears", "lips"))
+# MPFB's pinned game-engine rig uses lowercase suffix conventions (hand_l, index_01_r, ...).
+hand_groups = [name for name in body_groups
+               if name in {"hand_l", "hand_r", "fingernails"}
+               or name.startswith(("thumb_", "index_", "middle_", "ring_", "pinky_"))]
+hand_ids = semantic_vertices(hand_groups)
 if not face_ids or not hand_ids:
     raise RuntimeError(f"MPFB anatomical masks missing: face={len(face_ids)} hands={len(hand_ids)}; groups={sorted(body_groups)}")
 protect = body.vertex_groups.new(name="A1_Protected_Face_Hands")
