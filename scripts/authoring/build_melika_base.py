@@ -165,7 +165,9 @@ dec = body.modifiers.new("A1_BodyBudget_Decimate", "DECIMATE")
 dec.decimate_type = "COLLAPSE"
 dec.ratio = min(1.0, 7200.0 / max(1, body_tris_source))
 dec.vertex_group = protect.name
-dec.invert_vertex_group = True
+# In the Decimate modifier the named group weights the protected region; inversion would
+# apply the simplification pressure to those exact face/hand vertices instead.
+dec.invert_vertex_group = False
 bpy.context.view_layer.update()
 eval_obj = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
 eval_mesh = eval_obj.to_mesh()
