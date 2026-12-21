@@ -168,14 +168,18 @@ dec.vertex_group = protect.name
 # In the Decimate modifier the named group weights the protected region; inversion would
 # apply the simplification pressure to those exact face/hand vertices instead.
 dec.invert_vertex_group = False
+print("A1 stage: decimate evaluate", flush=True)
 bpy.context.view_layer.update()
 eval_obj = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
 eval_mesh = eval_obj.to_mesh()
+print(f"A1 stage: decimate evaluated vertices={len(eval_mesh.vertices)} polygons={len(eval_mesh.polygons)}", flush=True)
 triangles = sum(max(0, len(p.vertices) - 2) for p in eval_mesh.polygons)
+print(f"A1 stage: decimate measured tris={triangles}", flush=True)
 if not 6000 <= triangles <= 25000:
     eval_obj.to_mesh_clear()
     raise RuntimeError(f"A1 decimated body outside FULL body allocation 6,000..25,000 tris: {triangles}")
 # Validate protected focal vertex survival through evaluated geometry by nearest original coordinate.
+print("A1 stage: measure focal retention", flush=True)
 eval_coords = [eval_obj.matrix_world @ v.co for v in eval_mesh.vertices]
 def retained(ids, tolerance=0.035):
     if not ids:
@@ -196,7 +200,9 @@ def retained(ids, tolerance=0.035):
             hit += 1
     return hit / len(points)
 face_retention = retained(face_ids)
+print(f"A1 stage: face retention={face_retention:.4f}", flush=True)
 hands_retention = retained(hand_ids)
+print(f"A1 stage: hand retention={hands_retention:.4f}", flush=True)
 eval_obj.to_mesh_clear()
 if face_ids and face_retention < 0.90:
     raise RuntimeError(f"Face preservation below 90%: {face_retention:.4f}")
