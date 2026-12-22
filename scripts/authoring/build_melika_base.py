@@ -152,17 +152,21 @@ hand_groups = [name for name in body_groups
                if name in {"hand_l", "hand_r", "fingernails"}
                or name.startswith(("thumb_", "index_", "middle_", "ring_", "pinky_"))]
 hand_ids = semantic_vertices(hand_groups)
-# Restrict broad limb bone weights to the physical hand/finger neighborhood derived from
-# the MPFB hand and digit deform-bone locations, excluding forearm vertices.
+# Isolate palm/digit points from broad hand/arm skin weights by proximity ranking to
+# MPFB's actual hand and digit bone landmarks. Rank rather than hard-cut a world-space
+# radius because MPFB's generated armature may carry a different object-space transform.
 hand_landmarks = []
 for bone in rig.data.bones:
     lname = bone.name.lower()
     if any(token in lname for token in ("hand", "thumb", "index", "middle", "ring", "pinky")):
         hand_landmarks.extend((rig.matrix_world @ bone.head_local, rig.matrix_world @ bone.tail_local))
-if hand_landmarks:
-    hand_ids = {idx for idx in hand_ids
-                if min((body.matrix_world @ body.data.vertices[idx].co - landmark).length
-                       for landmark in hand_landmarks) <= 0.10}
+if hand_landmarks and hand_ids:
+    ranked = sorted((min((body.matrix_world @ body.data.vertices[idx].co - landmark).length
+                         for landmark in hand_landmarks), idx) for idx in hand_ids)
+    keep = max(1, int(len(ranked) * 0.35))
+    hand_ids = {idx for _, idx in ranked[:keep]}
+    print(f"A1 stage: hand mask candidates={len(ranked)} selected={len(hand_ids)} "
+          f"landmark-distance-range={ranked[0][0]:.4f}..{ranked[-1][0]:.4f}m", flush=True)
 if not face_ids or not hand_ids:
     raise RuntimeError(f"MPFB anatomical masks missing: face={len(face_ids)} hands={len(hand_ids)}; groups={sorted(body_groups)}")
 protect = body.vertex_groups.new(name="A1_Protected_Face_Hands")
