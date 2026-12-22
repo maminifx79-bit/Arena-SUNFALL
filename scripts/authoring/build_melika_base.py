@@ -153,24 +153,38 @@ hand_groups = [name for name in body_groups
                if name in {"hand_l", "hand_r", "fingernails"}
                or name.startswith(("thumb_", "index_", "middle_", "ring_", "pinky_"))]
 hand_ids = semantic_vertices(hand_groups)
-# Isolate palm/digit points from broad hand/arm skin weights using MPFB's hand and digit
-# deform-bone locations. Human creation bakes a ground offset into mesh coordinates; apply
-# that same offset to imported bone landmarks before comparing them to mesh vertices.
+# Match MPFB deform-bone coordinates into the baked body frame using their full skeleton
+# bounds. MPFB's imported skeleton may retain source-unit scale/origin while the human mesh
+# has its requested scale and ground transform applied.
+body_world = [body.matrix_world @ v.co for v in body.data.vertices]
+body_min = tuple(min(p[i] for p in body_world) for i in range(3))
+body_max = tuple(max(p[i] for p in body_world) for i in range(3))
+all_bone_points = [rig.matrix_world @ p for bone in rig.data.bones for p in (bone.head_local, bone.tail_local)]
+bone_min = tuple(min(p[i] for p in all_bone_points) for i in range(3))
+bone_max = tuple(max(p[i] for p in all_bone_points) for i in range(3))
+if bone_max[2] <= bone_min[2]:
+    raise RuntimeError("MPFB rig has degenerate vertical bounds")
+landmark_scale = (body_max[2] - body_min[2]) / (bone_max[2] - bone_min[2])
+from mathutils import Vector
+body_center = tuple((body_min[i] + body_max[i]) * 0.5 for i in range(3))
+bone_center = tuple((bone_min[i] + bone_max[i]) * 0.5 for i in range(3))
+def to_body_frame(point):
+    return Vector((body_center[0] + (point.x - bone_center[0]) * landmark_scale,
+                   body_center[1] + (point.y - bone_center[1]) * landmark_scale,
+                   body_min[2] + (point.z - bone_min[2]) * landmark_scale))
+print(f"A1 stage: MPFB landmark frame scale={landmark_scale:.6f} body_z={body_min[2]:.4f}..{body_max[2]:.4f} rig_z={bone_min[2]:.4f}..{bone_max[2]:.4f}", flush=True)
 hand_landmarks = []
 for bone in rig.data.bones:
     lname = bone.name.lower()
     if any(token in lname for token in ("hand", "thumb", "index", "middle", "ring", "pinky")):
-        for endpoint in (bone.head_local, bone.tail_local):
-            landmark = rig.matrix_world @ endpoint
-            landmark.z += ground_offset_z
-            hand_landmarks.append(landmark)
+        hand_landmarks.extend(to_body_frame(rig.matrix_world @ endpoint)
+                              for endpoint in (bone.head_local, bone.tail_local))
 if hand_landmarks and hand_ids:
     ranked = sorted((min((body.matrix_world @ body.data.vertices[idx].co - landmark).length
                          for landmark in hand_landmarks), idx) for idx in hand_ids)
     hand_ids = {idx for distance, idx in ranked if distance <= 0.10}
     print(f"A1 stage: hand mask candidates={len(ranked)} selected={len(hand_ids)} "
-          f"landmark-distance-range={ranked[0][0]:.4f}..{ranked[-1][0]:.4f}m "
-          f"ground-offset={ground_offset_z:.4f}m", flush=True)
+          f"landmark-distance-range={ranked[0][0]:.4f}..{ranked[-1][0]:.4f}m", flush=True)
 if not face_ids or not hand_ids:
     raise RuntimeError(f"MPFB anatomical masks missing: face={len(face_ids)} hands={len(hand_ids)}; groups={sorted(body_groups)}")
 protect = body.vertex_groups.new(name="A1_Protected_Face_Hands")
