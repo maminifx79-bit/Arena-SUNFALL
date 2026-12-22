@@ -72,8 +72,9 @@ height = max_z - min_z
 if height <= 0:
     raise RuntimeError(f"Invalid generated body height: {height}")
 correction = 1.70 / height
+ground_offset_z = -min_z * correction
 body.scale = (correction, correction, correction)
-body.location.z = -min_z * correction
+body.location.z = ground_offset_z
 bpy.context.view_layer.objects.active = body
 body.select_set(True)
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
@@ -152,21 +153,24 @@ hand_groups = [name for name in body_groups
                if name in {"hand_l", "hand_r", "fingernails"}
                or name.startswith(("thumb_", "index_", "middle_", "ring_", "pinky_"))]
 hand_ids = semantic_vertices(hand_groups)
-# Isolate palm/digit points from broad hand/arm skin weights by proximity ranking to
-# MPFB's actual hand and digit bone landmarks. Rank rather than hard-cut a world-space
-# radius because MPFB's generated armature may carry a different object-space transform.
+# Isolate palm/digit points from broad hand/arm skin weights using MPFB's hand and digit
+# deform-bone locations. Human creation bakes a ground offset into mesh coordinates; apply
+# that same offset to imported bone landmarks before comparing them to mesh vertices.
 hand_landmarks = []
 for bone in rig.data.bones:
     lname = bone.name.lower()
     if any(token in lname for token in ("hand", "thumb", "index", "middle", "ring", "pinky")):
-        hand_landmarks.extend((rig.matrix_world @ bone.head_local, rig.matrix_world @ bone.tail_local))
+        for endpoint in (bone.head_local, bone.tail_local):
+            landmark = rig.matrix_world @ endpoint
+            landmark.z += ground_offset_z
+            hand_landmarks.append(landmark)
 if hand_landmarks and hand_ids:
     ranked = sorted((min((body.matrix_world @ body.data.vertices[idx].co - landmark).length
                          for landmark in hand_landmarks), idx) for idx in hand_ids)
-    keep = max(1, int(len(ranked) * 0.35))
-    hand_ids = {idx for _, idx in ranked[:keep]}
+    hand_ids = {idx for distance, idx in ranked if distance <= 0.10}
     print(f"A1 stage: hand mask candidates={len(ranked)} selected={len(hand_ids)} "
-          f"landmark-distance-range={ranked[0][0]:.4f}..{ranked[-1][0]:.4f}m", flush=True)
+          f"landmark-distance-range={ranked[0][0]:.4f}..{ranked[-1][0]:.4f}m "
+          f"ground-offset={ground_offset_z:.4f}m", flush=True)
 if not face_ids or not hand_ids:
     raise RuntimeError(f"MPFB anatomical masks missing: face={len(face_ids)} hands={len(hand_ids)}; groups={sorted(body_groups)}")
 protect = body.vertex_groups.new(name="A1_Protected_Face_Hands")
