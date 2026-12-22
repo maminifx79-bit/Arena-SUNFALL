@@ -178,31 +178,26 @@ print(f"A1 stage: decimate measured tris={triangles}", flush=True)
 if not 6000 <= triangles <= 25000:
     eval_obj.to_mesh_clear()
     raise RuntimeError(f"A1 decimated body outside FULL body allocation 6,000..25,000 tris: {triangles}")
-# Validate protected focal vertex survival through evaluated geometry by nearest original coordinate.
-print("A1 stage: measure focal retention", flush=True)
-eval_coords = [eval_obj.matrix_world @ v.co for v in eval_mesh.vertices]
+# Measure source focal points against the evaluated triangle surface. Collapse removes original
+# vertices, so nearest surviving-vertex distance incorrectly reports shape-preserving collapse as loss.
+print("A1 stage: measure focal surface retention", flush=True)
+from mathutils.bvhtree import BVHTree
+depsgraph = bpy.context.evaluated_depsgraph_get()
+bvh = BVHTree.FromObject(eval_obj, depsgraph)
 def retained(ids, tolerance=0.035):
     if not ids:
         return 0.0
-    points = [body.matrix_world @ body.data.vertices[i].co for i in ids]
-    # Spatial grid bounds search, avoids quadratic all-pairs on the full mesh.
-    cell = tolerance
-    grid = {}
-    for p in eval_coords:
-        k = (round(p.x / cell), round(p.y / cell), round(p.z / cell))
-        grid.setdefault(k, []).append(p)
     hit = 0
-    for p in points:
-        k = (round(p.x / cell), round(p.y / cell), round(p.z / cell))
-        near = [q for dx in (-1,0,1) for dy in (-1,0,1) for dz in (-1,0,1)
-                for q in grid.get((k[0]+dx,k[1]+dy,k[2]+dz), [])]
-        if near and min((p-q).length for q in near) <= tolerance:
+    for idx in ids:
+        point = body.matrix_world @ body.data.vertices[idx].co
+        nearest = bvh.find_nearest(point)
+        if nearest and nearest[3] <= tolerance:
             hit += 1
-    return hit / len(points)
+    return hit / len(ids)
 face_retention = retained(face_ids)
-print(f"A1 stage: face retention={face_retention:.4f}", flush=True)
+print(f"A1 stage: face surface retention={face_retention:.4f}", flush=True)
 hands_retention = retained(hand_ids)
-print(f"A1 stage: hand retention={hands_retention:.4f}", flush=True)
+print(f"A1 stage: hand surface retention={hands_retention:.4f}", flush=True)
 eval_obj.to_mesh_clear()
 if face_ids and face_retention < 0.90:
     raise RuntimeError(f"Face preservation below 90%: {face_retention:.4f}")
