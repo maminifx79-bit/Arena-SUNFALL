@@ -155,8 +155,21 @@ hand_ids = semantic_vertices(hand_groups)
 if not face_ids or not hand_ids:
     raise RuntimeError(f"MPFB anatomical masks missing: face={len(face_ids)} hands={len(hand_ids)}; groups={sorted(body_groups)}")
 protect = body.vertex_groups.new(name="A1_Protected_Face_Hands")
-for idx in face_ids | hand_ids:
+# Preserve a two-edge transition ring around focal anatomy too: collapse operations on its
+# immediate neighbors otherwise pull hand/facial silhouette vertices even when their own
+# group weight is protected.
+protected_ids = set(face_ids | hand_ids)
+adjacency = {v.index: set() for v in body.data.vertices}
+for edge in body.data.edges:
+    adjacency[edge.vertices[0]].add(edge.vertices[1])
+    adjacency[edge.vertices[1]].add(edge.vertices[0])
+frontier = set(protected_ids)
+for _ in range(2):
+    frontier = {n for idx in frontier for n in adjacency[idx]} - protected_ids
+    protected_ids.update(frontier)
+for idx in protected_ids:
     protect.add([idx], 1.0, "REPLACE")
+print(f"A1 stage: protected focal vertices={len(face_ids | hand_ids)} plus transition={len(protected_ids)}", flush=True)
 body.data.update()
 # Modifier's vertex-group protection reduces collapse locally; body geometry is measured from evaluated result.
 body_tris_source = sum(max(0, len(p.vertices) - 2) for p in body.data.polygons)
