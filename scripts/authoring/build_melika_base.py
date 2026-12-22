@@ -152,6 +152,17 @@ hand_groups = [name for name in body_groups
                if name in {"hand_l", "hand_r", "fingernails"}
                or name.startswith(("thumb_", "index_", "middle_", "ring_", "pinky_"))]
 hand_ids = semantic_vertices(hand_groups)
+# Restrict broad limb bone weights to the physical hand/finger neighborhood derived from
+# the MPFB hand and digit deform-bone locations, excluding forearm vertices.
+hand_landmarks = []
+for bone in rig.data.bones:
+    lname = bone.name.lower()
+    if any(token in lname for token in ("hand", "thumb", "index", "middle", "ring", "pinky")):
+        hand_landmarks.extend((rig.matrix_world @ bone.head_local, rig.matrix_world @ bone.tail_local))
+if hand_landmarks:
+    hand_ids = {idx for idx in hand_ids
+                if min((body.matrix_world @ body.data.vertices[idx].co - landmark).length
+                       for landmark in hand_landmarks) <= 0.10}
 if not face_ids or not hand_ids:
     raise RuntimeError(f"MPFB anatomical masks missing: face={len(face_ids)} hands={len(hand_ids)}; groups={sorted(body_groups)}")
 protect = body.vertex_groups.new(name="A1_Protected_Face_Hands")
