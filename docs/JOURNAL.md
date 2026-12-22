@@ -38,4 +38,4 @@
 2026-12-22 — A1 failure evidence → reports/authoring/melika/A1/1ca6a5bc0df873f41117f526f95997bb6bf14d13 — exit=no-exit-status
 2026-12-22 — A1 failure evidence → reports/authoring/melika/A1/82140a74b9c57832c6363551dcf6c0ae4fdc19e3 — exit=no-exit-status
 2026-12-22 — A1 failure evidence → reports/authoring/melika/A1/1094456f9568cc9220c7e2ff16ef4068101e1629 — exit=no-exit-status
-2026-12-22 — A1 failure evidence → reports/authoring/melika/A1/c1a89eb6ee38e33abcdf73f6d4d2911648fa8bb1 — exit=no-exit-status
+2026-12-22 — A1 bounds-fit diagnostic → reports/authoring/melika/A1/c1a89eb6ee38e33abcdf73f6d4d2911648fa8bb1/build.log — the build reached the semantic hand mask after 1h and was canceled at the hosted limit; bounds-fit scale=0.708691, body Z=0.0000..1.7000m, rig Z=-0.8088..1.5900m, hand candidate proximity=0.3173..0.4260m and selected=0. Removed the invalid proximity filter: MPFB anatomical hand/digit vertex groups remain the preservation mask, while rig-landmark distances are diagnostics only. No A1 acceptance or PASS; rerun the single hosted workflow.

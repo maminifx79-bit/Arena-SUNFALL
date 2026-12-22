@@ -180,11 +180,13 @@ for bone in rig.data.bones:
         hand_landmarks.extend(to_body_frame(rig.matrix_world @ endpoint)
                               for endpoint in (bone.head_local, bone.tail_local))
 if hand_landmarks and hand_ids:
-    ranked = sorted((min((body.matrix_world @ body.data.vertices[idx].co - landmark).length
-                         for landmark in hand_landmarks), idx) for idx in hand_ids)
-    hand_ids = {idx for distance, idx in ranked if distance <= 0.10}
-    print(f"A1 stage: hand mask candidates={len(ranked)} selected={len(hand_ids)} "
-          f"landmark-distance-range={ranked[0][0]:.4f}..{ranked[-1][0]:.4f}m", flush=True)
+    # Keep the anatomical MPFB vertex-group mask authoritative. The imported skeleton's
+    # local bone landmarks are not in the same useful surface frame even after bounds fitting;
+    # proximity-filtering by them erased all hand vertices. Record distances diagnostically only.
+    ranked = [min((body.matrix_world @ body.data.vertices[idx].co - landmark).length
+                  for landmark in hand_landmarks) for idx in hand_ids]
+    print(f"A1 stage: hand mask vertices={len(hand_ids)} "
+          f"landmark-distance-range={min(ranked):.4f}..{max(ranked):.4f}m (diagnostic only)", flush=True)
 if not face_ids or not hand_ids:
     raise RuntimeError(f"MPFB anatomical masks missing: face={len(face_ids)} hands={len(hand_ids)}; groups={sorted(body_groups)}")
 protect = body.vertex_groups.new(name="A1_Protected_Face_Hands")
