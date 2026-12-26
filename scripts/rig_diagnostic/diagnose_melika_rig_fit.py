@@ -333,6 +333,42 @@ for rings in range(5):
     partition_counts.append(stats)
 emit("preserve_original_focal_partition_budget", total_source_triangles=source_tris,
      full_body_allocation_target=8000, counts=partition_counts)
+
+# Compare materially different built-in processing modes on the same source/regions. None is
+# allowed to waive hand/face thresholds; the outputs are candidate screening only.
+def evaluate_modifier(mod, label, **params):
+    for key,value in params.items():
+        setattr(mod,key,value)
+    stage=time.monotonic()
+    bpy.context.view_layer.update()
+    evaluated=body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mesh=evaluated.to_mesh()
+    tris=sum(max(0,len(poly.vertices)-2) for poly in mesh.polygons)
+    evaluated.to_mesh_clear()
+    bvh=BVHTree.FromObject(evaluated,bpy.context.evaluated_depsgraph_get())
+    result={"candidate":label,"triangles":tris,
+            "face_retention_35mm":retention(bvh,face_ids),
+            "hand_retention_35mm":retention(bvh,hand_ids),
+            "elapsed_s":time.monotonic()-stage}
+    body.modifiers.remove(mod)
+    return result
+
+variant_results=[]
+# Evaluate on the real body object/modifier stack; preserve the pre-existing armature
+# modifier and remove each trial modifier immediately after measuring it.
+for ratio in (0.1947419643,0.10,0.06):
+    mod=body.modifiers.new(f"Probe_Collapse_{ratio}","DECIMATE")
+    variant_results.append(evaluate_modifier(mod,f"COLLAPSE ratio={ratio}",decimate_type="COLLAPSE",ratio=ratio))
+for iterations in (1,2,3):
+    mod=body.modifiers.new(f"Probe_Unsubdiv_{iterations}","DECIMATE")
+    variant_results.append(evaluate_modifier(mod,f"UNSUBDIV iterations={iterations}",
+        decimate_type="UNSUBDIV",unsubdivide_iterations=iterations))
+for angle in (0.0872665,0.2617994,0.5235988,0.7853982):
+    mod=body.modifiers.new(f"Probe_Dissolve_{angle}","DECIMATE")
+    variant_results.append(evaluate_modifier(mod,f"DISSOLVE angle={angle}",
+        decimate_type="DISSOLVE",angle_limit=angle))
+emit("alternative_decimation_modes", blender_decimate_types=[item.identifier for item in
+     bpy.types.DecimateModifier.bl_rna.properties["decimate_type"].enum_items], results=variant_results)
 emit("diagnostic_complete", elapsed_s=round(time.monotonic()-started, 3))
 # Blender 4.5's headless native teardown stalls after large mesh evaluation even though all
 # measurement stages are finished; outputs above are fsync'd. Exit directly after completion.
