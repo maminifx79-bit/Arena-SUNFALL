@@ -40,7 +40,7 @@ mat=bpy.data.materials.new('TEMP neutral studio preview');mat.diffuse_color=(0.4
 preview=body.copy();preview.data=body.data.copy();preview.name='TEMP review body';scene.collection.objects.link(preview); preview.data.materials.clear();preview.data.materials.append(mat); body.hide_render=True
 # Render front and side with three-point studio lighting; axis front is +Y in this source setup unless report suggests otherwise.
 center=Vector(tuple((b[0]+b[1])/2 for b in bounds)); height=bounds[2][1]-bounds[2][0]
-scenarios=[('front',(0,-4.6,0.1),'normal',None,None),('side',(4.6,0,0.1),'normal',None,None),('back',(0,4.6,0.1),'normal',None,None),('front_no_decimation',(0,-4.6,0.1),'no_dec',None,None),('front_no_armature',(0,-4.6,0.1),'no_arm',None,None),('front_raw_mesh',(0,-4.6,0.1),'raw',None,None),('front_decimate_065_inverted',(0,-4.6,0.1),'normal',0.65,True),('front_decimate_050_inverted',(0,-4.6,0.1),'normal',0.50,True),('front_decimate_065_normal',(0,-4.6,0.1),'normal',0.65,False)]
+scenarios=[('front',(0,-4.6,0.1),'normal',None,None),('side',(4.6,0,0.1),'normal',None,None),('back',(0,4.6,0.1),'normal',None,None),('front_no_decimation',(0,-4.6,0.1),'no_dec',None,None),('front_no_armature',(0,-4.6,0.1),'no_arm',None,None),('front_raw_mesh',(0,-4.6,0.1),'raw',None,None),('front_decimate_065_inverted',(0,-4.6,0.1),'normal',0.65,True),('front_decimate_050_inverted',(0,-4.6,0.1),'normal',0.50,True),('front_decimate_065_normal',(0,-4.6,0.1),'normal',0.65,False),('front_decimate_050_normal',(0,-4.6,0.1),'normal',0.50,False),('front_decimate_060_normal',(0,-4.6,0.1),'normal',0.60,False)]
 scenario_metrics=[]
 for name,offset,variant,test_ratio,test_invert in scenarios:
   for modifier in preview.modifiers:
