@@ -65,6 +65,7 @@ leather=pbr_material('Melika_Charcoal_Leather',(0.055,0.038,0.035),'leather',0.0
 steel=pbr_material('Melika_Blackened_Steel',(0.19,0.22,0.24),'steel',0.78,0.31)
 cloth=pbr_material('Melika_Ember_Scarf',(0.42,0.018,0.012),'cloth',0.0,0.66)
 gold=pbr_material('Melika_Aged_Bronze',(0.36,0.19,0.055),'steel',0.72,0.34)
+hairmat=pbr_material('Melika_Dark_Hair',(0.018,0.010,0.008),'leather',0.0,0.72)
 # Replace placeholder flat skin with a mapped warm texture; no final look approval implied.
 body.data.materials.clear(); body.data.materials.append(skin)
 
@@ -81,6 +82,7 @@ def panel_pred(kind,c,n):
         return 1.28<z<1.51 and .15<side*x<.31 and abs(y)<.11 and abs(n.y)>.12
     if kind=='thigh': return .51<z<.91 and .07<abs(x)<.19 and y<-.04 and n.y<-.2
     if kind=='shin': return .14<z<.49 and .035<abs(x)<.13 and y<-.04 and n.y<-.2
+    if kind=='belt': return .88<z<1.00 and abs(x)<.19 and ((y<-.035 and n.y<-.2) or (y>.02 and n.y>.2))
     return False
 
 def create_surface_panel(name,kind,material,offset=0.006):
@@ -126,7 +128,8 @@ panels=[]
 for name,kind,mat,off in [
  ('Melika_Cuirass','cuirass_front',leather,.008),('Melika_BackHarness','cuirass_back',leather,.007),
  ('Melika_Pauldron_L','pauldron_l',steel,.008),('Melika_Pauldron_R','pauldron_r',steel,.008),
- ('Melika_ThighGuards','thigh',leather,.007),('Melika_ShinGuards','shin',steel,.007)]:
+ ('Melika_ThighGuards','thigh',leather,.007),('Melika_ShinGuards','shin',steel,.007),
+ ('Melika_LeatherBelt','belt',leather,.008) ]:
     # For named left/right pauldron use both sides in one authored shell; avoid duplicate full patch.
     o=create_surface_panel(name,kind,mat,off)
     if o: panels.append(o)
@@ -184,7 +187,7 @@ def create_hair_cap():
         face.append(oldmap[i])
       faces.append(face);uvcoords.extend([uvsrc.data[li].uv.copy() for li in p.loop_indices])
     if not faces: raise RuntimeError('Could not select genuine skull surface for fitted hair cap')
-    me=bpy.data.meshes.new('AsymmetricHairCapMesh');me.from_pydata(verts,[],faces);me.update();obj=bpy.data.objects.new('Melika_AsymmetricHairCap',me);bpy.context.collection.objects.link(obj);me.materials.append(leather)
+    me=bpy.data.meshes.new('AsymmetricHairCapMesh');me.from_pydata(verts,[],faces);me.update();obj=bpy.data.objects.new('Melika_AsymmetricHairCap',me);bpy.context.collection.objects.link(obj);me.materials.append(hairmat)
     uv=me.uv_layers.new(name='UVMap')
     for dst,srcuv in zip(uv.data,uvcoords):dst.uv=srcuv
     for g in body.vertex_groups:obj.vertex_groups.new(name=g.name)
@@ -221,17 +224,17 @@ def create_lock(name,path,width,mat,side):
         ix=4*j+k;t=j/(samples-1);g_head.add([ix],max(0,1-t*1.45),'REPLACE');g_chain.add([ix],min(1,t*1.45),'REPLACE')
     arm=o.modifiers.new('MelikaRig','ARMATURE');arm.object=rig
     return o
-lock1=create_lock('Melika_SweptBangs',[(-.10,-.105,1.66),(-.04,-.155,1.64),(.015,-.174,1.60),(.075,-.168,1.53)],.075,leather,1)
-lock2=create_lock('Melika_AsymSideLock',[(.15,.005,1.66),(.19,-.035,1.61),(.21,-.06,1.53),(.23,-.05,1.43)],.085,leather,2)
+lock1=create_lock('Melika_SweptBangs',[(-.10,-.105,1.66),(-.04,-.155,1.64),(.015,-.174,1.60),(.075,-.168,1.53)],.055,hairmat,1)
+lock2=create_lock('Melika_AsymSideLock',[(.085,.005,1.66),(.105,-.035,1.61),(.125,-.06,1.53),(.14,-.05,1.43)],.060,hairmat,2)
 
 # Paired hand-held curved falchions. Blade sections are authored as low-volume forged profiles,
 # with separate steel, bronze guard, and wrapped leather grip components.
 def blade_mesh(name,sign):
     verts=[];faces=[]; rings=15
     for j in range(rings):
-      t=j/(rings-1); z=.12+.68*t
-      center_x=sign*(.035*t+.105*t*t)
-      half=.018+.055*sin(pi*t*.82)
+      t=j/(rings-1); z=.10+.42*t
+      center_x=sign*(.018*t+.055*t*t)
+      half=.012+.032*sin(pi*t*.82)
       thick=.009*(1-.45*t)
       # asymmetric curved cutting edge and beveled cross section (8 vertices per ring)
       section=[(-half,0),(half*.55,-thick),(half,0),(half*.55,thick),(-half*.45,thick*.7),(-half,0),(-half*.45,-thick*.7)]

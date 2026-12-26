@@ -8,12 +8,12 @@ out=Path(os.environ['SUNFALL_MELIKA_A2_OUT']).resolve()
 blend=out/'melika-tier3-provisional.blend'; glb=out/'melika-tier3-provisional.glb'
 if not blend.is_file() or not glb.is_file(): raise RuntimeError('A2 master/export missing')
 bpy.ops.wm.open_mainfile(filepath=str(blend));bpy.context.view_layer.update()
-expected=['Melika_Base','Melika_Rig','Melika_EmberScarf','Melika_AsymmetricHairCap','Melika_SweptBangs','Melika_AsymSideLock','Melika_Cuirass','Melika_BackHarness','Melika_Pauldron_L','Melika_Pauldron_R','Melika_ThighGuards','Melika_ShinGuards','Melika_Falchion_L','Melika_Grip_L','Melika_Falchion_R','Melika_Grip_R']
+expected=['Melika_Base','Melika_Rig','Melika_EmberScarf','Melika_AsymmetricHairCap','Melika_SweptBangs','Melika_AsymSideLock','Melika_Cuirass','Melika_BackHarness','Melika_Pauldron_L','Melika_Pauldron_R','Melika_ThighGuards','Melika_ShinGuards','Melika_LeatherBelt','Melika_Falchion_L','Melika_Grip_L','Melika_Falchion_R','Melika_Grip_R']
 missing=[n for n in expected if bpy.data.objects.get(n) is None]
 if missing: raise RuntimeError('Saved scene missing authored objects: '+repr(missing))
 rig=bpy.data.objects['Melika_Rig']; body=bpy.data.objects['Melika_Base']
 if len(rig.data.bones)<40: raise RuntimeError('Saved rig joint count below hero minimum')
-for name in ['Melika_Base','Melika_EmberScarf','Melika_AsymmetricHairCap','Melika_SweptBangs','Melika_AsymSideLock','Melika_Cuirass','Melika_BackHarness','Melika_Pauldron_L','Melika_Pauldron_R','Melika_ThighGuards','Melika_ShinGuards','Melika_Falchion_L','Melika_Grip_L','Melika_Falchion_R','Melika_Grip_R']:
+for name in ['Melika_Base','Melika_EmberScarf','Melika_AsymmetricHairCap','Melika_SweptBangs','Melika_AsymSideLock','Melika_Cuirass','Melika_BackHarness','Melika_Pauldron_L','Melika_Pauldron_R','Melika_ThighGuards','Melika_ShinGuards','Melika_LeatherBelt','Melika_Falchion_L','Melika_Grip_L','Melika_Falchion_R','Melika_Grip_R']:
     obj=bpy.data.objects[name]
     if obj.type=='MESH' and not any(m.type=='ARMATURE' and m.object==rig for m in obj.modifiers):
         if obj.name not in ('Melika_Falchion_L','Melika_Falchion_R') or obj.parent!=rig:
