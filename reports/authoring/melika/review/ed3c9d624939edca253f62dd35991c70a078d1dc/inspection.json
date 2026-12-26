@@ -72,43 +72,51 @@
     "front_decimate_050_inverted.png",
     "front_decimate_065_normal.png",
     "front_decimate_050_normal.png",
-    "front_decimate_060_normal.png"
+    "front_decimate_060_normal.png",
+    "front_mask_helpers.png"
   ],
   "decimation_scenarios": [
     {
       "scenario": "front_decimate_065_inverted",
       "requested_ratio": 0.65,
       "invert_vertex_group": true,
-      "evaluated_triangles": 24030,
-      "evaluated_vertices": 12661
+      "evaluated_triangles": 18458,
+      "evaluated_vertices": 9231
     },
     {
       "scenario": "front_decimate_050_inverted",
       "requested_ratio": 0.5,
       "invert_vertex_group": true,
-      "evaluated_triangles": 19076,
-      "evaluated_vertices": 10120
+      "evaluated_triangles": 16000,
+      "evaluated_vertices": 8002
     },
     {
       "scenario": "front_decimate_065_normal",
       "requested_ratio": 0.65,
       "invert_vertex_group": false,
-      "evaluated_triangles": 24030,
-      "evaluated_vertices": 12650
+      "evaluated_triangles": 14894,
+      "evaluated_vertices": 7449
     },
     {
       "scenario": "front_decimate_050_normal",
       "requested_ratio": 0.5,
       "invert_vertex_group": false,
-      "evaluated_triangles": 18485,
-      "evaluated_vertices": 9686
+      "evaluated_triangles": 10974,
+      "evaluated_vertices": 5489
     },
     {
       "scenario": "front_decimate_060_normal",
       "requested_ratio": 0.6,
       "invert_vertex_group": false,
-      "evaluated_triangles": 22183,
-      "evaluated_vertices": 11699
+      "evaluated_triangles": 13302,
+      "evaluated_vertices": 6653
+    },
+    {
+      "scenario": "front_mask_helpers",
+      "requested_ratio": null,
+      "invert_vertex_group": null,
+      "evaluated_triangles": 13302,
+      "evaluated_vertices": 6653
     }
   ]
 }
