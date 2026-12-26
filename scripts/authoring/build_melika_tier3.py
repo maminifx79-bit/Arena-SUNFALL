@@ -175,28 +175,27 @@ scarf=create_scarf()
 # Short asymmetrical hair: a scalp cap copied from the source head surface plus fitted, swept
 # locks with independent taper. Every generated lock has a real mesh section and head weights.
 def create_hair_cap():
-    verts=[];faces=[];oldmap={};uvcoords=[];oldids=[]
-    for p in source_mesh.polygons:
-      ids=list(p.vertices); c=sum((source_mesh.vertices[i].co for i in ids),Vector())/len(ids)
-      if c.z<1.54 or not all(body_weights[i]>.15 for i in ids): continue
-      # Cover crown, temples and rear skull while leaving facial features and brow visible.
-      if c.y<-.13 and c.z<1.64: continue
-      face=[]
-      for i in ids:
-        if i not in oldmap:
-          oldmap[i]=len(verts);oldids.append(i);verts.append(source_mesh.vertices[i].co+source_mesh.vertices[i].normal*0.009)
-        face.append(oldmap[i])
-      faces.append(face);uvcoords.extend([uvsrc.data[li].uv.copy() for li in p.loop_indices])
-    if not faces: raise RuntimeError('Could not select genuine skull surface for fitted hair cap')
-    me=bpy.data.meshes.new('AsymmetricHairCapMesh');me.from_pydata(verts,[],faces);me.update();obj=bpy.data.objects.new('Melika_AsymmetricHairCap',me);bpy.context.collection.objects.link(obj);me.materials.append(hairmat)
-    uv=me.uv_layers.new(name='UVMap')
-    for dst,srcuv in zip(uv.data,uvcoords):dst.uv=srcuv
-    for g in body.vertex_groups:obj.vertex_groups.new(name=g.name)
-    for ni,oi in enumerate(oldids):
-      for g in source_mesh.vertices[oi].groups:
-        if g.weight>1e-5 and g.group<len(obj.vertex_groups):obj.vertex_groups[g.group].add([ni],g.weight,'REPLACE')
+    # Authored fitted crown shell: smooth ellipsoidal scalp cap with explicit head weighting.
+    # Avoids patchy copied source triangles while leaving the face and brow exposed.
+    rings=10; cols=40; verts=[]; faces=[]
+    cx,cy,cz=0.0,-0.005,1.585
+    rx,ry,rz=.094,.102,.108
+    for j in range(rings):
+      theta=.035+(1.46-.035)*j/(rings-1)
+      for i in range(cols):
+        phi=2*pi*i/cols
+        verts.append((cx+rx*sin(theta)*cos(phi),cy+ry*sin(theta)*sin(phi),cz+rz*cos(theta)))
+    for j in range(rings-1):
+      for i in range(cols):
+        a=j*cols+i; b=j*cols+(i+1)%cols
+        faces.append((a,a+cols,b+cols,b))
+    faces.append(tuple(range(cols-1,-1,-1)))
+    me=bpy.data.meshes.new('AsymmetricHairCapMesh');me.from_pydata(verts,[],faces);me.update()
+    obj=bpy.data.objects.new('Melika_AsymmetricHairCap',me);bpy.context.collection.objects.link(obj);me.materials.append(hairmat)
+    for p in me.polygons:p.use_smooth=True
+    head=obj.vertex_groups.new(name='head')
+    for v in me.vertices:head.add([v.index],1.0,'REPLACE')
     arm=obj.modifiers.new('MelikaRig','ARMATURE');arm.object=rig
-    shell=obj.modifiers.new('HairShell','SOLIDIFY');shell.thickness=.012
     return obj
 haircap=create_hair_cap()
 
@@ -226,7 +225,7 @@ def create_lock(name,path,width,mat,side):
     arm=o.modifiers.new('MelikaRig','ARMATURE');arm.object=rig
     return o
 lock1=create_lock('Melika_SweptBangs',[(-.10,-.105,1.66),(-.04,-.155,1.64),(.015,-.174,1.60),(.075,-.168,1.53)],.055,hairmat,1)
-lock2=create_lock('Melika_AsymSideLock',[(.085,.005,1.66),(.105,-.035,1.61),(.125,-.06,1.53),(.14,-.05,1.43)],.060,hairmat,2)
+lock2=create_lock('Melika_AsymSideLock',[(.065,-.015,1.66),(.078,-.052,1.61),(.082,-.075,1.53),(.075,-.068,1.45)],.045,hairmat,2)
 
 # Paired hand-held curved falchions. Blade sections are authored as low-volume forged profiles,
 # with separate steel, bronze guard, and wrapped leather grip components.
