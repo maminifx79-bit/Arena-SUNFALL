@@ -10,7 +10,7 @@ if not body or not rig: raise RuntimeError('Expected Melika_Base and Melika_Rig'
 dg=bpy.context.evaluated_depsgraph_get(); ev=body.evaluated_get(dg); me=ev.to_mesh()
 coords=[body.matrix_world @ v.co for v in body.data.vertices]; bounds=[[min(p[i] for p in coords),max(p[i] for p in coords)] for i in range(3)]
 tri=lambda polys: sum(max(0,len(p.vertices)-2) for p in polys)
-uv=body.data.uv_layers.active; uv_nonzero=0; uv_degenerate=0
+uv=me.uv_layers.active; uv_nonzero=0; uv_degenerate=0
 if uv:
   for p in body.data.polygons:
     pts=[uv.data[li].uv for li in p.loop_indices]
@@ -37,13 +37,17 @@ scene.render.resolution_x=900;scene.render.resolution_y=900;scene.render.resolut
 scene.render.image_settings.file_format='PNG';scene.render.film_transparent=False
 scene.view_settings.view_transform='AgX'
 mat=bpy.data.materials.new('TEMP neutral studio preview');mat.diffuse_color=(0.42,0.24,0.18,1);mat.use_nodes=True;mat.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=(0.42,0.24,0.18,1);mat.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value=.55
-preview=body.copy();preview.data=body.data.copy();preview.name='TEMP review body';scene.collection.objects.link(preview); preview.data.materials.clear();preview.data.materials.append(mat)
+preview=body.copy();preview.data=body.data.copy();preview.name='TEMP review body';scene.collection.objects.link(preview); preview.data.materials.clear();preview.data.materials.append(mat); body.hide_render=True
 # Render front and side with three-point studio lighting; axis front is +Y in this source setup unless report suggests otherwise.
 center=Vector(tuple((b[0]+b[1])/2 for b in bounds)); height=bounds[2][1]-bounds[2][0]
-for name,offset in [('front',(0,-4.6,0.1)),('side',(4.6,0,0.1)),('back',(0,4.6,0.1))]:
+for name,offset,variant in [('front',(0,-4.6,0.1),'normal'),('side',(4.6,0,0.1),'normal'),('back',(0,4.6,0.1),'normal'),('front_no_decimation',(0,-4.6,0.1),'no_dec'),('front_no_armature',(0,-4.6,0.1),'no_arm'),('front_raw_mesh',(0,-4.6,0.1),'raw')]:
+  for modifier in preview.modifiers:
+    if modifier.type=='DECIMATE': modifier.show_render=variant not in ('no_dec','raw')
+    if modifier.type=='ARMATURE': modifier.show_render=variant not in ('no_arm','raw')
+  bpy.context.view_layer.update()
   camd=bpy.data.cameras.new('TEMP camera '+name); cam=bpy.data.objects.new('TEMP camera '+name,camd);scene.collection.objects.link(cam);cam.location=center+Vector(offset);cam.rotation_euler=(center-cam.location).to_track_quat('-Z','Y').to_euler();camd.type='ORTHO';camd.ortho_scale=height*1.25;scene.camera=cam
   for j,(off,power,size) in enumerate([((-2,-2,2.5),750,3),((2,-1,0.5),420,2),((0,2,1.5),900,2.5)]):
     ld=bpy.data.lights.new(f'TEMP {name} studio {j}','AREA');lo=bpy.data.objects.new(ld.name,ld);scene.collection.objects.link(lo);lo.location=center+Vector(off);ld.energy=power;ld.shape='DISK';ld.size=size;lo.rotation_euler=(center-lo.location).to_track_quat('-Z','Y').to_euler()
   scene.render.filepath=str(out/f'{name}.png');bpy.ops.render.render(write_still=True)
   for obj in [cam]+[o for o in scene.objects if o.name.startswith('TEMP '+name+' studio')]:bpy.data.objects.remove(obj,do_unlink=True)
-report['renders']=['front.png','side.png','back.png'];(out/'inspection.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))
+report['renders']=['front.png','side.png','back.png','front_no_decimation.png','front_no_armature.png','front_raw_mesh.png'];(out/'inspection.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))

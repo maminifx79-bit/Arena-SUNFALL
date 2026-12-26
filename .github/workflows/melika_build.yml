@@ -151,6 +151,7 @@ jobs:
       - name: Inspect existing master and render evaluated mesh
         env:
           MELIKA_BLEND: ${{ github.workspace }}/reports/authoring/melika/A1/6b0bcdf7c21beec4fdcb436407770d98afbfe0f7/melika-base-rigged.blend
+          MELIKA_START_BLEND: ${{ github.workspace }}/reports/authoring/melika/A1/6b0bcdf7c21beec4fdcb436407770d98afbfe0f7/mpfb-generated-start.blend
           MELIKA_INSPECT_OUT: ${{ runner.temp }}/melika-review
         run: |
           set -euo pipefail
