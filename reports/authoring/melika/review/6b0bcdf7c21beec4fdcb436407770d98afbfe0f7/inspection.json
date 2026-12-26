@@ -67,6 +67,32 @@
     "back.png",
     "front_no_decimation.png",
     "front_no_armature.png",
-    "front_raw_mesh.png"
+    "front_raw_mesh.png",
+    "front_decimate_065_inverted.png",
+    "front_decimate_050_inverted.png",
+    "front_decimate_065_normal.png"
+  ],
+  "decimation_scenarios": [
+    {
+      "scenario": "front_decimate_065_inverted",
+      "requested_ratio": 0.65,
+      "invert_vertex_group": true,
+      "evaluated_triangles": 24031,
+      "evaluated_vertices": 12657
+    },
+    {
+      "scenario": "front_decimate_050_inverted",
+      "requested_ratio": 0.5,
+      "invert_vertex_group": true,
+      "evaluated_triangles": 19076,
+      "evaluated_vertices": 10120
+    },
+    {
+      "scenario": "front_decimate_065_normal",
+      "requested_ratio": 0.65,
+      "invert_vertex_group": false,
+      "evaluated_triangles": 24030,
+      "evaluated_vertices": 12650
+    }
   ]
 }
