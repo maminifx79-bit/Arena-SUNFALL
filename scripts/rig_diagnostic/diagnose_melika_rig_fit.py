@@ -385,6 +385,40 @@ api_range={"default":factor_prop.default,"hard_min":factor_prop.hard_min,"hard_m
 emit("alternative_decimation_modes", blender_decimate_types=[item.identifier for item in
      bpy.types.DecimateModifier.bl_rna.properties["decimate_type"].enum_items],
      vertex_group_factor=api_range, results=variant_results, protect_factor_results=factor_results)
+# Measure polygon budgets for face-only and hand-only masks, then test DISSOLVE with focused
+# hand/digit constraints around the promising ~7.3k-triangle angle-limit candidate.
+region_budget=[]
+for label,ids in (("face_only",face_ids),("hand_only",hand_ids),("face_plus_hand",face_ids|hand_ids)):
+    region=set(ids); front=set(ids)
+    rows=[]
+    for rings in range(4):
+        if rings:
+            front={n for i in front for n in face_adjacency[i]}-region
+            region.update(front)
+        focal=rest=0
+        for poly in body.data.polygons:
+            tri=max(0,len(poly.vertices)-2)
+            if any(i in region for i in poly.vertices): focal+=tri
+            else: rest+=tri
+        rows.append({"rings":rings,"region_vertices":len(region),"incident_triangles":focal,
+                     "nonincident_triangles":rest})
+    region_budget.append({"region":label,"rows":rows})
+emit("separate_region_triangle_budgets",regions=region_budget)
+dissolve_focus=[]
+mask_options={"hand_only":hand_ids,
+              "hand_plus_one_vertex_ring":None,
+              "terminal_digits_only":ids_for([n for n in hand_names if n.endswith(("_02_l","_02_r","_03_l","_03_r"))])}
+front=set(hand_ids); ring_one=set(hand_ids)|{n for i in hand_ids for n in face_adjacency[i]}
+mask_options["hand_plus_one_vertex_ring"]=ring_one
+for label,ids in mask_options.items():
+    protect=body.vertex_groups.new(name=f"DissolveProtect_{label}")
+    for idx in ids: protect.add([idx],1.0,"REPLACE")
+    mod=body.modifiers.new(f"Dissolve_{label}","DECIMATE")
+    mod.decimate_type="DISSOLVE"; mod.angle_limit=0.5235988
+    mod.vertex_group=protect.name; mod.invert_vertex_group=True
+    dissolve_focus.append(evaluate_modifier(mod,f"DISSOLVE focus={label}"))
+    body.vertex_groups.remove(protect)
+emit("dissolve_hand_focus_probe",results=dissolve_focus)
 emit("diagnostic_complete", elapsed_s=round(time.monotonic()-started, 3))
 # Blender 4.5's headless native teardown stalls after large mesh evaluation even though all
 # measurement stages are finished; outputs above are fsync'd. Exit directly after completion.
