@@ -194,6 +194,40 @@ emit("independent_nonhand_rest_frame_validation", anchors="none; held out from h
      exact_name_group_bones=len(independent), groups=independent,
      global_affine_supported_by_independent_groups=bool(independent) and
        max((sum(x*x for x in row["hand_fit_prediction_error_m"])**0.5 for row in independent),default=0)<0.03)
+# Test a second materially different hypothesis: fit a scale/translation from all named
+# group/bone landmarks, then separately within torso, upper-limb, lower-limb, and hand/digit.
+all_landmarks=[]
+for row in records:
+    if not row.get("group_present") or not row.get("bone_present") or not row.get("vertex_count_weight_gt_0_05",0): continue
+    lo,hi=row["group_world_bounds_min"],row["group_world_bounds_max"]
+    bh,bt=row["same_name_bone_head_world"],row["same_name_bone_tail_world"]
+    all_landmarks.append({"name":row["name"],"anatomy":"hand_digit",
+        "group_mid":[(lo[i]+hi[i])*0.5 for i in range(3)],
+        "bone_mid":[(bh[i]+bt[i])*0.5 for i in range(3)]})
+for row in independent:
+    all_landmarks.append({"name":row["name"],"anatomy":row["anatomy"],
+        "group_mid":[(row["group_world_bounds_min"][i]+row["group_world_bounds_max"][i])*0.5 for i in range(3)],
+        "bone_mid":row["bone_midpoint_m"]})
+def fit_landmarks(rows):
+    answer={}
+    for axis,label in enumerate("xyz"):
+        pairs=[(r["bone_mid"][axis],r["group_mid"][axis]) for r in rows]
+        if len(pairs)<2: answer[label]={"pairs":len(pairs),"fit":None}; continue
+        mx=sum(x for x,_ in pairs)/len(pairs); my=sum(y for _,y in pairs)/len(pairs)
+        denom=sum((x-mx)**2 for x,_ in pairs)
+        if denom<=1e-12: answer[label]={"pairs":len(pairs),"fit":None}; continue
+        scale=sum((x-mx)*(y-my) for x,y in pairs)/denom; offset=my-scale*mx
+        residual=[y-(scale*x+offset) for x,y in pairs]
+        answer[label]={"pairs":len(pairs),"scale":scale,"translation":offset,
+            "rms_m":(sum(v*v for v in residual)/len(residual))**0.5,"max_abs_m":max(abs(v) for v in residual)}
+    return answer
+region_fits={}
+for anatomy in sorted({r["anatomy"] for r in all_landmarks}):
+    rows=[r for r in all_landmarks if r["anatomy"]==anatomy]
+    region_fits[anatomy]={"landmark_count":len(rows),"per_axis":fit_landmarks(rows)}
+emit("whole_rig_landmark_fit_comparison",landmark_count=len(all_landmarks),
+     global_per_axis_fit=fit_landmarks(all_landmarks),per_anatomy=region_fits,
+     groups=[{"name":r["name"],"anatomy":r["anatomy"],"group_mid":r["group_mid"],"bone_mid":r["bone_mid"]} for r in all_landmarks])
 
 # Exercise the uncorrected frame first, then apply the measured affine to all original MPFB rest
 # bones (before any authored accessory chains) and repeat exactly the same skin-response probe.
