@@ -398,6 +398,12 @@ for label,(root_transform,articulation) in fixtures.items():
         "in_place_error_m":((isolated @ control_point)-(expected_vertical @ control_point)).length,
         "trajectory_preserved_in_full":(full @ control_point-root_transform @ articulation @ control_point).length<1e-7,
         "articulation_preserved":(articulation.to_quaternion().angle>0.1 if label=="vertical_plus_articulation" else True)}
+if any(v["in_place_error_m"]>1e-5 or not v["trajectory_preserved_in_full"] for v in control_fixtures.values()):
+    raise RuntimeError(f"Root trajectory control failed: {control_fixtures}")
+if ((Vector(control_fixtures["known_translation"]["full_motion_point_m"])-control_point).length<0.1 or
+    (Vector(control_fixtures["known_yaw"]["full_motion_point_m"])-control_point).length<0.05 or
+    abs(control_fixtures["vertical_plus_articulation"]["in_place_point_m"][2]-control_point.z-0.12)>1e-5):
+    raise RuntimeError("Full-motion, yaw or preserved-vertical trajectory control failed")
 landmarks={}
 for name in ("pelvis","spine_01","spine_02","spine_03","neck_01","clavicle_l","upperarm_l","lowerarm_l","hand_l","index_01_l","index_03_l"):
     if name not in source.data.bones or name not in target.data.bones: continue
