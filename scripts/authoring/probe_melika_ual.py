@@ -11,6 +11,7 @@ import re
 from pathlib import Path
 
 import bpy
+from mathutils import Matrix, Vector
 
 MASTER = Path(os.environ["SUNFALL_MELIKA_MASTER"]).resolve()
 UAL_XZ = Path(os.environ["SUNFALL_UAL_XZ"]).resolve()
@@ -49,16 +50,26 @@ source_points=[source.matrix_world @ p for b in source.data.bones for p in (b.he
 target_points=[target.matrix_world @ p for b in target.data.bones for p in (b.head_local,b.tail_local)]
 source_height=max(p.z for p in source_points)-min(p.z for p in source_points)
 target_height=max(p.z for p in target_points)-min(p.z for p in target_points)
-source_pelvis=source.data.bones.get("pelvis"); target_pelvis=target.data.bones.get("pelvis")
-source_upper=source.data.bones.get("neck_01"); target_upper=target.data.bones.get("neck_01")
-if not all((source_pelvis,target_pelvis,source_upper,target_upper)):
-    raise RuntimeError("Need pelvis/neck_01 landmarks on both rigs for scale/translation alignment")
-source_pelvis_point=source.matrix_world @ source_pelvis.head_local
-target_pelvis_point=target.matrix_world @ target_pelvis.head_local
-source_upper_point=source.matrix_world @ source_upper.head_local
-target_upper_point=target.matrix_world @ target_upper.head_local
+def bone_point(obj,name,endpoint="head"):
+    bone=obj.data.bones.get(name)
+    if bone is None: return None
+    local=bone.head_local if endpoint=="head" else bone.tail_local
+    return obj.matrix_world @ local
+def anatomical_basis(obj):
+    pelvis=bone_point(obj,"pelvis"); neck=bone_point(obj,"neck_01")
+    left=bone_point(obj,"clavicle_l"); right=bone_point(obj,"clavicle_r")
+    if not all((pelvis,neck,left,right)):
+        raise RuntimeError(f"Rig {obj.name} lacks pelvis/neck/clavicle alignment landmarks")
+    z=(neck-pelvis).normalized()
+    x=(left-right).normalized()
+    y=z.cross(x).normalized()
+    x=y.cross(z).normalized()
+    return pelvis,neck,Matrix((x,y,z)).transposed()
+source_pelvis_point,source_upper_point,source_basis=anatomical_basis(source)
+target_pelvis_point,target_upper_point,target_basis=anatomical_basis(target)
 height_scale=(target_upper_point-target_pelvis_point).length/max((source_upper_point-source_pelvis_point).length,1e-9)
-translation=target_pelvis_point-source_pelvis_point*height_scale
+rotation=target_basis @ source_basis.transposed()
+translation=target_pelvis_point-(rotation @ source_pelvis_point)*height_scale
 rest_comparison=[]
 for src_name in sorted(source_names):
     matches=normalized.get(src_name,[])
@@ -73,8 +84,8 @@ for src_name in sorted(source_names):
         "parent_match_normalized":norm(sb.parent.name)==norm(tb.parent.name) if sb.parent and tb.parent else sb.parent is None and tb.parent is None,
         "source_length_m":(st-sh).length,"target_length_m":(tt-th).length,
         "length_ratio_target_over_scaled_source":(tt-th).length/max((st-sh).length*height_scale,1e-9),
-        "head_error_after_pelvis_neck_alignment_m":(th-(sh*height_scale+translation)).length,
-        "direction_dot":float(sd.dot(td))})
+        "head_error_after_anatomical_basis_alignment_m":(th-(rotation @ (sh*height_scale)+translation)).length,
+        "direction_dot_after_alignment":float((rotation @ sd).dot(td))})
 
 actions=[]
 for action in bpy.data.actions:
@@ -101,6 +112,14 @@ def candidate_tokens(name, semantic):
     return any(t in n for t in tokens)
 semantic_candidates={key:[a["name"] for a in actions if candidate_tokens(a["name"],key)]
                      for key in required}
+landmarks={}
+for name in ("pelvis","spine_01","spine_02","spine_03","neck_01","clavicle_l","upperarm_l","lowerarm_l","hand_l","index_01_l","index_03_l"):
+    if name not in source.data.bones or name not in target.data.bones: continue
+    sb=source.data.bones[name]; tb=target.data.bones[name]
+    landmarks[name]={"source_head_world":list(source.matrix_world @ sb.head_local),
+        "source_tail_world":list(source.matrix_world @ sb.tail_local),
+        "target_head_world":list(target.matrix_world @ tb.head_local),
+        "target_tail_world":list(target.matrix_world @ tb.tail_local)}
 report={"schema":"sunfall.melika.UAL-compatibility-probe.v1",
  "master_sha256":hashlib.sha256(MASTER.read_bytes()).hexdigest(),
  "master_bytes":MASTER.stat().st_size,"ual_revision":"8456155dbae7eb861f553a2341871ccae633c857",
@@ -112,8 +131,8 @@ report={"schema":"sunfall.melika.UAL-compatibility-probe.v1",
  "exact_bone_name_overlap":exact,"normalized_name_suggestions":normalized,
  "normalized_name_coverage_count":len(normalized),"source_rig_height_m":source_height,
  "target_rig_height_m":target_height,"pelvis_to_neck_scale":height_scale,
- "pelvis_anchor_translation_m":list(translation),
- "height_normalized_bone_comparison":rest_comparison,
+ "pelvis_anchor_translation_m":list(translation),"anatomical_basis_alignment_rotation":[list(r) for r in rotation],
+ "height_normalized_bone_comparison":rest_comparison,"selected_landmark_coordinates":landmarks,
  "imported_actions_count":len(actions),"imported_actions":actions,
  "required_semantic_actions":required,"name_only_candidates_by_semantic":semantic_candidates,
  "direct_compatible":len(exact)==len(source_names),
