@@ -234,7 +234,7 @@ def run_pose_tests(label):
 raw_tests = run_pose_tests("raw")
 emit("deformation_check_raw", method="same-name vertex group under same-name bone +20deg local X",
      tests=raw_tests)
-original_rest={b.name:(b.head.copy(),b.tail.copy()) for b in rig.data.edit_bones}
+original_rest={b.name:(b.head_local.copy(),b.tail_local.copy()) for b in rig.data.bones}
 bpy.context.view_layer.objects.active = rig
 bpy.ops.object.mode_set(mode="EDIT")
 for eb in rig.data.edit_bones:
