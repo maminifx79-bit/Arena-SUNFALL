@@ -256,6 +256,16 @@ for suffix in ("Idle_Loop","Walk_Loop","Sword_Attack","Jump_Loop","Death01"):
     bpy.context.scene.frame_set(int(start)); bpy.context.view_layer.update()
     first={b.name:source.matrix_world @ source.pose.bones[b.name].matrix for b in source.data.bones}
     first_basis={b.name:source.pose.bones[b.name].matrix_basis.copy() for b in source.data.bones}
+    source_object_start=source.matrix_world.copy()
+    motion_bones=[b.name for b in source.data.bones if norm(b.name) in {"root","hips","hip","pelvis","motionroot","rootmotion"}]
+    action_fcurves=[]
+    for layer in getattr(action,"layers",[]):
+        for strip in getattr(layer,"strips",[]):
+            for bag in getattr(strip,"channelbags",[]):
+                for curve in getattr(bag,"fcurves",[]):
+                    action_fcurves.append({"data_path":curve.data_path,"array_index":curve.array_index})
+    if not action_fcurves:
+        action_fcurves=[{"data_path":fc.data_path,"array_index":fc.array_index} for fc in getattr(action,"fcurves",[])]
     frame_results=[]; clip_start_positions=None; in_place_start_positions=None; local_start_positions=None
     ordered_target=sorted(probe_rig.data.bones,key=bone_depth)
     for frame in sample_frames:
@@ -267,6 +277,8 @@ for suffix in ("Idle_Loop","Walk_Loop","Sword_Attack","Jump_Loop","Death01"):
         root_src=next((n for n in source_names if norm(n)=="root"),None)
         root_current=source.matrix_world @ source.pose.bones[root_src].matrix if root_src else None
         root_delta=root_current @ first[root_src].inverted() if root_src else Matrix.Identity(4)
+        object_delta=source.matrix_world @ source_object_start.inverted()
+        trajectory_deltas={name:(source.matrix_world @ source.pose.bones[name].matrix) @ first[name].inverted() for name in motion_bones}
         for sb in sorted(source.data.bones,key=bone_depth):
             dst_name=mapped_surface_name(sb.name)
             if not dst_name or dst_name not in probe_rig.pose.bones: continue
@@ -332,10 +344,16 @@ for suffix in ("Idle_Loop","Walk_Loop","Sword_Attack","Jump_Loop","Death01"):
             "local_channel_max_displacement_from_start_m":max(local_delta,default=0),
             "local_channel_mean_displacement_from_start_m":sum(local_delta)/max(1,len(local_delta)),
             "source_root_delta_translation_m":root_delta.translation.length,
+            "source_object_delta_translation_m":object_delta.translation.length,
+            "source_motion_bone_deltas_m":{name:list(delta.translation) for name,delta in trajectory_deltas.items()},
             "source_pose_delta_max_translation_m":max(source_translation,default=0),
             "source_pose_delta_max_rotation_rad":max(source_rotation,default=0),
             "finite":all(math.isfinite(x) for p in positions for x in p)})
     retarget_trials.append({"action":action.name,"frames":frame_results,
+        "action_fcurves":action_fcurves,"source_object_has_action":bool(source.animation_data and source.animation_data.action),
+        "source_object_constraints":[{"name":c.name,"type":c.type,"mute":c.mute} for c in source.constraints],
+        "source_nla_tracks":[{"name":t.name,"mute":t.mute,"strips":[s.name for s in t.strips]} for t in (source.animation_data.nla_tracks if source.animation_data else [])],
+        "motion_bone_candidates":motion_bones,
         "mapped_source_bones":sum(1 for b in source.data.bones if mapped_surface_name(b.name))})
 landmarks={}
 for name in ("pelvis","spine_01","spine_02","spine_03","neck_01","clavicle_l","upperarm_l","lowerarm_l","hand_l","index_01_l","index_03_l"):
