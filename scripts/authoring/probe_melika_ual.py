@@ -204,6 +204,12 @@ def bone_depth(bone):
     n=0; parent=bone.parent
     while parent: n+=1; parent=parent.parent
     return n
+
+def horizontal_root_trajectory(delta):
+    """Extract world-XY translation and world-up yaw; retain vertical and tilt motion."""
+    loc,rot,scale=delta.decompose()
+    yaw=rot.to_euler('XYZ').z
+    return Matrix.Translation(Vector((loc.x,loc.y,0.0))) @ Matrix.Rotation(yaw,4,'Z')
 probe_rig=target.copy(); probe_rig.data=target.data.copy(); probe_rig.name="UALRetargetProbe_Rig"
 bpy.context.collection.objects.link(probe_rig)
 probe_body=body.copy(); probe_body.data=body.data.copy(); probe_body.name="UALRetargetProbe_Body"
@@ -315,7 +321,9 @@ for suffix in ("Idle_Loop","Walk_Loop","Sword_Attack","Jump_Loop","Death01"):
             current=source.matrix_world @ source.pose.bones[sb.name].matrix
             delta=current @ first[sb.name].inverted()
             if sb.name==root_src: delta=Matrix.Identity(4)
-            elif root_src: delta=root_delta.inverted() @ delta
+            elif root_src:
+                trajectory=horizontal_root_trajectory(root_delta)
+                delta=trajectory.inverted() @ delta
             delta_target=surface_rotation.to_4x4() @ delta @ surface_rotation.to_4x4().inverted()
             rest_world=probe_rig.matrix_world @ probe_rig.data.bones[dst_name].matrix_local
             probe_rig.pose.bones[dst_name].matrix=probe_rig.matrix_world.inverted() @ (delta_target @ rest_world)
@@ -365,6 +373,31 @@ for suffix in ("Idle_Loop","Walk_Loop","Sword_Attack","Jump_Loop","Death01"):
         "source_nla_tracks":[{"name":t.name,"mute":t.mute,"strips":[s.name for s in t.strips]} for t in (source.animation_data.nla_tracks if source.animation_data else [])],
         "motion_bone_candidates":motion_bones,
         "mapped_source_bones":sum(1 for b in source.data.bones if mapped_surface_name(b.name))})
+# Synthetic transform controls for trajectory semantics: root motion is world-XY plus world-up
+# yaw; vertical root translation and non-yaw articulation are intentionally retained.
+def point_error(a,b): return (a.translation-b.translation).length
+control_point=Vector((0.2,0.1,1.0))
+control_fixtures={}
+fixtures={
+    "stationary":(Matrix.Identity(4),Matrix.Identity(4)),
+    "known_translation":(Matrix.Translation(Vector((0.25,-0.10,0.0))),Matrix.Identity(4)),
+    "known_yaw":(Matrix.Rotation(math.radians(30),4,'Z'),Matrix.Identity(4)),
+    "vertical_plus_articulation":(Matrix.Translation(Vector((0.25,-0.10,0.12))) @ Matrix.Rotation(math.radians(30),4,'Z'),
+        Matrix.Translation(Vector((0,0,0.04))) @ Matrix.Rotation(math.radians(20),4,'X')),
+}
+for label,(root_transform,articulation) in fixtures.items():
+    full=root_transform @ articulation
+    isolated=horizontal_root_trajectory(root_transform).inverted() @ full
+    expected_vertical=Matrix.Translation(Vector((0,0,root_transform.translation.z))) @ articulation
+    control_fixtures[label]={"root_xy_m":list(root_transform.translation.xy),
+        "root_vertical_m":root_transform.translation.z,
+        "root_yaw_rad":root_transform.to_3x3().to_quaternion().to_euler('XYZ').z,
+        "full_motion_point_m":list(full @ control_point),
+        "in_place_point_m":list(isolated @ control_point),
+        "expected_in_place_point_m":list(expected_vertical @ control_point),
+        "in_place_error_m":((isolated @ control_point)-(expected_vertical @ control_point)).length,
+        "trajectory_preserved_in_full":(full @ control_point-root_transform @ articulation @ control_point).length<1e-7,
+        "articulation_preserved":(articulation.to_quaternion().angle>0.1 if label=="vertical_plus_articulation" else True)}
 landmarks={}
 for name in ("pelvis","spine_01","spine_02","spine_03","neck_01","clavicle_l","upperarm_l","lowerarm_l","hand_l","index_01_l","index_03_l"):
     if name not in source.data.bones or name not in target.data.bones: continue
@@ -391,7 +424,9 @@ report={"schema":"sunfall.melika.UAL-compatibility-probe.v1",
  "surface_centroid_rebuild_ual_test":{"scale":surface_scale,"rotation":[list(r) for r in surface_rotation],
      "translation_m":list(surface_translation),"mapped_bones":len(surface_rebuilt),
      "comparisons":surface_rebuilt,"is_predicted_only_not_saved":True},
- "temporary_animation_retarget_trials":{"method":"compare global-matrix pose-delta transfer, root-motion-stripped variant, and per-bone local-channel deltas against surface-centroid duplicate rig",
+ "root_motion_control_fixtures":{"method":"synthetic world-XY translation and world-up yaw extraction; vertical translation and non-yaw articulation retained",
+     "controls":control_fixtures,"is_production_asset":False},
+ "temporary_animation_retarget_trials":{"method":"compare global-matrix pose-delta transfer, horizontal-root-trajectory-stripped variant, and per-bone local-channel deltas against surface-centroid duplicate rig",
      "trials":retarget_trials,"is_production_asset":False},
  "imported_actions_count":len(actions),"imported_actions":actions,
  "required_semantic_actions":required,"name_only_candidates_by_semantic":semantic_candidates,
