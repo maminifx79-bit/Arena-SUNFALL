@@ -169,6 +169,31 @@ for axis, label in enumerate("xyz"):
                   "max_abs_residual_m": max(abs(d) for d in residuals)}
 emit("rest_frame_fit", source="same-name hand/digit group AABB center to rest-bone segment midpoint",
      per_axis=fit)
+# Independent external validation before applying a hand-derived transform globally: test every
+# other exact-name group/bone correspondence, grouped by broad anatomy. These are not fit anchors.
+independent=[]
+for name,group in group_by_name.items():
+    if name in hand_group_names or name not in rig.data.bones:
+        continue
+    ids=[v.index for v in body.data.vertices if any(a.group==group.index and a.weight>0.05 for a in v.groups)]
+    if not ids: continue
+    coords=[body.matrix_world @ body.data.vertices[i].co for i in ids]
+    lo=[min(p[i] for p in coords) for i in range(3)]; hi=[max(p[i] for p in coords) for i in range(3)]
+    bone=rig.data.bones[name]; head=rig.matrix_world @ bone.head_local; tail=rig.matrix_world @ bone.tail_local
+    gmid=[(lo[i]+hi[i])*0.5 for i in range(3)]
+    bmid=[(head[i]+tail[i])*0.5 for i in range(3)]
+    predicted=[fit[a]["scale"]*bmid[i]+fit[a]["translation"] for i,a in enumerate("xyz")]
+    independent.append({"name":name,"vertices":len(ids),"group_midpoint_m":gmid,"bone_midpoint_m":bmid,
+        "hand_fit_predicted_group_midpoint_m":predicted,
+        "raw_midpoint_error_m":[(gmid[i]-bmid[i]) for i in range(3)],
+        "hand_fit_prediction_error_m":[(gmid[i]-predicted[i]) for i in range(3)],
+        "anatomy":("torso_head" if any(t in name.lower() for t in ("pelvis","spine","chest","neck","head")) else
+                   "lower_limb" if any(t in name.lower() for t in ("thigh","shin","calf","foot","toe")) else
+                   "upper_limb" if any(t in name.lower() for t in ("arm","shoulder","clavicle","elbow")) else "other")})
+emit("independent_nonhand_rest_frame_validation", anchors="none; held out from hand/digit fit",
+     exact_name_group_bones=len(independent), groups=independent,
+     global_affine_supported_by_independent_groups=bool(independent) and
+       max((sum(x*x for x in row["hand_fit_prediction_error_m"])**0.5 for row in independent),default=0)<0.03)
 
 # Exercise the uncorrected frame first, then apply the measured affine to all original MPFB rest
 # bones (before any authored accessory chains) and repeat exactly the same skin-response probe.
