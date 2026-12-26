@@ -55,10 +55,28 @@ def bone_point(obj,name,endpoint="head"):
     if bone is None: return None
     local=bone.head_local if endpoint=="head" else bone.tail_local
     return obj.matrix_world @ local
-def anatomical_basis(obj,swap_side_labels=False):
-    pelvis=bone_point(obj,"pelvis"); neck=bone_point(obj,"neck_01")
-    left_name,right_name=("clavicle_r","clavicle_l") if swap_side_labels else ("clavicle_l","clavicle_r")
-    left=bone_point(obj,left_name); right=bone_point(obj,right_name)
+body=bpy.data.objects.get("Melika_Base")
+if body is None or body.type!="MESH": raise RuntimeError("A1 master has no Melika_Base mesh")
+group_by_name={g.name:g for g in body.vertex_groups}
+group_centers={}
+for name,group in group_by_name.items():
+    weighted=[]
+    for v in body.data.vertices:
+        for a in v.groups:
+            if a.group==group.index and a.weight>0.05:
+                weighted.append((body.matrix_world @ v.co,a.weight)); break
+    if weighted:
+        total=sum(w for _,w in weighted)
+        group_centers[name]=sum((p*w for p,w in weighted),Vector())/total
+def anatomical_basis(obj,swap_side_labels=False,use_surface_groups=False):
+    if use_surface_groups:
+        pelvis=group_centers.get("pelvis"); neck=group_centers.get("neck_01")
+        left_name,right_name=("clavicle_r","clavicle_l") if swap_side_labels else ("clavicle_l","clavicle_r")
+        left=group_centers.get(left_name); right=group_centers.get(right_name)
+    else:
+        pelvis=bone_point(obj,"pelvis"); neck=bone_point(obj,"neck_01")
+        left_name,right_name=("clavicle_r","clavicle_l") if swap_side_labels else ("clavicle_l","clavicle_r")
+        left=bone_point(obj,left_name); right=bone_point(obj,right_name)
     if not all((pelvis,neck,left,right)):
         raise RuntimeError(f"Rig {obj.name} lacks pelvis/neck/clavicle alignment landmarks")
     z=(neck-pelvis).normalized()
@@ -66,9 +84,9 @@ def anatomical_basis(obj,swap_side_labels=False):
     y=z.cross(x).normalized()
     x=y.cross(z).normalized()
     return pelvis,neck,Matrix((x,y,z)).transposed()
-def fit_frames(swap_side_labels=False):
+def fit_frames(swap_side_labels=False,surface_target=False):
     sp,sn,sbasis=anatomical_basis(source,swap_side_labels)
-    tp,tn,tbasis=anatomical_basis(target,False)
+    tp,tn,tbasis=anatomical_basis(target,False,use_surface_groups=surface_target)
     scale=(tn-tp).length/max((sn-sp).length,1e-9)
     transform=tbasis @ sbasis.transposed()
     offset=tp-(transform @ sp)*scale
@@ -115,6 +133,44 @@ for src_name in sorted(source_names):
         "head_error_after_alignment_m":(th-(swap_rotation @ (sh*swap_scale)+swap_translation)).length,
         "length_ratio_target_over_scaled_source":(tt-th).length/max((st-sh).length*swap_scale,1e-9),
         "direction_dot_after_alignment":float((swap_rotation @ sd).dot(td))})
+# Predict a target rest skeleton rebuilt directly from the base mesh's weighted group centroids,
+# then test mirrored UAL mapping against it without modifying/saving the master.
+surface_scale,surface_rotation,surface_translation=fit_frames(True,surface_target=True)
+target_by_norm={norm(n):n for n in target_names}
+centroid_bones={}
+for bone in target.data.bones:
+    own=group_centers.get(bone.name)
+    if bone.name in ("Root","root") and "pelvis" in group_centers:
+        centroid_bones[bone.name]=(Vector((0,0,0)),group_centers["pelvis"])
+        continue
+    if own is None: continue
+    parent_center=group_centers.get(bone.parent.name) if bone.parent else None
+    child_centers=[group_centers[ch.name] for ch in bone.children if ch.name in group_centers]
+    head=(parent_center+own)*0.5 if parent_center else own.copy()
+    if child_centers: tail=(own+sum(child_centers,Vector())/len(child_centers))*0.5
+    else:
+        old=target.matrix_world @ bone.tail_local - target.matrix_world @ bone.head_local
+        axis=(own-parent_center).normalized() if parent_center and (own-parent_center).length>1e-6 else old.normalized()
+        tail=own+axis*max(0.01,old.length*0.5)
+    if bone.name in ("Root","root") and "pelvis" in group_centers:
+        head=Vector((0,0,0)); tail=group_centers["pelvis"]
+    centroid_bones[bone.name]=(head,tail)
+surface_rebuilt=[]
+def mapped_surface_name(src_name):
+    return target_by_norm.get(norm(swap_side(src_name)))
+for src_name in sorted(source_names):
+    dst_name=mapped_surface_name(src_name)
+    if not dst_name or dst_name not in centroid_bones: continue
+    sb=source.data.bones[src_name]; sh=source.matrix_world @ sb.head_local; st=source.matrix_world @ sb.tail_local
+    th,tt=centroid_bones[dst_name]
+    sd=(st-sh).normalized(); td=(tt-th).normalized()
+    source_parent=mapped_surface_name(sb.parent.name) if sb.parent else None
+    target_parent=target.data.bones[dst_name].parent.name if target.data.bones[dst_name].parent else None
+    surface_rebuilt.append({"source_bone":src_name,"predicted_target_bone":dst_name,
+        "parent_match_after_mapping":norm(source_parent)==norm(target_parent) if source_parent and target_parent else source_parent is None and target_parent is None,
+        "head_error_m":(th-(surface_rotation @ (sh*surface_scale)+surface_translation)).length,
+        "length_ratio_target_over_scaled_source":(tt-th).length/max((st-sh).length*surface_scale,1e-9),
+        "direction_dot_after_alignment":float((surface_rotation @ sd).dot(td))})
 
 actions=[]
 for action in bpy.data.actions:
@@ -164,6 +220,9 @@ report={"schema":"sunfall.melika.UAL-compatibility-probe.v1",
  "height_normalized_bone_comparison":rest_comparison,"selected_landmark_coordinates":landmarks,
  "side_swapped_mapping_test":{"scale":swap_scale,"rotation":[list(r) for r in swap_rotation],
      "translation_m":list(swap_translation),"mapped_bones":len(side_swapped),"comparisons":side_swapped},
+ "surface_centroid_rebuild_ual_test":{"scale":surface_scale,"rotation":[list(r) for r in surface_rotation],
+     "translation_m":list(surface_translation),"mapped_bones":len(surface_rebuilt),
+     "comparisons":surface_rebuilt,"is_predicted_only_not_saved":True},
  "imported_actions_count":len(actions),"imported_actions":actions,
  "required_semantic_actions":required,"name_only_candidates_by_semantic":semantic_candidates,
  "direct_compatible":len(exact)==len(source_names),
