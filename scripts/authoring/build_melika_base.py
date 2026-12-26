@@ -150,7 +150,12 @@ bpy.context.view_layer.objects.active = rig
 bpy.ops.object.mode_set(mode="EDIT")
 edit = arm.edit_bones
 rig_world_inv = rig.matrix_world.inverted()
+# Held-out exact group/bone correspondences show the hand-derived affine is not valid for
+# pelvis/legs/ball joints. Apply it only to its measured hand/digit domain; keep unrelated
+# spine, shoulder, arm, and leg rest transforms unchanged until independently fitted/validated.
 for bone in edit:
+    if bone.name not in hand_digit_names:
+        continue
     for endpoint_name in ("head", "tail"):
         point_local = getattr(bone, endpoint_name)
         point_world = rig.matrix_world @ point_local
@@ -331,6 +336,7 @@ report = {
     "dimensions_m": {"height": height_final},
     "baked_scale_correction": correction,
     "rig_fit_from_exact_anatomical_groups": fit_transform,
+    "rig_fit_applied_to_bones": "exact hand/digit bone names only; held-out non-hand landmarks reject global affine",
     "feet_ground_z_m": min((body.matrix_world @ v.co).z for v in body.data.vertices),
     "body_triangles_source": body_tris_raw,
     "body_triangles_evaluated": triangles,
