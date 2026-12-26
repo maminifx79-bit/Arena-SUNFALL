@@ -259,8 +259,8 @@ for suffix in ("Idle_Loop","Walk_Loop","Sword_Attack","Jump_Loop","Death01"):
     ordered_target=sorted(probe_rig.data.bones,key=bone_depth)
     for frame in sample_frames:
         bpy.context.scene.frame_set(int(round(frame))); bpy.context.view_layer.update()
-        for bone in ordered_target:
-            probe_rig.pose.bones[bone.name].matrix=bone.matrix_local
+        for pb in probe_rig.pose.bones:
+            pb.matrix_basis=Matrix.Identity(4)
         bpy.context.view_layer.update()
         source_translation=[]; source_rotation=[]
         for sb in sorted(source.data.bones,key=bone_depth):
@@ -274,7 +274,7 @@ for suffix in ("Idle_Loop","Walk_Loop","Sword_Attack","Jump_Loop","Death01"):
             rest_world=probe_rig.matrix_world @ probe_rig.data.bones[dst_name].matrix_local
             desired=delta_target @ rest_world
             probe_rig.pose.bones[dst_name].matrix=probe_rig.matrix_world.inverted() @ desired
-        bpy.context.view_layer.update()
+            bpy.context.view_layer.update()
         eval_probe=probe_body.evaluated_get(bpy.context.evaluated_depsgraph_get())
         ev=eval_probe.to_mesh()
         positions=[probe_body.matrix_world @ v.co for v in ev.vertices]
