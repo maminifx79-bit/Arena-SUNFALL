@@ -3,7 +3,7 @@
 - Schema: `sunfall.execution-state.v1`
 - Branch: `arena/9538811e-arena-sunfall`
 - PRD: `docs/PRD.md` (registered and recovery-verified; do not repeat).
-- Current: **W1 CLOSED; W2 OPEN; R3 selected; A1 not passed. Branch tip `a8c55b1` includes the latest retrieved bounded diagnostic results. Measured affine rest-bone correction improves tested same-pose digit displacement from 0.266–0.311m to 0.010–0.035m, but this is not whole-rig validation. New decimation probes found no built-in Blender method meeting both quality and LITE triangle limits: COLLAPSE/UNSUBDIV lose hand retention; DISSOLVE at 30° is 7,342 tris/0.6449 hand retention; grouped DISSOLVE is unchanged. Hand-only source region already has 7,354 incident tris before face/body, so this is a severe allocation conflict, not justification to relax floors. No heroine qualification or P1 Gate A completion.**
+- Current: **W1 CLOSED; W2 OPEN; R3 selected; A1 not passed. Branch tip will include the latest retrieved separated-component diagnostic once the in-progress metric-resolution run finishes. Measured affine rest-bone correction improves tested same-pose digit displacement from 0.266–0.311m to 0.010–0.035m, but this is not whole-rig validation. Prior decimation work used a diagnostic-only one-way source-vertex-to-surface proximity metric at 35mm; the PRD does not define a 0.90 retention or 35mm threshold. The 7,354 incident hand tris are not a minimum achievable topology budget. No heroine qualification or P1 Gate A completion.**
 
 ## Verified
 

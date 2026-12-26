@@ -236,13 +236,22 @@ for edge in body.data.edges:
     adjacency[a].add(b); adjacency[b].add(a)
 source_tris = sum(max(0, len(p.vertices)-2) for p in body.data.polygons)
 from mathutils.bvhtree import BVHTree
-def retention(bvh, ids):
-    hit = 0
+def distances_to_surface(bvh, ids):
+    values=[]
     for idx in ids:
-        nearest = bvh.find_nearest(body.matrix_world @ body.data.vertices[idx].co)
-        if nearest and nearest[3] <= 0.035:
-            hit += 1
-    return hit / max(1,len(ids))
+        nearest=bvh.find_nearest(body.matrix_world @ body.data.vertices[idx].co)
+        if nearest: values.append(float(nearest[3]))
+    return values
+def distance_summary(values):
+    ordered=sorted(values)
+    def quantile(q): return ordered[min(len(ordered)-1,int((len(ordered)-1)*q))] if ordered else None
+    return {"samples":len(ordered),"within_5mm":sum(x<=0.005 for x in ordered)/max(1,len(ordered)),
+            "within_10mm":sum(x<=0.010 for x in ordered)/max(1,len(ordered)),
+            "within_35mm_legacy":sum(x<=0.035 for x in ordered)/max(1,len(ordered)),
+            "p50_m":quantile(.50),"p90_m":quantile(.90),"p95_m":quantile(.95),
+            "max_m":ordered[-1] if ordered else None}
+def retention(bvh, ids):
+    return distance_summary(distances_to_surface(bvh,ids))["within_35mm_legacy"]
 hand_group_ids = {name: ids_for((name,)) for name in hand_names}
 protected = set(face_ids | hand_ids)
 frontier = set(protected)
@@ -453,6 +462,7 @@ for hand_ratio in (0.25,0.40,0.60,0.80,1.0):
         "remainder_body_head_triangles_unchanged":rest_source_tri,
         "unoptimized_combined_triangles":htris+rest_source_tri,
         "hand_source_vertex_retention_35mm":retention(hbvh,hand_ids),
+        "hand_source_vertex_surface_distance":distance_summary(distances_to_surface(hbvh,hand_ids)),
         "face_source_vertex_retention_35mm_against_remainder":retention(rbvh,face_ids),
         "hand_component_source_triangles":hand_source_tri})
     hand_component.modifiers.remove(hm)
