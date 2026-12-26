@@ -362,13 +362,29 @@ for ratio in (0.1947419643,0.10,0.06):
 for iterations in (1,2,3):
     mod=body.modifiers.new(f"Probe_Unsubdiv_{iterations}","DECIMATE")
     variant_results.append(evaluate_modifier(mod,f"UNSUBDIV iterations={iterations}",
-        decimate_type="UNSUBDIV",unsubdivide_iterations=iterations))
+        decimate_type="UNSUBDIV",iterations=iterations))
 for angle in (0.0872665,0.2617994,0.5235988,0.7853982):
     mod=body.modifiers.new(f"Probe_Dissolve_{angle}","DECIMATE")
     variant_results.append(evaluate_modifier(mod,f"DISSOLVE angle={angle}",
         decimate_type="DISSOLVE",angle_limit=angle))
+factor_results=[]
+factor_prop=bpy.types.DecimateModifier.bl_rna.properties.get("vertex_group_factor")
+for factor in (0.25,0.5,1.0):
+    protect=body.vertex_groups.new(name=f"Diagnostic_Factor_{factor}")
+    for idx in face_ids | hand_ids:
+        protect.add([idx],1.0,"REPLACE")
+    mod=body.modifiers.new(f"Probe_Factor_{factor}","DECIMATE")
+    mod.decimate_type="COLLAPSE"
+    mod.ratio=min(1.0,7200.0/max(1,source_tris))
+    mod.vertex_group=protect.name
+    mod.invert_vertex_group=True
+    mod.vertex_group_factor=factor
+    factor_results.append(evaluate_modifier(mod,f"COLLAPSE protect factor={factor}"))
+    body.vertex_groups.remove(protect)
+api_range={"default":factor_prop.default,"hard_min":factor_prop.hard_min,"hard_max":factor_prop.hard_max} if factor_prop else None
 emit("alternative_decimation_modes", blender_decimate_types=[item.identifier for item in
-     bpy.types.DecimateModifier.bl_rna.properties["decimate_type"].enum_items], results=variant_results)
+     bpy.types.DecimateModifier.bl_rna.properties["decimate_type"].enum_items],
+     vertex_group_factor=api_range, results=variant_results, protect_factor_results=factor_results)
 emit("diagnostic_complete", elapsed_s=round(time.monotonic()-started, 3))
 # Blender 4.5's headless native teardown stalls after large mesh evaluation even though all
 # measurement stages are finished; outputs above are fsync'd. Exit directly after completion.
