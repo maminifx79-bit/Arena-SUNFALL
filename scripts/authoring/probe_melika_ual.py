@@ -443,7 +443,8 @@ pelvis_art=Matrix.Rotation(math.radians(20),4,'X')
 rd,pd=control_eval(root_combo,pelvis_art)
 isolated=horizontal_root_trajectory(rd).inverted() @ pd
 _,expected_vertical_art=control_eval(Matrix.Translation(Vector((0,0,0.12))),pelvis_art)
-synthetic_controls["vertical_and_articulated"]={"root_vertical_retained_m":isolated.translation.z,
+vertical_retained=horizontal_root_trajectory(rd).inverted() @ rd
+synthetic_controls["vertical_and_articulated"]={"root_vertical_retained_m":vertical_retained.translation.z,
     "pelvis_articulation_retained_error":matrix_error(isolated,expected_vertical_art),
     "articulation_angle_rad":pelvis_art.to_3x3().to_quaternion().angle}
 if (synthetic_controls["stationary"]["pelvis_identity_error"]>1e-5 or
