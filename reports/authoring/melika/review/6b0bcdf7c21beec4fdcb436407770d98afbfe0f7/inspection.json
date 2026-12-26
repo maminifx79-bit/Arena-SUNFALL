@@ -35,7 +35,7 @@
   ],
   "uv_layer_count": 1,
   "active_uv": "UVMap",
-  "uv_nonzero_triangle_fraction": 1.9381421681694275,
+  "uv_nonzero_source_triangle_fraction": 1.0,
   "uv_degenerate_triangles": 0,
   "weighted_vertex_fraction": 1.0,
   "blended_vertex_fraction": 1.0,
@@ -64,6 +64,9 @@
   "renders": [
     "front.png",
     "side.png",
-    "back.png"
+    "back.png",
+    "front_no_decimation.png",
+    "front_no_armature.png",
+    "front_raw_mesh.png"
   ]
 }
