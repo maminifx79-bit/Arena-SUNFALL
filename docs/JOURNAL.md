@@ -71,3 +71,4 @@
 2026-12-26 — A1 build → reports/authoring/melika/A1/f4ea76674a605021ff60131bd5783921a337af72 — 2061669 bytes, SHA-256 955dd84f56f60ada6244c14e0f334b74799dbe5f9707071085b81e3d205117f7
 2026-12-26 — A1 build → reports/authoring/melika/A1/8cd073abd659e3fd7dac59dd03d132d603053b1a — 2060947 bytes, SHA-256 d60fc6413583e342da3176bbbc59c7d262921f7a6cd1e0aebcbb088ca2972448
 2026-12-26 — A1 build → reports/authoring/melika/A1/f3dff871fe04f6d4c7cd3dabfc8284a744a623fb — 2063461 bytes, SHA-256 92be7050113c49354248210da57780406e242b47a36413287d5929ed69da4294
+2026-12-26 — Temporary UAL retarget run `51904104619` failed at evaluation cleanup with `AttributeError: 'Mesh' object has no attribute 'to_mesh_clear'`; log preserved at `reports/authoring/melika/A1/f3dff871fe04f6d4c7cd3dabfc8284a744a623fb/ual-probe/probe.log`. Fixed cleanup to invoke the evaluated object. No retarget values were emitted/preserved; rerun after fix.

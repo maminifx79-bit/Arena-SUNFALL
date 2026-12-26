@@ -267,9 +267,10 @@ for suffix in ("Idle_Loop","Walk_Loop","Sword_Attack","Jump_Loop","Death01"):
             desired=delta_target @ rest_world
             probe_rig.pose.bones[dst_name].matrix=probe_rig.matrix_world.inverted() @ desired
         bpy.context.view_layer.update()
-        ev=probe_body.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+        eval_probe=probe_body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        ev=eval_probe.to_mesh()
         positions=[probe_body.matrix_world @ v.co for v in ev.vertices]
-        ev.to_mesh_clear()
+        eval_probe.to_mesh_clear()
         disp=[(p-q).length for p,q in zip(positions,base_positions)]
         frame_results.append({"frame":frame,"sampled":len(disp),"moved_gt_1e-5m":sum(x>1e-5 for x in disp),
             "max_displacement_m":max(disp,default=0),"mean_displacement_m":sum(disp)/max(1,len(disp)),
