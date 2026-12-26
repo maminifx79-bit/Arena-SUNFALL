@@ -373,7 +373,11 @@ for eb in rig.data.edit_bones:
         tail=head+Vector((0,0,0.005))
     eb.head=rig.matrix_world.inverted() @ head
     eb.tail=rig.matrix_world.inverted() @ tail
-    eb.use_connect=False
+    if eb.parent:
+        siblings=[ch for ch in eb.parent.children if ch.name in group_centers]
+        eb.use_connect=bool(eb.parent.name in group_centers and len(siblings)==1)
+    else:
+        eb.use_connect=False
 bpy.ops.object.mode_set(mode="OBJECT")
 bpy.context.view_layer.update()
 centroid_fit=[]
