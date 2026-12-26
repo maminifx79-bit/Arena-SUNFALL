@@ -181,8 +181,8 @@ def create_hair_cap():
     # Authored fitted crown shell: smooth ellipsoidal scalp cap with explicit head weighting.
     # Avoids patchy copied source triangles while leaving the face and brow exposed.
     rings=10; cols=40; verts=[]; faces=[]
-    cx,cy,cz=0.0,-0.005,1.59
-    rx,ry,rz=.112,.120,.118
+    cx,cy,cz=0.0,-0.055,1.58
+    rx,ry,rz=.128,.140,.128
     for j in range(rings):
       theta=.035+(1.46-.035)*j/(rings-1)
       for i in range(cols):
