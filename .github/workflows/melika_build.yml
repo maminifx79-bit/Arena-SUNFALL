@@ -79,6 +79,17 @@ jobs:
           else
             echo "No editable A1 master exists to reopen; preserve the build failure evidence."
           fi
+      - name: Inventory UAL animation clips against the readback-verified A1 rig
+        if: success()
+        env:
+          SUNFALL_MELIKA_MASTER: ${{ runner.temp }}/melika-A1/melika-base-rigged.blend
+          SUNFALL_UAL_XZ: assets/sources/quaternius-ual/UAL1_Standard.fbx.xz
+          SUNFALL_UAL_OUT: ${{ runner.temp }}/melika-ual-probe
+        run: |
+          python -u scripts/authoring/probe_melika_ual.py
+          rm -f "$SUNFALL_UAL_OUT/UAL1_Standard.fbx"
+          mkdir -p "$RUNNER_TEMP/melika-A1/ual-probe"
+          cp "$SUNFALL_UAL_OUT/ual-compatibility.json" "$RUNNER_TEMP/melika-A1/ual-probe/"
       - name: Preserve A1 outputs and diagnostics on assigned branch
         if: always()
         env:
