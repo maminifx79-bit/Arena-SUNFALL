@@ -67,11 +67,18 @@ leather=pbr_material('Melika_Charcoal_Leather',(0.055,0.038,0.035),'leather',0.0
 steel=pbr_material('Melika_Blackened_Steel',(0.19,0.22,0.24),'steel',0.78,0.31)
 cloth=pbr_material('Melika_Ember_Scarf',(0.42,0.018,0.012),'cloth',0.0,0.66)
 gold=pbr_material('Melika_Aged_Bronze',(0.36,0.19,0.055),'steel',0.72,0.34)
-hairmat=pbr_material('Melika_Dark_Hair',(0.018,0.010,0.008),'leather',0.0,0.72)
+hairmat=pbr_material('Melika_Dark_Hair',(0.018,0.010,0.008),'leather',0.0,0.88)
 hair_bs=hairmat.node_tree.nodes.get('Principled BSDF')
 for link in list(hairmat.node_tree.links):
     if link.to_node==hair_bs and link.to_socket.name=='Base Color': hairmat.node_tree.links.remove(link)
-hair_bs.inputs['Base Color'].default_value=(0.012,0.006,0.004,1.0)
+hair_bs.inputs['Base Color'].default_value=(0.003,0.0015,0.001,1.0)
+if 'Specular IOR Level' in hair_bs.inputs: hair_bs.inputs['Specular IOR Level'].default_value=0.015
+# Directional fine waves provide strand-like surface variation rather than a flat dark shell.
+wave=hairmat.node_tree.nodes.new('ShaderNodeTexWave');wave.wave_type='BANDS';wave.bands_direction='X';wave.inputs['Scale'].default_value=48;wave.inputs['Distortion'].default_value=2.2
+ramp=hairmat.node_tree.nodes.new('ShaderNodeValToRGB');ramp.color_ramp.elements[0].color=(0.003,0.001,0.001,1);ramp.color_ramp.elements[1].color=(0.018,0.007,0.004,1)
+hairmat.node_tree.links.new(wave.outputs['Color'],ramp.inputs['Fac']);hairmat.node_tree.links.new(ramp.outputs['Color'],hair_bs.inputs['Base Color'])
+hair_bump=hairmat.node_tree.nodes.new('ShaderNodeBump');hair_bump.inputs['Strength'].default_value=.16;hair_bump.inputs['Distance'].default_value=.0012
+hairmat.node_tree.links.new(wave.outputs['Color'],hair_bump.inputs['Height']);hairmat.node_tree.links.new(hair_bump.outputs['Normal'],hair_bs.inputs['Normal'])
 blade_mat=pbr_material('Melika_Forged_Edge',(0.48,0.55,0.60),'steel',0.88,0.22)
 # Replace placeholder flat skin with a mapped warm texture; no final look approval implied.
 body.data.materials.clear(); body.data.materials.append(skin)
