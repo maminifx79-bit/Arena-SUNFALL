@@ -255,7 +255,8 @@ for suffix in ("Idle_Loop","Walk_Loop","Sword_Attack","Jump_Loop","Death01"):
     sample_frames=sorted(set((start,mid,end)))
     bpy.context.scene.frame_set(int(start)); bpy.context.view_layer.update()
     first={b.name:source.matrix_world @ source.pose.bones[b.name].matrix for b in source.data.bones}
-    frame_results=[]; clip_start_positions=None; in_place_start_positions=None
+    first_basis={b.name:source.pose.bones[b.name].matrix_basis.copy() for b in source.data.bones}
+    frame_results=[]; clip_start_positions=None; in_place_start_positions=None; local_start_positions=None
     ordered_target=sorted(probe_rig.data.bones,key=bone_depth)
     for frame in sample_frames:
         bpy.context.scene.frame_set(int(round(frame))); bpy.context.view_layer.update()
@@ -301,17 +302,35 @@ for suffix in ("Idle_Loop","Walk_Loop","Sword_Attack","Jump_Loop","Death01"):
         ev=eval_probe.to_mesh()
         in_place_positions=[probe_body.matrix_world @ v.co for v in ev.vertices]
         eval_probe.to_mesh_clear()
+        # Local-channel alternative: copy per-bone transform deltas relative to each clip's
+        # first frame, preserving the target hierarchy rather than assigning global bone matrices.
+        for pb in probe_rig.pose.bones: pb.matrix_basis=Matrix.Identity(4)
+        bpy.context.view_layer.update()
+        for sb in sorted(source.data.bones,key=bone_depth):
+            dst_name=mapped_surface_name(sb.name)
+            if not dst_name or dst_name not in probe_rig.pose.bones: continue
+            local_delta=source.pose.bones[sb.name].matrix_basis @ first_basis[sb.name].inverted()
+            probe_rig.pose.bones[dst_name].matrix_basis=local_delta
+            bpy.context.view_layer.update()
+        eval_probe=probe_body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        ev=eval_probe.to_mesh()
+        local_positions=[probe_body.matrix_world @ v.co for v in ev.vertices]
+        eval_probe.to_mesh_clear()
         if clip_start_positions is None: clip_start_positions=positions
         if in_place_start_positions is None: in_place_start_positions=in_place_positions
+        if local_start_positions is None: local_start_positions=local_positions
         from_rest=[(p-q).length for p,q in zip(positions,base_positions)]
         from_clip_start=[(p-q).length for p,q in zip(positions,clip_start_positions)]
         in_place_delta=[(p-q).length for p,q in zip(in_place_positions,in_place_start_positions)]
+        local_delta=[(p-q).length for p,q in zip(local_positions,local_start_positions)]
         frame_results.append({"frame":frame,"sampled":len(from_rest),"moved_gt_1e-5m":sum(x>1e-5 for x in from_clip_start),
             "start_pose_offset_max_from_rest_m":max(from_rest,default=0),
             "animation_max_displacement_from_start_m":max(from_clip_start,default=0),
             "animation_mean_displacement_from_start_m":sum(from_clip_start)/max(1,len(from_clip_start)),
             "in_place_max_displacement_from_start_m":max(in_place_delta,default=0),
             "in_place_mean_displacement_from_start_m":sum(in_place_delta)/max(1,len(in_place_delta)),
+            "local_channel_max_displacement_from_start_m":max(local_delta,default=0),
+            "local_channel_mean_displacement_from_start_m":sum(local_delta)/max(1,len(local_delta)),
             "source_root_delta_translation_m":root_delta.translation.length,
             "source_pose_delta_max_translation_m":max(source_translation,default=0),
             "source_pose_delta_max_rotation_rad":max(source_rotation,default=0),
@@ -344,7 +363,7 @@ report={"schema":"sunfall.melika.UAL-compatibility-probe.v1",
  "surface_centroid_rebuild_ual_test":{"scale":surface_scale,"rotation":[list(r) for r in surface_rotation],
      "translation_m":list(surface_translation),"mapped_bones":len(surface_rebuilt),
      "comparisons":surface_rebuilt,"is_predicted_only_not_saved":True},
- "temporary_animation_retarget_trials":{"method":"pose delta from first action frame, transformed by anatomy basis, applied to surface-centroid-rebuilt duplicate rig; also remove source root world delta for in-place comparison",
+ "temporary_animation_retarget_trials":{"method":"compare global-matrix pose-delta transfer, root-motion-stripped variant, and per-bone local-channel deltas against surface-centroid duplicate rig",
      "trials":retarget_trials,"is_production_asset":False},
  "imported_actions_count":len(actions),"imported_actions":actions,
  "required_semantic_actions":required,"name_only_candidates_by_semantic":semantic_candidates,
