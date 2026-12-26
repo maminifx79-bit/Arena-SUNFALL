@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 import bpy
@@ -16,6 +17,9 @@ ROOT = Path(__file__).resolve().parents[2]
 MPFB_ROOT = Path(os.environ["SUNFALL_MPFB_ROOT"]).resolve()
 OUT = Path(os.environ.get("SUNFALL_MELIKA_OUT", "/tmp/sunfall-melika-A1"))
 OUT.mkdir(parents=True, exist_ok=True)
+A1_STARTED = time.monotonic()
+def stage_done(name):
+    print(f"A1 timing: stage={name} elapsed_total_s={time.monotonic()-A1_STARTED:.3f}", flush=True)
 sys.path.insert(0, str(MPFB_ROOT / "src"))
 print("A1 stage: addon import", flush=True)
 
@@ -59,6 +63,7 @@ body = HumanService.create_human(
     macro_detail_dict=info,
 )
 print("A1 stage: human created", flush=True)
+stage_done("human_generation")
 body.name = "Melika_Base"
 body.data.name = "Melika_BaseMesh"
 
@@ -84,10 +89,59 @@ bpy.context.view_layer.update()
 print("A1 stage: add_builtin_rig", flush=True)
 rig = HumanService.add_builtin_rig(body, "game_engine", import_weights=True)
 print("A1 stage: rig created", flush=True)
+stage_done("builtin_rig_generation")
 if rig is None:
     raise RuntimeError("MPFB2 game_engine rig creation returned no armature")
 rig.name = "Melika_Rig"
 rig.data.name = "Melika_GameEngineSkeleton"
+
+# MPFB's normalized source mesh and game-engine rest bones have different frames despite
+# identity object transforms. Fit ONLY exact hand/digit group-to-bone correspondences before
+# adding authored accessory chains (those chains must not contaminate the body-rig calibration).
+from mathutils import Vector
+hand_digit_names = ["hand_l", "hand_r"] + [
+    f"{digit}_{joint:02d}_{side}" for digit in
+    ("thumb", "index", "middle", "ring", "pinky") for joint in range(1, 4) for side in ("l", "r")]
+mesh_group_map = {g.name: g for g in body.vertex_groups}
+fit_pairs = {axis: [] for axis in range(3)}
+for name in hand_digit_names:
+    group = mesh_group_map.get(name)
+    bone = rig.data.bones.get(name)
+    if group is None or bone is None:
+        continue
+    coords = [body.matrix_world @ v.co for v in body.data.vertices
+              if any(a.group == group.index and a.weight > 0.05 for a in v.groups)]
+    if not coords:
+        continue
+    bhead = rig.matrix_world @ bone.head_local
+    btail = rig.matrix_world @ bone.tail_local
+    for axis in range(3):
+        group_center = (min(p[axis] for p in coords) + max(p[axis] for p in coords)) * 0.5
+        bone_center = (bhead[axis] + btail[axis]) * 0.5
+        fit_pairs[axis].append((bone_center, group_center))
+fit_transform = {}
+for axis, label in enumerate("xyz"):
+    pairs = fit_pairs[axis]
+    if len(pairs) < 28:
+        raise RuntimeError(f"MPFB rig-fit anchors insufficient on {label}: {len(pairs)} exact group/bone pairs")
+    mx = sum(x for x, _ in pairs) / len(pairs)
+    my = sum(y for _, y in pairs) / len(pairs)
+    denom = sum((x - mx) ** 2 for x, _ in pairs)
+    if denom <= 1e-12:
+        raise RuntimeError(f"MPFB rig-fit anchors degenerate on {label}")
+    scale_fit = sum((x - mx) * (y - my) for x, y in pairs) / denom
+    translate_fit = my - scale_fit * mx
+    residuals = [y - (scale_fit * x + translate_fit) for x, y in pairs]
+    rms_fit = (sum(r*r for r in residuals) / len(residuals)) ** 0.5
+    max_fit = max(abs(r) for r in residuals)
+    if rms_fit > 0.015 or max_fit > 0.03 or not 0.75 <= scale_fit <= 1.15:
+        raise RuntimeError(f"MPFB rig-fit correspondence failed on {label}: scale={scale_fit:.5f} "
+                           f"offset={translate_fit:.5f} RMS={rms_fit:.4f} max={max_fit:.4f}m")
+    fit_transform[label] = {"scale": scale_fit, "translation": translate_fit,
+                            "rms_residual_m": rms_fit, "max_abs_residual_m": max_fit,
+                            "pairs": len(pairs)}
+print(f"A1 stage: exact-name rest-rig fit {json.dumps(fit_transform, sort_keys=True)}", flush=True)
+stage_done("rig_fit_and_rest_bone_correction")
 
 # Add real deform-chain bones to the generated skeleton. These are authoring joints for later actual hair/scarf
 # geometry, not fake mesh details; A3 must bind the authored surfaces to them.
@@ -95,6 +149,15 @@ arm = rig.data
 bpy.context.view_layer.objects.active = rig
 bpy.ops.object.mode_set(mode="EDIT")
 edit = arm.edit_bones
+rig_world_inv = rig.matrix_world.inverted()
+for bone in edit:
+    for endpoint_name in ("head", "tail"):
+        point_local = getattr(bone, endpoint_name)
+        point_world = rig.matrix_world @ point_local
+        fitted_world = Vector(tuple(
+            fit_transform[axis]["scale"] * point_world[i] + fit_transform[axis]["translation"]
+            for i, axis in enumerate("xyz")))
+        setattr(bone, endpoint_name, rig_world_inv @ fitted_world)
 existing = {b.name for b in edit}
 root = edit.get("root") or edit.get("pelvis") or next(iter(edit))
 head_bone = edit.get("head") or max(edit, key=lambda b: b.head.z)
@@ -153,40 +216,7 @@ hand_groups = [name for name in body_groups
                if name in {"hand_l", "hand_r", "fingernails"}
                or name.startswith(("thumb_", "index_", "middle_", "ring_", "pinky_"))]
 hand_ids = semantic_vertices(hand_groups)
-# Match MPFB deform-bone coordinates into the baked body frame using their full skeleton
-# bounds. MPFB's imported skeleton may retain source-unit scale/origin while the human mesh
-# has its requested scale and ground transform applied.
-body_world = [body.matrix_world @ v.co for v in body.data.vertices]
-body_min = tuple(min(p[i] for p in body_world) for i in range(3))
-body_max = tuple(max(p[i] for p in body_world) for i in range(3))
-all_bone_points = [rig.matrix_world @ p for bone in rig.data.bones for p in (bone.head_local, bone.tail_local)]
-bone_min = tuple(min(p[i] for p in all_bone_points) for i in range(3))
-bone_max = tuple(max(p[i] for p in all_bone_points) for i in range(3))
-if bone_max[2] <= bone_min[2]:
-    raise RuntimeError("MPFB rig has degenerate vertical bounds")
-landmark_scale = (body_max[2] - body_min[2]) / (bone_max[2] - bone_min[2])
-from mathutils import Vector
-body_center = tuple((body_min[i] + body_max[i]) * 0.5 for i in range(3))
-bone_center = tuple((bone_min[i] + bone_max[i]) * 0.5 for i in range(3))
-def to_body_frame(point):
-    return Vector((body_center[0] + (point.x - bone_center[0]) * landmark_scale,
-                   body_center[1] + (point.y - bone_center[1]) * landmark_scale,
-                   body_min[2] + (point.z - bone_min[2]) * landmark_scale))
-print(f"A1 stage: MPFB landmark frame scale={landmark_scale:.6f} body_z={body_min[2]:.4f}..{body_max[2]:.4f} rig_z={bone_min[2]:.4f}..{bone_max[2]:.4f}", flush=True)
-hand_landmarks = []
-for bone in rig.data.bones:
-    lname = bone.name.lower()
-    if any(token in lname for token in ("hand", "thumb", "index", "middle", "ring", "pinky")):
-        hand_landmarks.extend(to_body_frame(rig.matrix_world @ endpoint)
-                              for endpoint in (bone.head_local, bone.tail_local))
-if hand_landmarks and hand_ids:
-    # Keep the anatomical MPFB vertex-group mask authoritative. The imported skeleton's
-    # local bone landmarks are not in the same useful surface frame even after bounds fitting;
-    # proximity-filtering by them erased all hand vertices. Record distances diagnostically only.
-    ranked = [min((body.matrix_world @ body.data.vertices[idx].co - landmark).length
-                  for landmark in hand_landmarks) for idx in hand_ids]
-    print(f"A1 stage: hand mask vertices={len(hand_ids)} "
-          f"landmark-distance-range={min(ranked):.4f}..{max(ranked):.4f}m (diagnostic only)", flush=True)
+print(f"A1 stage: anatomical hand mask vertices={len(hand_ids)}; fit used exact group/bone names only", flush=True)
 if not face_ids or not hand_ids:
     raise RuntimeError(f"MPFB anatomical masks missing: face={len(face_ids)} hands={len(hand_ids)}; groups={sorted(body_groups)}")
 protect = body.vertex_groups.new(name="A1_Protected_Face_Hands")
@@ -223,12 +253,14 @@ eval_mesh = eval_obj.to_mesh()
 print(f"A1 stage: decimate evaluated vertices={len(eval_mesh.vertices)} polygons={len(eval_mesh.polygons)}", flush=True)
 triangles = sum(max(0, len(p.vertices) - 2) for p in eval_mesh.polygons)
 print(f"A1 stage: decimate measured tris={triangles}", flush=True)
+stage_done("decimate_evaluation")
 if not 6000 <= triangles <= 25000:
     eval_obj.to_mesh_clear()
     raise RuntimeError(f"A1 decimated body outside FULL body allocation 6,000..25,000 tris: {triangles}")
 # Measure source focal points against the evaluated triangle surface. Collapse removes original
 # vertices, so nearest surviving-vertex distance incorrectly reports shape-preserving collapse as loss.
 print("A1 stage: measure focal surface retention", flush=True)
+retention_started = time.monotonic()
 from mathutils.bvhtree import BVHTree
 depsgraph = bpy.context.evaluated_depsgraph_get()
 bvh = BVHTree.FromObject(eval_obj, depsgraph)
@@ -246,6 +278,8 @@ face_retention = retained(face_ids)
 print(f"A1 stage: face surface retention={face_retention:.4f}", flush=True)
 hands_retention = retained(hand_ids)
 print(f"A1 stage: hand surface retention={hands_retention:.4f}", flush=True)
+print(f"A1 timing: stage=focal_surface_retention elapsed_s={time.monotonic()-retention_started:.3f}", flush=True)
+stage_done("focal_surface_retention")
 eval_obj.to_mesh_clear()
 if face_ids and face_retention < 0.90:
     raise RuntimeError(f"Face preservation below 90%: {face_retention:.4f}")
@@ -296,6 +330,7 @@ report = {
     "creation_flags": {"detailed_helpers": False, "mask_helpers": False, "extra_vertex_groups": True, "scale_requested": scale_requested, "gender_macro": info["gender"], "age_macro": info["age"]},
     "dimensions_m": {"height": height_final},
     "baked_scale_correction": correction,
+    "rig_fit_from_exact_anatomical_groups": fit_transform,
     "feet_ground_z_m": min((body.matrix_world @ v.co).z for v in body.data.vertices),
     "body_triangles_source": body_tris_raw,
     "body_triangles_evaluated": triangles,

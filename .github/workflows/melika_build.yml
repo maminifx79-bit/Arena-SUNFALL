@@ -55,13 +55,15 @@ jobs:
           echo "MPFB2_REVISION=$MPFB2_REVISION" >> "$GITHUB_ENV"
           printf 'MPFB2 checkout root: %s\n' "$addon_root"
       - name: Build A1 and validate the rigged base
+        timeout-minutes: 48
         env:
           SUNFALL_MELIKA_OUT: ${{ runner.temp }}/melika-A1
           MPFB2_REVISION: 232321450cb8f1090efb30dd70465c6749dc94d6
         run: |
           mkdir -p "$SUNFALL_MELIKA_OUT"
           set +e
-          python -u scripts/authoring/build_melika_base.py > "$SUNFALL_MELIKA_OUT/build.log" 2>&1
+          timeout --signal=TERM --kill-after=20s 45m \
+            python -u scripts/rig_diagnostic/run_a1_bounded.py > "$SUNFALL_MELIKA_OUT/build.log" 2>&1
           result=$?
           cat "$SUNFALL_MELIKA_OUT/build.log"
           printf '%s\n' "$result" > "$SUNFALL_MELIKA_OUT/exit-status.txt"

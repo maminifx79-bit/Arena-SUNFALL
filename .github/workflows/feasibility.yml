@@ -4,8 +4,6 @@ on:
   push:
     branches: [arena/9538811e-arena-sunfall]
     paths:
-      - '.github/workflows/melika_build.yml'
-      - 'scripts/authoring/**'
       - 'assets/manifest.json'
       - 'assets/sources/cesium-man/**'
       - 'assets/sources/tera-human/**'

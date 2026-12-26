@@ -3,7 +3,7 @@
 - Schema: `sunfall.execution-state.v1`
 - Branch: `arena/9538811e-arena-sunfall`
 - PRD: `docs/PRD.md` (registered and recovery-verified; do not repeat).
-- Current: **W1 CLOSED; W2 OPEN; R3 selected; A1 not passed. Assigned branch at `ef9cd6a` with preserved diagnostic run `51896014947`: measured genuine ~0.9m rig rest-frame vertical offset and skin response; affine correction experiment prepared, pending run. No heroine qualification or P1 Gate A completion.**
+- Current: **W1 CLOSED; W2 OPEN; R3 selected; A1 not passed. Assigned branch at `a90b7ab` with preserved bounded diagnostic: confirmed ~0.9m rest-frame mismatch, and the per-axis affine rest-bone correction improved same-pose digit displacement from 0.266–0.311m to 0.010–0.035m. A1 builder integration plus decimation-retention probe are in local work, not yet pushed/tested. No heroine qualification or P1 Gate A completion.**
 
 ## Verified
 
@@ -22,7 +22,7 @@
 
 ## Exact next action
 
-The diagnostic-only run `51896014947` demonstrated a true rig-frame mismatch: same-name hand/finger surface groups are around Z=1.07m while the corresponding rest bones are around Z=0.19m; exact group/bone affine correspondences have 3–6mm RMS residual and raw 20° pose tests displace geometry up to 0.311m. The experiment now fits/apply an affine to MPFB rest bones only, before any authoring chains, then repeats the same deformation checks; `os._exit(0)` follows fsynced outputs to avoid the measured native-teardown stall after completion. Exact next action: commit/push this measurement/correction-test change (if not already present), dispatch `Feasibility probes` on the assigned branch with `mode=rig-diagnostic`, then inspect the preserved `deformation_check_fitted_rest` result. Full A1 remains blocked. Do not claim P0, Gate A, or owner approval without their validators.
+The diagnostic-only run `51896983516` passed the fitted-rest deformation experiment: same-name hand/finger surface groups were around Z=1.07m and rest bones around Z=0.19m; raw max movement under the 20° local-X probe was 0.266–0.311m, reduced after the measured affine rest-bone fit to 0.010–0.035m for digits and 0.055m for hand groups. The diagnostic also measured Blender teardown hanging after useful work; the same runner now exits directly after fsync, and A1 uses an outer time limit with time-stamped major stages. The present local change integrates exact-name fitting before accessory chains and adds an A1-equivalent body-decimation retention probe. Commit/push these changes, dispatch only `Feasibility probes` with `mode=rig-diagnostic`, and inspect both corrected deformation and face/hand retention plus elapsed timings. Full A1 remains blocked until the decimation preservation failure is resolved and the bounded result/preservation route is verified. Do not claim P0, Gate A, or owner approval without their validators.
 
 ## Measurement follow-up and delivery-storage risk
 
