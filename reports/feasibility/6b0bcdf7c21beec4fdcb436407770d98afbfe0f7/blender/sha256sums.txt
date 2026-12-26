@@ -1,0 +1,3 @@
+83c6f7e219fe05b3972434e203f12124a83094d178b329b380d501f0cb16a36c  ./blender-verification.json
+d6d4ec3dcd3041cf923b329611f903e559df933be27d62fc6a679d40bf655c0c  ./cesium-man-edited.blend
+4d3ccd45cadb9ee33207eeac266cc36a7cb64dbf4dad717f9b32635517cc89d1  ./cesium-man-edited.glb

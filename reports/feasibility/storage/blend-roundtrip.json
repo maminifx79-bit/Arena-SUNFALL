@@ -1,0 +1,17 @@
+{
+  "schema": "sunfall.storage-roundtrip.v1",
+  "status": "PASS",
+  "remote": "https://github.com/maminifx79-bit/Arena-SUNFALL.git",
+  "source_revision": "1b271e56dc2edc5243ad05a9ad92c281b8f26a0d",
+  "source_path": "reports/feasibility/c92d84db615d8b643a70f11dda2d2978a105a15c/blender/cesium-man-edited.blend",
+  "source_bytes": 2029878,
+  "source_sha256": "15a60805c4ec4bf9de50fa566b7f6104d8ab2bdd34f0042c394344818a78bf46",
+  "retrieved_bytes": 2029878,
+  "retrieved_sha256": "15a60805c4ec4bf9de50fa566b7f6104d8ab2bdd34f0042c394344818a78bf46",
+  "byte_compare": "PASS",
+  "isolated_clone_seconds": 0.481,
+  "git_directory_bytes": 5289573,
+  "active_checkout_bytes": 22005508,
+  "method": "fresh HTTPS clone into isolated /tmp then git show exact committed .blend; no LFS pointer",
+  "limits_note": "Measured 2,029,878-byte real editable Blender master; user-requested tens-of-MB scale not represented, so scale extrapolation remains open."
+}

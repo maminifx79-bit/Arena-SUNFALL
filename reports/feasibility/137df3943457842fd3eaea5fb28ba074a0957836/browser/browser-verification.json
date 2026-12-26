@@ -1,0 +1,72 @@
+{
+  "status": "PASS",
+  "browser": "158.0.8127.0",
+  "sourceGlb": "candidate-human.glb",
+  "sourceGlbBytes": 56440,
+  "sourceGlbSha256": "9bdc3c78cda946bbaa4e7d88c08d1b51baeec78b4543d5eb7dda0be771bfce57",
+  "requireAnimation": false,
+  "renderer": "WebKit WebGL",
+  "fileUrl": "file:///home/runner/work/_temp/sunfall%20probe_%E6%97%A5%E6%9C%AC/SUNFALL%20P0%20offline_%E6%97%A5%E6%9C%AC.html",
+  "offline": true,
+  "externalRequests": [],
+  "pageErrors": [],
+  "application": {
+    "status": "PASS",
+    "title": "SUNFALL P0 offline WebGL2 probe",
+    "webgl2": true,
+    "renderer": "WebKit WebGL",
+    "vendor": "WebKit",
+    "embeddedGlbBytes": 56440,
+    "meshes": 1,
+    "skinnedMeshes": 1,
+    "skeletonBones": 7,
+    "animationClips": [
+      {
+        "name": "OriginalAction",
+        "duration": 0.3333333432674408
+      },
+      {
+        "name": "WalkAction",
+        "duration": 0.6666666865348816
+      },
+      {
+        "name": "OriginalAction",
+        "duration": 0.3333333432674408
+      },
+      {
+        "name": "WalkAction",
+        "duration": 0.6666666865348816
+      },
+      {
+        "name": "OriginalAction",
+        "duration": 0.3333333432674408
+      },
+      {
+        "name": "WalkAction",
+        "duration": 0.6666666865348816
+      }
+    ],
+    "mixerTime": 0.25,
+    "drawCalls": 1,
+    "triangles": 96,
+    "canvas": [
+      960,
+      540
+    ],
+    "bounds": {
+      "min": [
+        -0.4521003191160645,
+        -1.039251551482323e-8,
+        -0.24865491688252064
+      ],
+      "max": [
+        0.4521003162929341,
+        2.0008795261383057,
+        0.24865491688252064
+      ]
+    }
+  },
+  "applicationError": null,
+  "htmlBytes": 712698,
+  "htmlSha256": "a76f053341aa7321ceb4e698ae3cdb0be1f3b0aa58f671b77c6e94efbc3f7ea2"
+}

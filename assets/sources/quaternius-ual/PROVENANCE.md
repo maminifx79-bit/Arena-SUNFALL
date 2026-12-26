@@ -1,0 +1,6 @@
+- Source: `IAFahim/quaternius.universalAnimationLibrary.standard/UAL1_Standard.fbx`
+- Pinned revision: `8456155dbae7eb861f553a2341871ccae633c857`
+- License: CC0-1.0 (`LICENSE`)
+- Original FBX: 24,908,124 bytes; SHA-256 `05b7912f6926eb023b3bf5133012dca1ee27e41f453909857e1d471e9eacef12`.
+- Lossless archival form: `UAL1_Standard.fbx.xz`, 3,996,816 bytes, SHA-256 `cae2abff65654be5561ac05d11e05a03f313a5e5dc8964962121abc42089da6f`.
+- Reconstruct with `xz -d -c UAL1_Standard.fbx.xz > UAL1_Standard.fbx` and verify original size/hash before use. The FBX is an animation library only, not a model or proof of action compatibility.

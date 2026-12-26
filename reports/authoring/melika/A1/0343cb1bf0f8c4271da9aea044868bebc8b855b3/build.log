@@ -1,0 +1,42 @@
+A1 stage: addon import
+A1 stage: MPFB registration
+Log config does not exist. Creating empty template.
+Will rewrite log config /home/runner/work/_temp/mpfb-user-data/mpfb/config/log_levels.json
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] services.locationservice ...............: Creating relevant directory: /home/runner/work/_temp/mpfb-user-data/mpfb/data
+[INFO ] services.locationservice ...............: Creating relevant directory: /home/runner/work/_temp/mpfb-user-data/mpfb/cache
+[INFO ] mpfb.init ..............................: Build info FROM_SOURCE
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+A1 stage: MPFB registered
+A1 stage: MPFB services imported
+A1 stage: defaults
+A1 stage: create_human
+OBJ import of 'base.obj' took 16.68 ms
+A1 stage: human created
+A1 stage: add_builtin_rig
+A1 stage: rig created
+A1 stage: MPFB landmark frame scale=0.708691 body_z=0.0000..1.7000 rig_z=-0.8088..1.5900
+A1 stage: hand mask vertices=3737 landmark-distance-range=0.3173..0.4260m (diagnostic only)
+A1 stage: protected focal vertices=9576 plus transition=9896
+A1 stage: decimate source_tris=36972
+A1 stage: decimate evaluate
+A1 stage: decimate evaluated vertices=10120 polygons=9666
+A1 stage: decimate measured tris=19076
+A1 stage: measure focal surface retention
+A1 stage: face surface retention=0.9500
+A1 stage: hand surface retention=0.4980
+Traceback (most recent call last):
+  File "/home/runner/work/Arena-SUNFALL/Arena-SUNFALL/scripts/authoring/build_melika_base.py", line 253, in <module>
+    raise RuntimeError(f"Hand preservation below 90%: {hands_retention:.4f}")
+RuntimeError: Hand preservation below 90%: 0.4980
+Error: Not freed memory blocks: 67106, total unfreed memory 20.359798 MB
+Freeing memory after the leak detector has run. This can happen when using static variables in C++ that are defined outside of functions. To fix this error, use the 'construct on first use' idiom.
+Freeing memory after the leak detector has run. This can happen when using static variables in C++ that are defined outside of functions. To fix this error, use the 'construct on first use' idiom.
+Freeing memory after the leak detector has run. This can happen when using static variables in C++ that are defined outside of functions. To fix this error, use the 'construct on first use' idiom.
+Freeing memory after the leak detector has run. This can happen when using static variables in C++ that are defined outside of functions. To fix this error, use the 'construct on first use' idiom.
+Freeing memory after the leak detector has run. This can happen when using static variables in C++ that are defined outside of functions. To fix this error, use the 'construct on first use' idiom.
+Freeing memory after the leak detector has run. This can happen when using static variables in C++ that are defined outside of functions. To fix this error, use the 'construct on first use' idiom.
+Freeing memory after the leak detector has run. This can happen when using static variables in C++ that are defined outside of functions. To fix this error, use the 'construct on first use' idiom.
+Freeing memory after the leak detector has run. This can happen when using static variables in C++ that are defined outside of functions. To fix this error, use the 'construct on first use' idiom.
+Freeing memory after the leak detector has run. This can happen when using static variables in C++ that are defined outside of functions. To fix this error, use the 'construct on first use' idiom.

@@ -1,0 +1,72 @@
+{
+  "schema": "sunfall.melika.A1-review.v1",
+  "input": "/home/runner/work/Arena-SUNFALL/Arena-SUNFALL/reports/authoring/melika/A1/6b0bcdf7c21beec4fdcb436407770d98afbfe0f7/melika-base-rigged.blend",
+  "input_bytes": 2100195,
+  "input_sha256": "2637774aa797c6131628948b2fa41e64ff02f97a8fb2fe56c43b54b69bec5c5d",
+  "blender": "4.5.18 LTS",
+  "body_vertices": 19158,
+  "body_polygons": 18486,
+  "body_base_fan_triangles": 36972,
+  "evaluated_vertices": 10120,
+  "evaluated_polygons": 9666,
+  "evaluated_fan_triangles": 19076,
+  "bounds_xyz_m": [
+    [
+      -0.49891942739486694,
+      0.49891942739486694
+    ],
+    [
+      -0.3266873061656952,
+      0.11069487035274506
+    ],
+    [
+      0.0,
+      1.6999999284744263
+    ]
+  ],
+  "height_m": 1.6999999284744263,
+  "body_material_slots": 1,
+  "materials": [
+    {
+      "name": "A1_Neutral_SkinScreen",
+      "node_based": true,
+      "image_textures": []
+    }
+  ],
+  "uv_layer_count": 1,
+  "active_uv": "UVMap",
+  "uv_nonzero_source_triangle_fraction": 1.0,
+  "uv_degenerate_triangles": 0,
+  "weighted_vertex_fraction": 1.0,
+  "blended_vertex_fraction": 1.0,
+  "unweighted_vertex_fraction": 0.0,
+  "bone_count": 73,
+  "pose_action": null,
+  "actions": [],
+  "armature_modifiers": [
+    {
+      "name": "Armature",
+      "enabled_viewport": true,
+      "enabled_render": true
+    }
+  ],
+  "other_modifiers": [
+    {
+      "name": "A1_BodyBudget_Decimate",
+      "type": "DECIMATE",
+      "ratio": 0.19474196434020996,
+      "enabled_viewport": true,
+      "enabled_render": true
+    }
+  ],
+  "exported_character_glb_present": false,
+  "qualification_note": "A1 base only; no authored hair/scarf/clothing/equipment/action set or visual approval.",
+  "renders": [
+    "front.png",
+    "side.png",
+    "back.png",
+    "front_no_decimation.png",
+    "front_no_armature.png",
+    "front_raw_mesh.png"
+  ]
+}

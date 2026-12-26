@@ -1,0 +1,509 @@
+A1 stage: addon import
+A1 stage: MPFB registration
+Log config does not exist. Creating empty template.
+Will rewrite log config /home/runner/work/_temp/mpfb-user-data/mpfb/config/log_levels.json
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] services.locationservice ...............: Creating relevant directory: /home/runner/work/_temp/mpfb-user-data/mpfb/data
+[INFO ] services.locationservice ...............: Creating relevant directory: /home/runner/work/_temp/mpfb-user-data/mpfb/cache
+[INFO ] mpfb.init ..............................: Build info FROM_SOURCE
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+A1 stage: MPFB registered
+A1 stage: MPFB services imported
+A1 stage: defaults
+A1 stage: create_human
+OBJ import of 'base.obj' took 9.77 ms
+A1 stage: human created
+A1 timing: stage=human_generation elapsed_total_s=0.602
+A1 stage: add_builtin_rig
+A1 stage: rig created
+A1 timing: stage=builtin_rig_generation elapsed_total_s=0.730
+A1 stage: exact-name rest-rig fit {"x": {"max_abs_residual_m": 0.014240531636938503, "pairs": 32, "rms_residual_m": 0.00557811115060865, "scale": 0.9414066358138867, "translation": -1.0816846042871475e-05}, "y": {"max_abs_residual_m": 0.011156176758364916, "pairs": 32, "rms_residual_m": 0.004331305692551843, "scale": 0.8916531879433475, "translation": -0.017000158953192734}, "z": {"max_abs_residual_m": 0.008957095444353413, "pairs": 32, "rms_residual_m": 0.003094590557467377, "scale": 0.8792272336961623, "translation": 0.9134542401617793}}
+A1 timing: stage=rig_fit_and_rest_bone_correction elapsed_total_s=1.507
+A1 stage: anatomical hand mask vertices=3737; fit used exact group/bone names only
+A1 stage: protected focal vertices=9576 plus transition=9896
+A1 stage: decimate source_tris=36972
+A1 stage: decimate evaluate
+A1 stage: decimate evaluated vertices=10120 polygons=9666
+A1 stage: decimate measured tris=19076
+A1 timing: stage=decimate_evaluation elapsed_total_s=1.658
+A1 stage: measure focal surface retention
+A1 stage: face surface retention=0.9500
+A1 stage: hand surface retention=0.4980
+A1 timing: stage=focal_surface_retention elapsed_s=0.033
+A1 timing: stage=focal_surface_retention elapsed_total_s=1.690
+A1 stage: save tris=19076 bones=73 weighted=19158/19158
+Info: Saved as "melika-base-rigged.blend"
+{
+  "schema": "sunfall.melika.A1.v1",
+  "status": "PASS",
+  "route": "R3 MPFB2 generated CC0 base; owner amendment pending",
+  "source_revision": "232321450cb8f1090efb30dd70465c6749dc94d6",
+  "mpfb2_source_sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+  "mpfb2_addon_revision": "232321450cb8f1090efb30dd70465c6749dc94d6",
+  "blender": "4.5.18 LTS",
+  "creation_flags": {
+    "detailed_helpers": false,
+    "mask_helpers": false,
+    "extra_vertex_groups": true,
+    "scale_requested": 0.1003229,
+    "gender_macro": 0.98,
+    "age_macro": 0.62
+  },
+  "dimensions_m": {
+    "height": 1.6999999284744263
+  },
+  "baked_scale_correction": 0.999987209708056,
+  "rig_fit_from_exact_anatomical_groups": {
+    "x": {
+      "scale": 0.9414066358138867,
+      "translation": -1.0816846042871475e-05,
+      "rms_residual_m": 0.00557811115060865,
+      "max_abs_residual_m": 0.014240531636938503,
+      "pairs": 32
+    },
+    "y": {
+      "scale": 0.8916531879433475,
+      "translation": -0.017000158953192734,
+      "rms_residual_m": 0.004331305692551843,
+      "max_abs_residual_m": 0.011156176758364916,
+      "pairs": 32
+    },
+    "z": {
+      "scale": 0.8792272336961623,
+      "translation": 0.9134542401617793,
+      "rms_residual_m": 0.003094590557467377,
+      "max_abs_residual_m": 0.008957095444353413,
+      "pairs": 32
+    }
+  },
+  "rig_fit_applied_to_bones": "exact hand/digit bone names only; held-out non-hand landmarks reject global affine",
+  "feet_ground_z_m": 0.0,
+  "body_triangles_source": 36972,
+  "body_triangles_evaluated": 19076,
+  "body_decimation_ratio_requested": 0.19474196434020996,
+  "face_protected_vertices": 5839,
+  "hands_protected_vertices": 3737,
+  "face_retention_within_0_035m": 0.9499914368898784,
+  "hands_retention_within_0_035m": 0.497993042547498,
+  "focal_surface_metric": {
+    "kind": "one-way source-vertex to evaluated-surface proximity fraction",
+    "tolerance_m": 0.035,
+    "prd_acceptance_threshold": null,
+    "limitations": "does not establish visual quality, topology retention, or deformation"
+  },
+  "joints": 73,
+  "bone_inventory": [
+    {
+      "name": "Root",
+      "parent": null,
+      "deform": true
+    },
+    {
+      "name": "pelvis",
+      "parent": "Root",
+      "deform": true
+    },
+    {
+      "name": "spine_01",
+      "parent": "pelvis",
+      "deform": true
+    },
+    {
+      "name": "spine_02",
+      "parent": "spine_01",
+      "deform": true
+    },
+    {
+      "name": "spine_03",
+      "parent": "spine_02",
+      "deform": true
+    },
+    {
+      "name": "clavicle_l",
+      "parent": "spine_03",
+      "deform": true
+    },
+    {
+      "name": "upperarm_l",
+      "parent": "clavicle_l",
+      "deform": true
+    },
+    {
+      "name": "lowerarm_l",
+      "parent": "upperarm_l",
+      "deform": true
+    },
+    {
+      "name": "hand_l",
+      "parent": "lowerarm_l",
+      "deform": true
+    },
+    {
+      "name": "index_01_l",
+      "parent": "hand_l",
+      "deform": true
+    },
+    {
+      "name": "index_02_l",
+      "parent": "index_01_l",
+      "deform": true
+    },
+    {
+      "name": "index_03_l",
+      "parent": "index_02_l",
+      "deform": true
+    },
+    {
+      "name": "middle_01_l",
+      "parent": "hand_l",
+      "deform": true
+    },
+    {
+      "name": "middle_02_l",
+      "parent": "middle_01_l",
+      "deform": true
+    },
+    {
+      "name": "middle_03_l",
+      "parent": "middle_02_l",
+      "deform": true
+    },
+    {
+      "name": "pinky_01_l",
+      "parent": "hand_l",
+      "deform": true
+    },
+    {
+      "name": "pinky_02_l",
+      "parent": "pinky_01_l",
+      "deform": true
+    },
+    {
+      "name": "pinky_03_l",
+      "parent": "pinky_02_l",
+      "deform": true
+    },
+    {
+      "name": "ring_01_l",
+      "parent": "hand_l",
+      "deform": true
+    },
+    {
+      "name": "ring_02_l",
+      "parent": "ring_01_l",
+      "deform": true
+    },
+    {
+      "name": "ring_03_l",
+      "parent": "ring_02_l",
+      "deform": true
+    },
+    {
+      "name": "thumb_01_l",
+      "parent": "hand_l",
+      "deform": true
+    },
+    {
+      "name": "thumb_02_l",
+      "parent": "thumb_01_l",
+      "deform": true
+    },
+    {
+      "name": "thumb_03_l",
+      "parent": "thumb_02_l",
+      "deform": true
+    },
+    {
+      "name": "WeaponHolder_L",
+      "parent": "hand_l",
+      "deform": true
+    },
+    {
+      "name": "clavicle_r",
+      "parent": "spine_03",
+      "deform": true
+    },
+    {
+      "name": "upperarm_r",
+      "parent": "clavicle_r",
+      "deform": true
+    },
+    {
+      "name": "lowerarm_r",
+      "parent": "upperarm_r",
+      "deform": true
+    },
+    {
+      "name": "hand_r",
+      "parent": "lowerarm_r",
+      "deform": true
+    },
+    {
+      "name": "index_01_r",
+      "parent": "hand_r",
+      "deform": true
+    },
+    {
+      "name": "index_02_r",
+      "parent": "index_01_r",
+      "deform": true
+    },
+    {
+      "name": "index_03_r",
+      "parent": "index_02_r",
+      "deform": true
+    },
+    {
+      "name": "middle_01_r",
+      "parent": "hand_r",
+      "deform": true
+    },
+    {
+      "name": "middle_02_r",
+      "parent": "middle_01_r",
+      "deform": true
+    },
+    {
+      "name": "middle_03_r",
+      "parent": "middle_02_r",
+      "deform": true
+    },
+    {
+      "name": "pinky_01_r",
+      "parent": "hand_r",
+      "deform": true
+    },
+    {
+      "name": "pinky_02_r",
+      "parent": "pinky_01_r",
+      "deform": true
+    },
+    {
+      "name": "pinky_03_r",
+      "parent": "pinky_02_r",
+      "deform": true
+    },
+    {
+      "name": "ring_01_r",
+      "parent": "hand_r",
+      "deform": true
+    },
+    {
+      "name": "ring_02_r",
+      "parent": "ring_01_r",
+      "deform": true
+    },
+    {
+      "name": "ring_03_r",
+      "parent": "ring_02_r",
+      "deform": true
+    },
+    {
+      "name": "thumb_01_r",
+      "parent": "hand_r",
+      "deform": true
+    },
+    {
+      "name": "thumb_02_r",
+      "parent": "thumb_01_r",
+      "deform": true
+    },
+    {
+      "name": "thumb_03_r",
+      "parent": "thumb_02_r",
+      "deform": true
+    },
+    {
+      "name": "WeaponHolder_R",
+      "parent": "hand_r",
+      "deform": true
+    },
+    {
+      "name": "neck_01",
+      "parent": "spine_03",
+      "deform": true
+    },
+    {
+      "name": "head",
+      "parent": "neck_01",
+      "deform": true
+    },
+    {
+      "name": "HairStrand1_01",
+      "parent": "head",
+      "deform": true
+    },
+    {
+      "name": "HairStrand1_02",
+      "parent": "HairStrand1_01",
+      "deform": true
+    },
+    {
+      "name": "HairStrand1_03",
+      "parent": "HairStrand1_02",
+      "deform": true
+    },
+    {
+      "name": "HairStrand2_01",
+      "parent": "head",
+      "deform": true
+    },
+    {
+      "name": "HairStrand2_02",
+      "parent": "HairStrand2_01",
+      "deform": true
+    },
+    {
+      "name": "HairStrand2_03",
+      "parent": "HairStrand2_02",
+      "deform": true
+    },
+    {
+      "name": "HairStrand3_01",
+      "parent": "head",
+      "deform": true
+    },
+    {
+      "name": "HairStrand3_02",
+      "parent": "HairStrand3_01",
+      "deform": true
+    },
+    {
+      "name": "HairStrand3_03",
+      "parent": "HairStrand3_02",
+      "deform": true
+    },
+    {
+      "name": "HairStrand4_01",
+      "parent": "head",
+      "deform": true
+    },
+    {
+      "name": "HairStrand4_02",
+      "parent": "HairStrand4_01",
+      "deform": true
+    },
+    {
+      "name": "HairStrand4_03",
+      "parent": "HairStrand4_02",
+      "deform": true
+    },
+    {
+      "name": "ScarfCape1_01",
+      "parent": "head",
+      "deform": true
+    },
+    {
+      "name": "ScarfCape1_02",
+      "parent": "ScarfCape1_01",
+      "deform": true
+    },
+    {
+      "name": "ScarfCape1_03",
+      "parent": "ScarfCape1_02",
+      "deform": true
+    },
+    {
+      "name": "ScarfCape2_01",
+      "parent": "head",
+      "deform": true
+    },
+    {
+      "name": "ScarfCape2_02",
+      "parent": "ScarfCape2_01",
+      "deform": true
+    },
+    {
+      "name": "ScarfCape2_03",
+      "parent": "ScarfCape2_02",
+      "deform": true
+    },
+    {
+      "name": "thigh_l",
+      "parent": "pelvis",
+      "deform": true
+    },
+    {
+      "name": "calf_l",
+      "parent": "thigh_l",
+      "deform": true
+    },
+    {
+      "name": "foot_l",
+      "parent": "calf_l",
+      "deform": true
+    },
+    {
+      "name": "ball_l",
+      "parent": "foot_l",
+      "deform": true
+    },
+    {
+      "name": "thigh_r",
+      "parent": "pelvis",
+      "deform": true
+    },
+    {
+      "name": "calf_r",
+      "parent": "thigh_r",
+      "deform": true
+    },
+    {
+      "name": "foot_r",
+      "parent": "calf_r",
+      "deform": true
+    },
+    {
+      "name": "ball_r",
+      "parent": "foot_r",
+      "deform": true
+    }
+  ],
+  "weapon_holder_parents": [
+    {
+      "side": "L",
+      "parent": "hand_l"
+    },
+    {
+      "side": "R",
+      "parent": "hand_r"
+    }
+  ],
+  "hair_chain_bones": [
+    "HairStrand1_01",
+    "HairStrand1_02",
+    "HairStrand1_03",
+    "HairStrand2_01",
+    "HairStrand2_02",
+    "HairStrand2_03",
+    "HairStrand3_01",
+    "HairStrand3_02",
+    "HairStrand3_03",
+    "HairStrand4_01",
+    "HairStrand4_02",
+    "HairStrand4_03"
+  ],
+  "scarf_chain_bones": [
+    "ScarfCape1_01",
+    "ScarfCape1_02",
+    "ScarfCape1_03",
+    "ScarfCape2_01",
+    "ScarfCape2_02",
+    "ScarfCape2_03"
+  ],
+  "weighted_vertex_ratio": 1.0,
+  "blended_ratio": 0.510961478233636,
+  "unweighted_ratio": 0.0,
+  "editable_master": {
+    "path": "melika-base-rigged.blend",
+    "bytes": 2065200,
+    "sha256": "0c2bac907a080b7d24ccfcfe96d1470c61d90ceaebfdedcade5e6947af35a5a8"
+  },
+  "limitations": [
+    "no hair or scarf mesh yet; chain bones are authoring structure only",
+    "no clothes or weapons",
+    "not a qualified heroine",
+    "no owner visual approval"
+  ]
+}

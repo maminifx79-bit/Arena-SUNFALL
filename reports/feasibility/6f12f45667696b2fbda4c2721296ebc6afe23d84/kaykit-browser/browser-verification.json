@@ -1,0 +1,352 @@
+{
+  "status": "PASS",
+  "browser": "158.0.8127.0",
+  "sourceGlb": "Rogue.glb",
+  "sourceGlbBytes": 3616284,
+  "sourceGlbSha256": "e825437cd4d2ee9c1960b517a74a69101e33eb409ae7fa8cedc7134a998fbb7d",
+  "requireAnimation": false,
+  "renderer": "WebKit WebGL",
+  "fileUrl": "file:///home/runner/work/_temp/kaykit%20candidate%20preview/SUNFALL%20P0%20offline_%E6%97%A5%E6%9C%AC.html",
+  "offline": true,
+  "externalRequests": [],
+  "pageErrors": [],
+  "application": {
+    "status": "PASS",
+    "title": "SUNFALL P0 offline WebGL2 probe",
+    "webgl2": true,
+    "renderer": "WebKit WebGL",
+    "vendor": "WebKit",
+    "embeddedGlbBytes": 3616284,
+    "meshes": 1,
+    "skinnedMeshes": 6,
+    "skeletonBones": 246,
+    "animationClips": [
+      {
+        "name": "1H_Melee_Attack_Chop",
+        "duration": 1.0666667222976685
+      },
+      {
+        "name": "1H_Melee_Attack_Slice_Diagonal",
+        "duration": 1
+      },
+      {
+        "name": "1H_Melee_Attack_Slice_Horizontal",
+        "duration": 1.0666667222976685
+      },
+      {
+        "name": "1H_Melee_Attack_Stab",
+        "duration": 1.600000023841858
+      },
+      {
+        "name": "1H_Ranged_Aiming",
+        "duration": 1.0666667222976685
+      },
+      {
+        "name": "1H_Ranged_Reload",
+        "duration": 1.1666666269302368
+      },
+      {
+        "name": "1H_Ranged_Shoot",
+        "duration": 1.0666667222976685
+      },
+      {
+        "name": "1H_Ranged_Shooting",
+        "duration": 1.600000023841858
+      },
+      {
+        "name": "2H_Melee_Attack_Chop",
+        "duration": 1.6333333253860474
+      },
+      {
+        "name": "2H_Melee_Attack_Slice",
+        "duration": 1.100000023841858
+      },
+      {
+        "name": "2H_Melee_Attack_Spin",
+        "duration": 2.4000000953674316
+      },
+      {
+        "name": "2H_Melee_Attack_Spinning",
+        "duration": 0.6666666865348816
+      },
+      {
+        "name": "2H_Melee_Attack_Stab",
+        "duration": 1.600000023841858
+      },
+      {
+        "name": "2H_Melee_Idle",
+        "duration": 1.0666667222976685
+      },
+      {
+        "name": "2H_Ranged_Aiming",
+        "duration": 1.600000023841858
+      },
+      {
+        "name": "2H_Ranged_Reload",
+        "duration": 1.600000023841858
+      },
+      {
+        "name": "2H_Ranged_Shoot",
+        "duration": 1.0666667222976685
+      },
+      {
+        "name": "2H_Ranged_Shooting",
+        "duration": 1.0666667222976685
+      },
+      {
+        "name": "Block",
+        "duration": 1.0666667222976685
+      },
+      {
+        "name": "Block_Attack",
+        "duration": 1.0666667222976685
+      },
+      {
+        "name": "Block_Hit",
+        "duration": 1.0666667222976685
+      },
+      {
+        "name": "Blocking",
+        "duration": 1.0666667222976685
+      },
+      {
+        "name": "Cheer",
+        "duration": 1.6666666269302368
+      },
+      {
+        "name": "Death_A",
+        "duration": 0.800000011920929
+      },
+      {
+        "name": "Death_A_Pose",
+        "duration": 0
+      },
+      {
+        "name": "Death_B",
+        "duration": 2.633333444595337
+      },
+      {
+        "name": "Death_B_Pose",
+        "duration": 0
+      },
+      {
+        "name": "Dodge_Backward",
+        "duration": 0.4000000059604645
+      },
+      {
+        "name": "Dodge_Forward",
+        "duration": 0.4000000059604645
+      },
+      {
+        "name": "Dodge_Left",
+        "duration": 0.4000000059604645
+      },
+      {
+        "name": "Dodge_Right",
+        "duration": 0.4000000059604645
+      },
+      {
+        "name": "Dualwield_Melee_Attack_Chop",
+        "duration": 1.2666666507720947
+      },
+      {
+        "name": "Dualwield_Melee_Attack_Slice",
+        "duration": 1.1666666269302368
+      },
+      {
+        "name": "Dualwield_Melee_Attack_Stab",
+        "duration": 1.600000023841858
+      },
+      {
+        "name": "Hit_A",
+        "duration": 0.6666666865348816
+      },
+      {
+        "name": "Hit_B",
+        "duration": 0.8666666746139526
+      },
+      {
+        "name": "Idle",
+        "duration": 1.0666667222976685
+      },
+      {
+        "name": "Interact",
+        "duration": 1.2999999523162842
+      },
+      {
+        "name": "Jump_Full_Long",
+        "duration": 2.3333332538604736
+      },
+      {
+        "name": "Jump_Full_Short",
+        "duration": 1.1666666269302368
+      },
+      {
+        "name": "Jump_Idle",
+        "duration": 1.0666667222976685
+      },
+      {
+        "name": "Jump_Land",
+        "duration": 0.6666666865348816
+      },
+      {
+        "name": "Jump_Start",
+        "duration": 0.6000000238418579
+      },
+      {
+        "name": "Lie_Down",
+        "duration": 3
+      },
+      {
+        "name": "Lie_Idle",
+        "duration": 2.6666667461395264
+      },
+      {
+        "name": "Lie_Pose",
+        "duration": 0
+      },
+      {
+        "name": "Lie_StandUp",
+        "duration": 2.3333332538604736
+      },
+      {
+        "name": "PickUp",
+        "duration": 1.2999999523162842
+      },
+      {
+        "name": "Running_A",
+        "duration": 0.800000011920929
+      },
+      {
+        "name": "Running_B",
+        "duration": 1.0666667222976685
+      },
+      {
+        "name": "Running_Strafe_Left",
+        "duration": 0.800000011920929
+      },
+      {
+        "name": "Running_Strafe_Right",
+        "duration": 0.800000011920929
+      },
+      {
+        "name": "Sit_Chair_Down",
+        "duration": 0.800000011920929
+      },
+      {
+        "name": "Sit_Chair_Idle",
+        "duration": 3.5999999046325684
+      },
+      {
+        "name": "Sit_Chair_Pose",
+        "duration": 0
+      },
+      {
+        "name": "Sit_Chair_StandUp",
+        "duration": 0.800000011920929
+      },
+      {
+        "name": "Sit_Floor_Down",
+        "duration": 1
+      },
+      {
+        "name": "Sit_Floor_Idle",
+        "duration": 4
+      },
+      {
+        "name": "Sit_Floor_Pose",
+        "duration": 0
+      },
+      {
+        "name": "Sit_Floor_StandUp",
+        "duration": 1.1333333253860474
+      },
+      {
+        "name": "Spellcast_Long",
+        "duration": 2.5333333015441895
+      },
+      {
+        "name": "Spellcast_Raise",
+        "duration": 2.0999999046325684
+      },
+      {
+        "name": "Spellcast_Shoot",
+        "duration": 0.9333333373069763
+      },
+      {
+        "name": "Spellcasting",
+        "duration": 0.6666666865348816
+      },
+      {
+        "name": "T-Pose",
+        "duration": 0
+      },
+      {
+        "name": "Throw",
+        "duration": 1.3666666746139526
+      },
+      {
+        "name": "Unarmed_Idle",
+        "duration": 1.0666667222976685
+      },
+      {
+        "name": "Unarmed_Melee_Attack_Kick",
+        "duration": 0.9333333373069763
+      },
+      {
+        "name": "Unarmed_Melee_Attack_Punch_A",
+        "duration": 1.4666666984558105
+      },
+      {
+        "name": "Unarmed_Melee_Attack_Punch_B",
+        "duration": 1.6666666269302368
+      },
+      {
+        "name": "Unarmed_Pose",
+        "duration": 0
+      },
+      {
+        "name": "Use_Item",
+        "duration": 1.600000023841858
+      },
+      {
+        "name": "Walking_A",
+        "duration": 1.0666667222976685
+      },
+      {
+        "name": "Walking_B",
+        "duration": 1.0666667222976685
+      },
+      {
+        "name": "Walking_Backwards",
+        "duration": 1.0666667222976685
+      },
+      {
+        "name": "Walking_C",
+        "duration": 1.600000023841858
+      }
+    ],
+    "mixerTime": 0.25,
+    "drawCalls": 12,
+    "triangles": 6377,
+    "canvas": [
+      960,
+      540
+    ],
+    "bounds": {
+      "min": [
+        -1.9416837939436928,
+        -0.000026840225237619046,
+        -0.4963023364544055
+      ],
+      "max": [
+        1.0032980881307554,
+        2.1869784688715357,
+        0.9809347258032501
+      ]
+    }
+  },
+  "applicationError": null,
+  "htmlBytes": 5459154,
+  "htmlSha256": "c208c042b6dd5ed836742fd208e6c7dacac8aed35226d6b513d51ba733a1f274"
+}

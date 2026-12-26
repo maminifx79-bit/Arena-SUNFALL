@@ -1,0 +1,50 @@
+{
+  "schema": "sunfall.scale-transport.v1",
+  "status": "PASS_NORMAL_GIT_TRANSPORT_WITH_RELEASE_FAILURE",
+  "label": "TRANSPORT_FIXTURE_NOT_ART",
+  "expected_melika_master_envelope": {
+    "decimal_mb": 48.0,
+    "derivation": [
+      {"component": "editable Blender master and linked authoring data", "assumption_mb": 32.0, "basis": "planning allowance, not a measured Melika master"},
+      {"component": "packed 3-channel 2K texture set (albedo, normal, ORM), compressed files", "assumption_mb": 12.0, "basis": "3 files × 4 MB planning allowance"},
+      {"component": "two weapon GLB masters/runtime sources", "assumption_mb": 4.0, "basis": "2 files × 2 MB planning allowance"}
+    ],
+    "uncertainty": "early planning estimate, not product content; actual Melika deliverables must be re-measured when W4 completes"
+  },
+  "fixture": {
+    "bytes": 48000000,
+    "sha256": "6a07c5305855aa6a0209c784425c612ee07d6f9b110966738857db4f4a6eb6fd",
+    "generation": "Python random.Random(9538811).randbytes in deterministic 1 MiB chunks",
+    "meaning": "incompressible deterministic transport test only; not art or a proxy asset"
+  },
+  "release_route": {
+    "attempted": true,
+    "command": "gh release upload sunfall-transport-fixture-20261220 /tmp/sunfall-transport/TRANSPORT_FIXTURE.bin --clobber",
+    "result": "FAIL",
+    "duration_seconds": 1.611,
+    "platform_message": "Post https://uploads.github.com/repos/maminifx79-bit/Arena-SUNFALL/releases/490149582/assets?label=&name=TRANSPORT_FIXTURE.bin: EOF",
+    "http_status": "not exposed by gh; no status code observed",
+    "cleanup": "temporary Release deleted; temporary tag sunfall-transport-fixture-20261220 explicitly deleted; working tree and .git were unchanged by the Release attempt"
+  },
+  "normal_git_fallback": {
+    "result": "PASS",
+    "branch": "arena/9538811e-arena-sunfall",
+    "commit": "4f98ac0ee2300421bdf3fb9102fe1a4746a908e2",
+    "fresh_retrieval": "isolated HTTPS single-branch clone, exact fixture recovered from remote commit using git show",
+    "clone_seconds": 2.003,
+    "object_retrieval_seconds": 0.099,
+    "source_bytes": 48000000,
+    "retrieved_bytes": 48000000,
+    "source_sha256": "6a07c5305855aa6a0209c784425c612ee07d6f9b110966738857db4f4a6eb6fd",
+    "retrieved_sha256": "6a07c5305855aa6a0209c784425c612ee07d6f9b110966738857db4f4a6eb6fd",
+    "byte_compare": "PASS",
+    "isolated_clone_git_directory_bytes": 49959065,
+    "isolated_clone_active_checkout_bytes": 112727117,
+    "local_git_packed_size_after_upload": "51.03 MiB",
+    "local_full_active_footprint_after_fixture_commit": 118073123,
+    "active_workspace_guard_bytes": 120000000,
+    "guard_result": "under guard by 1926877 bytes at measurement; fixture checkout dominates. Remove fixture from current checkout in follow-up commit; historical Git object remains approximately 48 MB permanent history and is acceptable under measured 120 MB guard only with compact active checkout, not full archive co-residency.",
+    "permanent_git_growth": "approximately 48 MB due incompressible 48,000,000-byte object; temporary fixture object remains in branch history after cleanup"
+  },
+  "re_measurement": "Re-measure .git growth from the real Melika master when W4 completes."
+}

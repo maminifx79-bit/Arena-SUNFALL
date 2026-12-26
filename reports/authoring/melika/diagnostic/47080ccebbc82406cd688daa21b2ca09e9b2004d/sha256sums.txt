@@ -1,0 +1,3 @@
+2c49a5efdc5b62bfb6eeae6d1603bdb1bc72a8b9116025761af23df2b87f3687  ./diagnostic.log
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./exit-status.txt
+514c8691edab111f22950dc11308f3788c23b291b49c95fd7ddb6f153f2b841d  ./measurements.jsonl

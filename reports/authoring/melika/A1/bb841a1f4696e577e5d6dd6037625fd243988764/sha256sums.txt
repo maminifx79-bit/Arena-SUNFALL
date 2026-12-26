@@ -1,0 +1,7 @@
+c747cf6a8846fa040bd9e43866dd68d5874675a69095e93818ff1d732bfefb47  ./build.log
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./exit-status.txt
+89e207d194cf8769748e0a10c8cf5b29d521aecca6e84aca38ee037c498c59f4  ./melika-base-rigged.blend
+202cd370d63017c8332ecc544e7d3ab769d7b4dd6008ebdd8010d9d75de36670  ./readback/master-readback.json
+3425d2d4d2e456260c8aa3789ecabcec9268eea0bcb130808aced5b35e11cf6c  ./rig-report.json
+48b1cd2af64e25b28a2f80223d43e75abfb95ae12326b659f1d0d0821b4a2526  ./ual-probe/probe.log
+ebcbfb030f11d3b256110a812bfb88be195a56f51ede5dd0099621643f409733  ./ual-probe/ual-compatibility.json

@@ -1,0 +1,178 @@
+name: Melika artifact chain
+
+on:
+  workflow_call:
+    inputs:
+      artifact:
+        description: "Artifact in the Melika chain"
+        type: string
+        required: false
+        default: A1
+  workflow_dispatch:
+    inputs:
+      artifact:
+        description: "Next artifact in the Melika chain"
+        type: choice
+        required: true
+        default: A1
+        options: [A1, REVIEW]
+
+permissions:
+  contents: write
+
+jobs:
+  melika-a1:
+    if: github.event_name != 'workflow_dispatch' || inputs.artifact == 'A1'
+    name: A1 — MPFB2 rigged base
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout assigned branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11.11'
+      - name: Install pinned Blender Python runtime
+        run: python -m pip install --disable-pip-version-check bpy==4.5.18
+      - name: Retrieve pinned MPFB2 source and data
+        env:
+          MPFB2_REVISION: 232321450cb8f1090efb30dd70465c6749dc94d6
+          MPFB2_ROOT: ${{ runner.temp }}/mpfb2-source
+          MPFB2_ARCHIVE: ${{ github.workspace }}/assets/sources/mpfb2-base/mpfb2-source-232321450cb8f1090efb30dd70465c6749dc94d6.zip
+        run: |
+          set -euo pipefail
+          mkdir -p "$MPFB2_ROOT"
+          printf '%s  %s\n' '64f9ea2186a3f0a43a545f7cde9c90497bcb9b5f1d7140de2eee3e5e1769426f' "$MPFB2_ARCHIVE" | sha256sum -c -
+          cp "$MPFB2_ARCHIVE" "$RUNNER_TEMP/mpfb2.zip"
+          unzip -q "$MPFB2_ARCHIVE" -d "$MPFB2_ROOT"
+          source_dir=$(find "$MPFB2_ROOT" -type d -path '*/src/mpfb' -print -quit)
+          test -n "$source_dir"
+          test -f "$source_dir/data/rigs/standard/rig.game_engine.json"
+          source_base="$source_dir/data/3dobjs/base.obj"
+          printf '%s  %s\n' '8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c' "$source_base" | sha256sum -c -
+          addon_root=$(dirname "$(dirname "$source_dir")")
+          echo "SUNFALL_MPFB_ROOT=$addon_root" >> "$GITHUB_ENV"
+          echo "MPFB2_REVISION=$MPFB2_REVISION" >> "$GITHUB_ENV"
+          echo "MPFB2_ARCHIVE_PATH=$MPFB2_ARCHIVE" >> "$GITHUB_ENV"
+          printf 'MPFB2 checkout root: %s\n' "$addon_root"
+      - name: Build A1 and validate the rigged base
+        timeout-minutes: 48
+        env:
+          SUNFALL_MELIKA_OUT: ${{ runner.temp }}/melika-A1
+          MPFB2_REVISION: 232321450cb8f1090efb30dd70465c6749dc94d6
+        run: |
+          mkdir -p "$SUNFALL_MELIKA_OUT"
+          set +e
+          timeout --signal=TERM --kill-after=20s 45m \
+            python -u scripts/rig_diagnostic/run_a1_bounded.py > "$SUNFALL_MELIKA_OUT/build.log" 2>&1
+          result=$?
+          cat "$SUNFALL_MELIKA_OUT/build.log"
+          printf '%s\n' "$result" > "$SUNFALL_MELIKA_OUT/exit-status.txt"
+          exit "$result"
+      - name: Reopen and verify saved A1 editable master
+        if: always()
+        env:
+          SUNFALL_MELIKA_MASTER: ${{ runner.temp }}/melika-A1/melika-base-rigged.blend
+          SUNFALL_MELIKA_VERIFY_OUT: ${{ runner.temp }}/melika-A1/readback
+        run: |
+          if [[ -f "$SUNFALL_MELIKA_MASTER" ]]; then
+            python -u scripts/authoring/verify_melika_master.py
+          else
+            echo "No editable A1 master exists to reopen; preserve the build failure evidence."
+          fi
+      - name: Inventory UAL animation clips against the readback-verified A1 rig
+        if: success()
+        env:
+          SUNFALL_MELIKA_MASTER: ${{ runner.temp }}/melika-A1/melika-base-rigged.blend
+          SUNFALL_UAL_XZ: assets/sources/quaternius-ual/UAL1_Standard.fbx.xz
+          SUNFALL_UAL_OUT: ${{ runner.temp }}/melika-ual-probe
+        run: |
+          mkdir -p "$SUNFALL_UAL_OUT" "$RUNNER_TEMP/melika-A1/ual-probe"
+          set +e
+          python -u scripts/authoring/probe_melika_ual.py > "$SUNFALL_UAL_OUT/probe.log" 2>&1
+          result=$?
+          cat "$SUNFALL_UAL_OUT/probe.log"
+          rm -f "$SUNFALL_UAL_OUT/UAL1_Standard.fbx"
+          cp -a "$SUNFALL_UAL_OUT/." "$RUNNER_TEMP/melika-A1/ual-probe/"
+          exit "$result"
+      - name: Preserve A1 outputs and diagnostics on assigned branch
+        if: always()
+        env:
+          OUTPUT_DIR: ${{ runner.temp }}/melika-A1
+        run: |
+          set -euo pipefail
+          mkdir -p "$OUTPUT_DIR"
+          DEST=reports/authoring/melika/A1/${GITHUB_SHA}
+          mkdir -p "$DEST" assets/masters/melika
+          cp -a "$OUTPUT_DIR/." "$DEST/"
+          if [[ -f "$OUTPUT_DIR/melika-base-rigged.blend" ]]; then
+            cp "$OUTPUT_DIR/melika-base-rigged.blend" assets/masters/melika/
+          fi
+          (cd "$DEST" && find . -type f ! -name sha256sums.txt -print0 | sort -z | xargs -0 -r sha256sum > sha256sums.txt)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+actions[bot]@users.noreply.github.com'
+          git add -- "$DEST"
+          if [[ -f assets/masters/melika/melika-base-rigged.blend ]]; then git add -- assets/masters/melika/melika-base-rigged.blend; fi
+          if [[ -f "$DEST/rig-report.json" && -f "$DEST/melika-base-rigged.blend" ]]; then
+            bytes=$(stat -c %s "$DEST/melika-base-rigged.blend")
+            sha=$(sha256sum "$DEST/melika-base-rigged.blend" | cut -d' ' -f1)
+            printf '%s — A1 build → %s — %s bytes, SHA-256 %s\n' "$(date -u +%F)" "$DEST" "$bytes" "$sha" >> docs/JOURNAL.md
+            git add -- docs/JOURNAL.md
+          else
+            printf '%s — A1 failure evidence → %s — exit=%s\n' "$(date -u +%F)" "$DEST" "$(cat "$DEST/exit-status.txt" 2>/dev/null || echo no-exit-status)" >> docs/JOURNAL.md
+            git add -- docs/JOURNAL.md
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m "test: preserve Melika A1 output for ${GITHUB_SHA}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+          if [[ ! -f "$DEST/rig-report.json" ]]; then
+            echo "A1 report missing; failure output committed where available." >&2
+            exit 1
+  melika-review:
+    if: github.event_name == 'workflow_dispatch' && inputs.artifact == 'REVIEW'
+    name: Read-only inspection of preserved A1 master
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout assigned branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11.11'
+      - name: Install pinned Blender Python runtime
+        run: python -m pip install --disable-pip-version-check bpy==4.5.18
+      - name: Inspect existing master and render evaluated mesh
+        env:
+          MELIKA_BLEND: ${{ github.workspace }}/reports/authoring/melika/A1/6b0bcdf7c21beec4fdcb436407770d98afbfe0f7/melika-base-rigged.blend
+          MELIKA_START_BLEND: ${{ github.workspace }}/reports/authoring/melika/A1/6b0bcdf7c21beec4fdcb436407770d98afbfe0f7/mpfb-generated-start.blend
+          MELIKA_INSPECT_OUT: ${{ runner.temp }}/melika-review
+        run: |
+          set -euo pipefail
+          test -f "$MELIKA_BLEND"
+          mkdir -p "$MELIKA_INSPECT_OUT"
+          python -u scripts/authoring/inspect_melika_a1.py | tee "$MELIKA_INSPECT_OUT/inspection.log"
+      - name: Preserve render review and measurements on assigned branch
+        if: always()
+        env:
+          OUTPUT_DIR: ${{ runner.temp }}/melika-review
+        run: |
+          set -euo pipefail
+          test -d "$OUTPUT_DIR"
+          DEST=reports/authoring/melika/review/6b0bcdf7c21beec4fdcb436407770d98afbfe0f7
+          mkdir -p "$DEST"
+          cp -a "$OUTPUT_DIR/." "$DEST/"
+          (cd "$DEST" && find . -type f ! -name sha256sums.txt -print0 | sort -z | xargs -0 -r sha256sum > sha256sums.txt)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$DEST"
+          if ! git diff --cached --quiet; then
+            git commit -m 'test: preserve read-only Melika A1 visual review'
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi

@@ -1,0 +1,134 @@
+name: Feasibility probes
+
+on:
+  push:
+    branches: [arena/9538811e-arena-sunfall]
+    paths:
+      - 'assets/manifest.json'
+      - 'assets/sources/cesium-man/**'
+      - 'assets/sources/tera-human/**'
+      - 'assets/sources/mpfb2-base/**'
+      - 'assets/sources/kaykit-adventurers/**'
+      - 'assets/sources/quaternius-ual/**'
+      - 'scripts/feasibility/**'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run production probes or the bounded MPFB rig diagnostic only"
+        type: choice
+        required: true
+        default: full
+        options: [full, rig-diagnostic]
+
+permissions:
+  contents: write # Needed only to preserve the generated, reviewed feasibility outputs on this branch.
+
+jobs:
+  blender-authoring:
+    if: github.event_name != 'workflow_dispatch' || inputs.mode != 'rig-diagnostic'
+    name: Blender 4.5 LTS author-export-reopen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11.11'
+      - name: Install pinned Blender Python runtime
+        run: python -m pip install --disable-pip-version-check bpy==4.5.18
+      - name: Author, export, reopen and inspect
+        env:
+          SUNFALL_PROBE_OUT: ${{ runner.temp }}/sunfall-blender-output
+        run: python scripts/feasibility/blender_roundtrip.py
+      - name: Inspect and render licensed human-source candidate
+        env:
+          SUNFALL_CANDIDATE_OUT: ${{ runner.temp }}/sunfall-candidate-screen
+        run: |
+          mkdir -p "$SUNFALL_CANDIDATE_OUT"
+          ulimit -c 0
+          set +e
+          python -u scripts/feasibility/screen_human_source.py > "$SUNFALL_CANDIDATE_OUT/screen.log" 2>&1
+          code=$?
+          printf '%s\n' "$code" > "$SUNFALL_CANDIDATE_OUT/exit-status.txt"
+          cat "$SUNFALL_CANDIDATE_OUT/screen.log"
+          echo "candidate_screen_exit=$code"
+          exit 0
+      - name: Import and preserve MPFB2 CC0 source as editable Blender master
+        env:
+          SUNFALL_MPFB_OUT: ${{ runner.temp }}/sunfall-mpfb-source
+        run: python -u scripts/feasibility/screen_mpfb_base.py
+      - name: Set up pinned Node.js for offline browser probe
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.22.3'
+      - name: Install locked browser probe dependencies
+        run: npm ci --prefix scripts/feasibility/browser --no-audit --no-fund
+      - name: Launch offline embedded-model WebGL2 application
+        env:
+          SUNFALL_PROBE_OUT: ${{ runner.temp }}/sunfall probe_日本
+          SUNFALL_SOURCE_GLB: ${{ runner.temp }}/sunfall-candidate-screen/candidate-human.glb
+          SUNFALL_REQUIRE_ANIMATION: 'false'
+        run: npm run --prefix scripts/feasibility/browser probe
+      - name: Render licensed KayKit heroine-source candidate for internal screening
+        env:
+          SUNFALL_PROBE_OUT: ${{ runner.temp }}/kaykit candidate preview
+          SUNFALL_SOURCE_GLB: ${{ github.workspace }}/assets/sources/kaykit-adventurers/Rogue.glb
+          SUNFALL_REQUIRE_ANIMATION: 'false'
+        run: npm run --prefix scripts/feasibility/browser probe
+      - name: Hash all feasibility outputs
+        if: always()
+        env:
+          BLENDER_OUT: ${{ runner.temp }}/sunfall-blender-output
+          CANDIDATE_OUT: ${{ runner.temp }}/sunfall-candidate-screen
+          BROWSER_OUT: ${{ runner.temp }}/sunfall probe_日本
+          MPFB_OUT: ${{ runner.temp }}/sunfall-mpfb-source
+          KAYKIT_BROWSER_OUT: ${{ runner.temp }}/kaykit candidate preview
+        run: |
+          mkdir -p "$BLENDER_OUT" "$CANDIDATE_OUT" "$BROWSER_OUT" "$MPFB_OUT" "$KAYKIT_BROWSER_OUT"
+          for dir in "$BLENDER_OUT" "$CANDIDATE_OUT" "$BROWSER_OUT" "$MPFB_OUT" "$KAYKIT_BROWSER_OUT"; do
+            (cd "$dir" && find . -type f ! -name sha256sums.txt -print0 | sort -z | xargs -0 -r sha256sum > sha256sums.txt)
+            cat "$dir/sha256sums.txt"
+          done
+      - name: Preserve authoring outputs on the assigned branch
+        if: always()
+        env:
+          BLENDER_OUT: ${{ runner.temp }}/sunfall-blender-output
+          CANDIDATE_OUT: ${{ runner.temp }}/sunfall-candidate-screen
+          BROWSER_OUT: ${{ runner.temp }}/sunfall probe_日本
+          MPFB_OUT: ${{ runner.temp }}/sunfall-mpfb-source
+          KAYKIT_BROWSER_OUT: ${{ runner.temp }}/kaykit candidate preview
+        run: |
+          DEST=reports/feasibility/${GITHUB_SHA}
+          mkdir -p "$DEST/blender" "$DEST/candidate" "$DEST/browser" "$DEST/mpfb" "$DEST/kaykit-browser"
+          cp -a "$BLENDER_OUT/." "$DEST/blender/"
+          cp -a "$CANDIDATE_OUT/." "$DEST/candidate/"
+          cp -a "$BROWSER_OUT/." "$DEST/browser/"
+          cp -a "$MPFB_OUT/." "$DEST/mpfb/"
+          cp -a "$KAYKIT_BROWSER_OUT/." "$DEST/kaykit-browser/"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$DEST"
+          git commit -m "test: preserve Blender feasibility outputs for ${GITHUB_SHA}"
+          git push origin HEAD:refs/heads/arena/9538811e-arena-sunfall
+      - name: Report candidate inspection result after preserving evidence
+        if: always()
+        env:
+          CANDIDATE_OUT: ${{ runner.temp }}/sunfall-candidate-screen
+        run: test "$(cat "$CANDIDATE_OUT/exit-status.txt")" = 0
+  melika-a1:
+    name: Melika A1 rigged base
+    needs: blender-authoring
+    if: always() && (github.event_name != 'workflow_dispatch' || inputs.mode != 'rig-diagnostic')
+    uses: ./.github/workflows/melika_build.yml
+    permissions:
+      contents: write
+    with:
+      artifact: A1
+  melika-rig-diagnostic:
+    name: Bounded MPFB rest-fit and deformation diagnostic
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'rig-diagnostic'
+    uses: ./.github/workflows/melika_diagnostic.yml
+    permissions:
+      contents: write
