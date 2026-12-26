@@ -43,8 +43,8 @@ from mpfb.services.humanservice import HumanService  # noqa: E402
 from mpfb.services.targetservice import TargetService  # noqa: E402
 print("A1 stage: MPFB services imported", flush=True)
 
-# Reset the file. MPFB's detailed_helpers=False excludes helper and joint marker geometry while loading,
-# rather than loading those meshes and deleting them later.
+# Reset the file. MPFB's detailed_helpers=False omits marker/helper weight groups;
+# mask_helpers=True uses the documented body group to hide helper geometry in its actual mesh.
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
 print("A1 stage: defaults", flush=True)
@@ -55,7 +55,7 @@ info["age"] = 0.62  # adult, not a child preset
 scale_requested = 0.1003229
 print("A1 stage: create_human", flush=True)
 body = HumanService.create_human(
-    mask_helpers=False,
+    mask_helpers=True,
     detailed_helpers=False,
     extra_vertex_groups=True,
     feet_on_ground=True,
@@ -112,7 +112,7 @@ generation_recipe = {
                          "repository_path": "assets/sources/mpfb2-base/base.obj", "bytes": base_obj_path.stat().st_size,
                          "sha256": base_obj_sha256, "vertices": source_vertex_count,
                          "polygons": len(source_faces), "registered_fan_triangles": source_triangles_registered},
-    "generation": {"operation": "HumanService.create_human", "mask_helpers": False, "detailed_helpers": False,
+    "generation": {"operation": "HumanService.create_human", "mask_helpers": True, "detailed_helpers": False,
                     "extra_vertex_groups": True, "feet_on_ground": True, "scale": scale_requested,
                     "macro_detail_dict": info, "explicit_random_seed": None},
     "generated_start_base": {"path": start_base_path.name, "bytes": start_base_bytes, "sha256": start_base_sha256,
@@ -143,6 +143,15 @@ bpy.context.view_layer.objects.active = body
 body.select_set(True)
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 bpy.context.view_layer.update()
+# Freeze a geometry snapshot of the actual MPFB helper-masked body surface before rigging,
+# simplification, or project edits. This is the source surface used for later correspondence checks.
+masked_source_eval = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+masked_source_mesh = masked_source_eval.to_mesh()
+masked_source_vertices = [v.co.copy() for v in masked_source_mesh.vertices]
+masked_source_polygons = [tuple(p.vertices) for p in masked_source_mesh.polygons]
+masked_source_fan_triangles = sum(max(0, len(p)-2) for p in masked_source_mesh.polygons)
+masked_source_eval.to_mesh_clear()
+print(f"A1 stage: helper-masked registered source surface vertices={len(masked_source_vertices)} triangles={masked_source_fan_triangles}", flush=True)
 
 # Inspect available MPFB standard rig file list and use the game-engine deform skeleton (no Rigify controls).
 print("A1 stage: add_builtin_rig", flush=True)
@@ -327,17 +336,19 @@ source_tagged_unique_faces = len({v for v in source_attr_values if 0 <= v < len(
 # both directions. This tests geometric correspondence after reduction; it does not rely on
 # Blender's propagated face-ID attribute, which is explicitly diagnostic-only.
 from mathutils.bvhtree import BVHTree
-source_bvh = BVHTree.FromPolygons([v.co.copy() for v in body.data.vertices], [tuple(p.vertices) for p in body.data.polygons], all_triangles=False)
-output_bvh = BVHTree.FromPolygons([v.co.copy() for v in eval_mesh.vertices], [tuple(p.vertices) for p in eval_mesh.polygons], all_triangles=False)
+source_bvh = BVHTree.FromPolygons(masked_source_vertices, masked_source_polygons, all_triangles=False)
+output_vertices = [v.co.copy() for v in eval_mesh.vertices]
+output_polygons = [tuple(p.vertices) for p in eval_mesh.polygons]
+output_bvh = BVHTree.FromPolygons(output_vertices, output_polygons, all_triangles=False)
 def triangle_centroids(mesh_vertices, mesh_polygons):
     out = []
     for poly in mesh_polygons:
-        ids = list(poly.vertices)
+        ids = list(poly)
         for i in range(1, len(ids)-1):
-            out.append((mesh_vertices[ids[0]].co + mesh_vertices[ids[i]].co + mesh_vertices[ids[i+1]].co) / 3.0)
+            out.append((mesh_vertices[ids[0]] + mesh_vertices[ids[i]] + mesh_vertices[ids[i+1]]) / 3.0)
     return out
-source_samples = triangle_centroids(body.data.vertices, body.data.polygons)
-output_samples = triangle_centroids(eval_mesh.vertices, eval_mesh.polygons)
+source_samples = triangle_centroids(masked_source_vertices, masked_source_polygons)
+output_samples = triangle_centroids(output_vertices, output_polygons)
 def nearest_distances(tree, samples):
     vals=[]
     for pt in samples:
@@ -359,6 +370,7 @@ source_lineage_diagnostic = {"output_triangles": triangles,
     "unique_registered_source_face_ids_on_output": source_tagged_unique_faces,
     "output_triangles_on_tagged_polygons_candidate_only": source_tagged_output_tris, "generated_face_ids_preserved_on_output": False,
     "registered_source_fan_triangles_before_reduction": source_triangles_registered,
+    "source_triangles_after_registered_helper_mask_before_reduction": masked_source_fan_triangles,
     "decimation_operation": {"type": dec.decimate_type, "ratio": dec.ratio, "vertex_group": dec.vertex_group,
                               "invert_vertex_group": dec.invert_vertex_group},
     "bidirectional_surface_correspondence": source_surface_correspondence,
@@ -441,7 +453,7 @@ report = {
     "mpfb2_source_sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
     "mpfb2_addon_revision": os.environ.get("MPFB2_REVISION"),
     "blender": bpy.app.version_string,
-    "creation_flags": {"detailed_helpers": False, "mask_helpers": False, "extra_vertex_groups": True, "scale_requested": scale_requested, "macro_detail_dict": info},
+    "creation_flags": {"detailed_helpers": False, "mask_helpers": True, "extra_vertex_groups": True, "scale_requested": scale_requested, "macro_detail_dict": info},
     "generation_recipe": {"path": recipe_path.name, "bytes": recipe_path.stat().st_size,
                           "sha256": hashlib.sha256(recipe_path.read_bytes()).hexdigest()},
     "generated_start_base": generation_recipe["generated_start_base"],
