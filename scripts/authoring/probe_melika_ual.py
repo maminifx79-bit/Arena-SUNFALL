@@ -49,7 +49,16 @@ source_points=[source.matrix_world @ p for b in source.data.bones for p in (b.he
 target_points=[target.matrix_world @ p for b in target.data.bones for p in (b.head_local,b.tail_local)]
 source_height=max(p.z for p in source_points)-min(p.z for p in source_points)
 target_height=max(p.z for p in target_points)-min(p.z for p in target_points)
-height_scale=target_height/max(source_height,1e-9)
+source_pelvis=source.data.bones.get("pelvis"); target_pelvis=target.data.bones.get("pelvis")
+source_head=source.data.bones.get("head"); target_head=target.data.bones.get("head")
+if not all((source_pelvis,target_pelvis,source_head,target_head)):
+    raise RuntimeError("Need pelvis/head landmarks on both rigs for scale/translation alignment")
+source_pelvis_point=source.matrix_world @ source_pelvis.head_local
+target_pelvis_point=target.matrix_world @ target_pelvis.head_local
+source_head_point=source.matrix_world @ source_head.head_local
+target_head_point=target.matrix_world @ target_head.head_local
+height_scale=(target_head_point-target_pelvis_point).length/max((source_head_point-source_pelvis_point).length,1e-9)
+translation=target_pelvis_point-source_pelvis_point*height_scale
 rest_comparison=[]
 for src_name in sorted(source_names):
     matches=normalized.get(src_name,[])
@@ -64,7 +73,7 @@ for src_name in sorted(source_names):
         "parent_match_normalized":norm(sb.parent.name)==norm(tb.parent.name) if sb.parent and tb.parent else sb.parent is None and tb.parent is None,
         "source_length_m":(st-sh).length,"target_length_m":(tt-th).length,
         "length_ratio_target_over_scaled_source":(tt-th).length/max((st-sh).length*height_scale,1e-9),
-        "head_error_after_height_scale_m":(th-sh*height_scale).length,
+        "head_error_after_pelvis_head_alignment_m":(th-(sh*height_scale+translation)).length,
         "direction_dot":float(sd.dot(td))})
 
 actions=[]
@@ -102,7 +111,8 @@ report={"schema":"sunfall.melika.UAL-compatibility-probe.v1",
  "target_bone_count":len(target_names),"exact_bone_name_overlap_count":len(exact),
  "exact_bone_name_overlap":exact,"normalized_name_suggestions":normalized,
  "normalized_name_coverage_count":len(normalized),"source_rig_height_m":source_height,
- "target_rig_height_m":target_height,"target_over_source_height_scale":height_scale,
+ "target_rig_height_m":target_height,"pelvis_to_head_scale":height_scale,
+ "pelvis_anchor_translation_m":list(translation),
  "height_normalized_bone_comparison":rest_comparison,
  "imported_actions_count":len(actions),"imported_actions":actions,
  "required_semantic_actions":required,"name_only_candidates_by_semantic":semantic_candidates,
