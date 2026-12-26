@@ -67,6 +67,62 @@ stage_done("human_generation")
 body.name = "Melika_Base"
 body.data.name = "Melika_BaseMesh"
 
+# Preserve the exact generated starting base before any project scaling, rigging, correction,
+# decimation, materials, equipment, or other downstream authoring.
+start_base_path = OUT / "mpfb-generated-start.blend"
+bpy.ops.wm.save_as_mainfile(filepath=str(start_base_path), compress=True)
+start_base_bytes = start_base_path.stat().st_size
+start_base_sha256 = hashlib.sha256(start_base_path.read_bytes()).hexdigest()
+base_obj_path = MPFB_ROOT / "src/mpfb/data/3dobjs/base.obj"
+base_obj_sha256 = hashlib.sha256(base_obj_path.read_bytes()).hexdigest()
+mpfb_archive_path = Path(os.environ["MPFB2_ARCHIVE_PATH"]).resolve()
+mpfb_archive_sha256 = hashlib.sha256(mpfb_archive_path.read_bytes()).hexdigest()
+
+# Register generated faces against the exact pinned bundled base topology before later edits.
+# This records identity; it does not itself claim any final triangle contribution.
+from collections import Counter, defaultdict, deque
+source_faces = []
+source_vertex_count = 0
+for line in base_obj_path.read_text(errors="strict").splitlines():
+    if line.startswith("v "):
+        source_vertex_count += 1
+    elif line.startswith("f "):
+        face = []
+        for item in line.split()[1:]:
+            raw_index = int(item.split("/", 1)[0])
+            face.append(raw_index - 1 if raw_index > 0 else source_vertex_count + raw_index)
+        source_faces.append(tuple(sorted(face)))
+generated_faces = [tuple(sorted(p.vertices)) for p in body.data.polygons]
+source_topology_exact = Counter(source_faces) == Counter(generated_faces) and source_vertex_count == len(body.data.vertices)
+source_face_ids = defaultdict(deque)
+for source_index, face in enumerate(source_faces):
+    source_face_ids[face].append(source_index)
+face_id_values = [source_face_ids[face].popleft() if source_face_ids[face] else -1 for face in generated_faces]
+face_id = body.data.attributes.new(name="MPFB_SourceFaceIndex", type="INT", domain="FACE")
+face_id.data.foreach_set("value", face_id_values)
+source_triangles_registered = sum(max(0, len(face) - 2) for face in source_faces)
+generation_recipe = {
+    "schema": "sunfall.melika.mpfb-generated-base-recipe.v1",
+    "mpfb2_revision": os.environ.get("MPFB2_REVISION"),
+    "mpfb2_archive": {"path": mpfb_archive_path.name, "bytes": mpfb_archive_path.stat().st_size, "sha256": mpfb_archive_sha256,
+                      "code_license": "GPL-3.0-or-later", "bundled_graphical_asset_license": "CC0-1.0"},
+    "source_base_obj": {"path": str(base_obj_path.relative_to(MPFB_ROOT)), "bytes": base_obj_path.stat().st_size,
+                         "sha256": base_obj_sha256, "vertices": source_vertex_count,
+                         "polygons": len(source_faces), "registered_fan_triangles": source_triangles_registered},
+    "generation": {"operation": "HumanService.create_human", "mask_helpers": False, "detailed_helpers": False,
+                    "extra_vertex_groups": True, "feet_on_ground": True, "scale": scale_requested,
+                    "macro_detail_dict": info, "explicit_random_seed": None},
+    "generated_start_base": {"path": start_base_path.name, "bytes": start_base_bytes, "sha256": start_base_sha256,
+                              "vertices": len(body.data.vertices), "polygons": len(body.data.polygons),
+                              "source_topology_exact_unoriented_face_sets": source_topology_exact},
+    "face_identity_attribute": "MPFB_SourceFaceIndex on working derivative, polygon ordinal matches registered OBJ face order when exact-topology flag is true",
+    "contribution_notice": "Identity/topology registration only; does not prove the final derivative meets PRD 7.4 source-triangle contribution floor.",
+}
+recipe_path = OUT / "generation-recipe.json"
+recipe_path.write_text(json.dumps(generation_recipe, indent=2, sort_keys=True, default=str) + "\n")
+print("A1 stage: preserved exact generated base and source identity", flush=True)
+stage_done("generated_base_preservation")
+
 # Apply the actual adult feminine macro state before rigging; capture the resulting height and bake
 # a single uniform correction to exactly 1.70 m while keeping the feet on Z=0.
 bpy.context.view_layer.update()
@@ -327,12 +383,20 @@ bpy.ops.wm.save_as_mainfile(filepath=str(blend_path), compress=True)
 report = {
     "schema": "sunfall.melika.A1.v1",
     "status": "PASS" if len(bones) >= 40 and unweighted_ratio <= 0.01 and blended_ratio >= 0.10 and 1.55 <= height_final <= 1.95 else "FAIL",
-    "route": "R3 MPFB2 generated CC0 base; owner amendment pending",
+    "route": "MPFB2 CC0 bundled base; owner amendment PRD-7.3-MPB-01 permits starting source only",
     "source_revision": "232321450cb8f1090efb30dd70465c6749dc94d6",
     "mpfb2_source_sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
     "mpfb2_addon_revision": os.environ.get("MPFB2_REVISION"),
     "blender": bpy.app.version_string,
-    "creation_flags": {"detailed_helpers": False, "mask_helpers": False, "extra_vertex_groups": True, "scale_requested": scale_requested, "gender_macro": info["gender"], "age_macro": info["age"]},
+    "creation_flags": {"detailed_helpers": False, "mask_helpers": False, "extra_vertex_groups": True, "scale_requested": scale_requested, "macro_detail_dict": info},
+    "generation_recipe": {"path": recipe_path.name, "bytes": recipe_path.stat().st_size,
+                          "sha256": hashlib.sha256(recipe_path.read_bytes()).hexdigest()},
+    "generated_start_base": generation_recipe["generated_start_base"],
+    "registered_source_identity": {"base_obj_sha256": base_obj_sha256,
+                                    "source_triangles_before_edits": source_triangles_registered,
+                                    "source_topology_exact": source_topology_exact,
+                                    "stable_face_attribute": "MPFB_SourceFaceIndex",
+                                    "final_source_contribution_verified": False},
     "dimensions_m": {"height": height_final},
     "baked_scale_correction": correction,
     "rig_fit_from_exact_anatomical_groups": fit_transform,

@@ -2,14 +2,24 @@
   "schema": "sunfall.source-screening.v2",
   "status": "ROUTE_SELECTED_AUTHORING_NOT_QUALIFIED",
   "selection": "R3_MPFB2_CC0_GENERATED_BASE",
-  "owner_amendment": "OWNER_DELEGATED_AMENDMENT_PENDING",
+  "owner_amendment": "RATIFIED_NARROW_SOURCE_ROUTE_ONLY; PRD-7.3-MPB-01",
   "candidate_report": "reports/authoring/source-comparison.md",
   "candidates": [
     {
       "id": "R1_QUATERNIUS_MODULAR_PLUS_UAL",
       "sources": [
-        {"url": "https://github.com/IAFahim/quaternius.universalAnimationLibrary.standard/tree/8456155dbae7eb861f553a2341871ccae633c857", "revision": "8456155dbae7eb861f553a2341871ccae633c857", "bytes": 24908124, "sha256": "05b7912f6926eb023b3bf5133012dca1ee27e41f453909857e1d471e9eacef12", "license": "CC0-1.0", "license_evidence": "https://github.com/IAFahim/quaternius.universalAnimationLibrary.standard/blob/8456155dbae7eb861f553a2341871ccae633c857/LICENSE"},
-        {"url": "https://github.com/Malcolmnixon/QuaterniusModularPeople", "evidence": "repository tree inspected; only README and MIT-licensed code LICENSE; no model bytes"}
+        {
+          "url": "https://github.com/IAFahim/quaternius.universalAnimationLibrary.standard/tree/8456155dbae7eb861f553a2341871ccae633c857",
+          "revision": "8456155dbae7eb861f553a2341871ccae633c857",
+          "bytes": 24908124,
+          "sha256": "05b7912f6926eb023b3bf5133012dca1ee27e41f453909857e1d471e9eacef12",
+          "license": "CC0-1.0",
+          "license_evidence": "https://github.com/IAFahim/quaternius.universalAnimationLibrary.standard/blob/8456155dbae7eb861f553a2341871ccae633c857/LICENSE"
+        },
+        {
+          "url": "https://github.com/Malcolmnixon/QuaterniusModularPeople",
+          "evidence": "repository tree inspected; only README and MIT-licensed code LICENSE; no model bytes"
+        }
       ],
       "geometry_joints_materials_uv": "NOT_MEASURED; base model unavailable in inspected repositories",
       "clips": "UAL FBX contains library, exact semantic coverage/compatibility not measured",
@@ -49,7 +59,10 @@
       "polygon_faces": 18486,
       "uv_coordinates": 21334,
       "triangles_fan_estimate": 36972,
-      "imported_bounds_z": [-8.4488, 8.4967],
+      "imported_bounds_z": [
+        -8.4488,
+        8.4967
+      ],
       "scale_to_1_70m": 0.1003229,
       "ground_offset_after_scale_m": 0.8478,
       "uv_loop_entries": 73944,
@@ -82,5 +95,9 @@
     }
   ],
   "screening_scope_note": "The four routes were scored under legitimate authored rig-extension rules. R1 was incomplete because the inspected modular-character mirror has no model binaries; that is not proof of global unavailability. R2 and R3 have stronger captured source evidence. No candidate is heroine-qualified or owner-approved.",
-  "gate_state": {"P0_W1_storage": "CLOSED_NORMAL_GIT_48MB_TRANSPORT_PROVEN_RELEASE_UPLOAD_FAILED", "P0_W2_complete_character_budget": "OPEN_REQUIRES_AUTHORED_MEASURED_PACK", "P1_GATE_A": "IN_PROGRESS_R3_SELECTED_NOT_QUALIFIED"}
+  "gate_state": {
+    "P0_W1_storage": "CLOSED_NORMAL_GIT_48MB_TRANSPORT_PROVEN_RELEASE_UPLOAD_FAILED",
+    "P0_W2_complete_character_budget": "OPEN_REQUIRES_AUTHORED_MEASURED_PACK",
+    "P1_GATE_A": "IN_PROGRESS_R3_SELECTED_NOT_QUALIFIED"
+  }
 }
