@@ -3,7 +3,7 @@
 - Schema: `sunfall.execution-state.v1`
 - Branch: `arena/9538811e-arena-sunfall`
 - PRD: `docs/PRD.md` (registered and recovery-verified; do not repeat).
-- Current: **W1 CLOSED; W2 OPEN; R3 selected; A1 rigged-base artifact in execution; no heroine qualification or P1 Gate A completion yet.**
+- Current: **W1 CLOSED; W2 OPEN; R3 selected; A1 not passed. Assigned branch reconciled at `c3566c9bee46745dcf174641f9e2915658df4ecc`; bounded rig-fit/deformation diagnostic prepared but not yet run. No heroine qualification or P1 Gate A completion.**
 
 ## Verified
 
@@ -22,7 +22,7 @@
 
 ## Exact next action
 
-Push the updated registered `Feasibility probes` workflow; after its existing feasibility job, it invokes reusable `.github/workflows/melika_build.yml` for A1 on the same `github.ref_name` branch. A1 retrieves pinned MPFB2, regenerates an adult-female base with helper/joint marker geometry excluded at creation, adds MPFB2 game-engine rig and authored hair/scarf/weapon-holder chains, decimates before outfit authoring, validates face/hand regions and weights, then preserves `melika-base-rigged.blend` and `rig-report.json`. If A1 fails, fix and rerun. On A1 PASS, start A2 captures next, then A3–A8 sequentially. Do not claim P0, Gate A, or owner approval without their validators.
+Dispatch the registered `Feasibility probes` workflow on `arena/9538811e-arena-sunfall` with `mode=rig-diagnostic`. That mode skips feasibility rendering/source probes and the reusable A1 production job; it runs `.github/workflows/melika_diagnostic.yml` only. The bounded script regenerates the MPFB base, performs A1's body normalization, records mesh/armature world transforms, exact same-name hand/digit groups and rest-bone correspondences, modifier settings, and evaluates per-group skinned displacement under a 20-degree pose test. It writes fsynced JSONL stage measurements, is externally capped at seven minutes, and has a fifteen-minute job cap with same-branch preservation in an `always()` step. Verify the diagnostic commit and inspect measurements before any full A1 run. Do not claim P0, Gate A, or owner approval without their validators.
 
 ## Measurement follow-up and delivery-storage risk
 

@@ -4,7 +4,6 @@ on:
   push:
     branches: [arena/9538811e-arena-sunfall]
     paths:
-      - '.github/workflows/feasibility.yml'
       - '.github/workflows/melika_build.yml'
       - 'scripts/authoring/**'
       - 'assets/manifest.json'
@@ -15,12 +14,20 @@ on:
       - 'assets/sources/quaternius-ual/**'
       - 'scripts/feasibility/**'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run production probes or the bounded MPFB rig diagnostic only"
+        type: choice
+        required: true
+        default: full
+        options: [full, rig-diagnostic]
 
 permissions:
   contents: write # Needed only to preserve the generated, reviewed feasibility outputs on this branch.
 
 jobs:
   blender-authoring:
+    if: github.event_name != 'workflow_dispatch' || inputs.mode != 'rig-diagnostic'
     name: Blender 4.5 LTS author-export-reopen
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -106,9 +113,15 @@ jobs:
   melika-a1:
     name: Melika A1 rigged base
     needs: blender-authoring
-    if: always()
+    if: always() && (github.event_name != 'workflow_dispatch' || inputs.mode != 'rig-diagnostic')
     uses: ./.github/workflows/melika_build.yml
     permissions:
       contents: write
     with:
       artifact: A1
+  melika-rig-diagnostic:
+    name: Bounded MPFB rest-fit and deformation diagnostic
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'rig-diagnostic'
+    uses: ./.github/workflows/melika_diagnostic.yml
+    permissions:
+      contents: write

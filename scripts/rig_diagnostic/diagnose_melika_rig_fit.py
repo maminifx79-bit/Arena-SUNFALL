@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Bounded MPFB mesh/rest-rig correspondence and skinning diagnostic (no decimation/rendering)."""
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+OUT = Path(os.environ.get("SUNFALL_DIAGNOSTIC_OUT", "/tmp/sunfall-rig-diagnostic"))
+OUT.mkdir(parents=True, exist_ok=True)
+LOG = OUT / "measurements.jsonl"
+
+def emit(stage, **data):
+    row = {"stage": stage, "elapsed_s": round(time.monotonic() - started, 3), **data}
+    with LOG.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(row, sort_keys=True) + "\n")
+        f.flush()
+        os.fsync(f.fileno())
+    print(json.dumps(row, sort_keys=True), flush=True)
+
+started = time.monotonic()
+mpfb_root = Path(os.environ["SUNFALL_MPFB_ROOT"]).resolve()
+sys.path.insert(0, str(mpfb_root / "src"))
+import mpfb
+mpfb_user = Path(os.environ.get("RUNNER_TEMP", "/tmp")) / "mpfb-user-data"
+mpfb_user.mkdir(parents=True, exist_ok=True)
+bpy.utils.extension_path_user = lambda package, *args, **kwargs: str(mpfb_user / str(package))
+mpfb.get_preference = lambda name: {"mpfb_user_data": str(mpfb_user / "mpfb")}.get(name)
+mpfb.register()
+from mpfb.services.humanservice import HumanService
+from mpfb.services.targetservice import TargetService
+emit("mpfb_registered", blender=bpy.app.version_string,
+     source_revision=os.environ.get("MPFB2_REVISION"))
+
+bpy.ops.object.select_all(action="SELECT")
+bpy.ops.object.delete(use_global=False)
+info = TargetService.get_default_macro_info_dict()
+info["gender"] = 0.98
+info["age"] = 0.62
+body = HumanService.create_human(mask_helpers=False, detailed_helpers=False,
+    extra_vertex_groups=True, feet_on_ground=True, scale=0.1003229,
+    macro_detail_dict=info)
+body.name = "Melika_DiagnosticBody"
+# Mirror A1's measured bake: uniform body height to exactly 1.70 m and feet to Z=0,
+# applied before MPFB creates/weights the game-engine rig.
+bpy.context.view_layer.update()
+initial_world = [body.matrix_world @ v.co for v in body.data.vertices]
+initial_min_z = min(v.z for v in initial_world)
+initial_height = max(v.z for v in initial_world) - initial_min_z
+normalization = 1.70 / initial_height
+body.scale = (normalization, normalization, normalization)
+body.location.z = -initial_min_z * normalization
+bpy.context.view_layer.objects.active = body
+body.select_set(True)
+bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+bpy.context.view_layer.update()
+verts_world = [body.matrix_world @ v.co for v in body.data.vertices]
+lo = [min(v[i] for v in verts_world) for i in range(3)]
+hi = [max(v[i] for v in verts_world) for i in range(3)]
+emit("body_generated", vertices=len(body.data.vertices), polygons=len(body.data.polygons),
+     scene_unit_system=bpy.context.scene.unit_settings.system,
+     scene_scale_length=bpy.context.scene.unit_settings.scale_length,
+     object_location=list(body.location), object_rotation=list(body.rotation_euler),
+     object_scale=list(body.scale), matrix_world=[list(r) for r in body.matrix_world],
+     normalization_factor=normalization, initial_height_m=initial_height,
+     world_bounds_min=lo, world_bounds_max=hi, world_height=hi[2]-lo[2])
+
+rig = HumanService.add_builtin_rig(body, "game_engine", import_weights=True)
+if rig is None:
+    raise RuntimeError("MPFB add_builtin_rig returned None")
+bpy.context.view_layer.update()
+mods = [{"name": m.name, "type": m.type,
+         "object": m.object.name if getattr(m, "object", None) else None,
+         "use_deform_preserve_volume": getattr(m, "use_deform_preserve_volume", None),
+         "use_vertex_groups": getattr(m, "use_vertex_groups", None),
+         "use_bone_envelopes": getattr(m, "use_bone_envelopes", None)}
+        for m in body.modifiers if m.type == "ARMATURE"]
+if not any(m["object"] == rig.name for m in mods):
+    raise RuntimeError(f"Armature modifier target mismatch: rig={rig.name}, modifiers={mods}")
+rig_points = [rig.matrix_world @ p for b in rig.data.bones for p in (b.head_local, b.tail_local)]
+rig_lo = [min(v[i] for v in rig_points) for i in range(3)]
+rig_hi = [max(v[i] for v in rig_points) for i in range(3)]
+emit("rig_created", rig_name=rig.name, rig_location=list(rig.location),
+     rig_rotation=list(rig.rotation_euler), rig_scale=list(rig.scale),
+     rig_matrix_world=[list(r) for r in rig.matrix_world], rest_bounds_min=rig_lo,
+     rest_bounds_max=rig_hi, pose_position=rig.data.pose_position, armature_modifiers=mods,
+     bones=len(rig.data.bones))
+
+# Correspondence is exact upstream group/bone name equality, not substring/token proximity.
+group_by_name = {g.name: g for g in body.vertex_groups}
+hand_group_names = ["hand_l", "hand_r"]
+for digit in ("thumb", "index", "middle", "ring", "pinky"):
+    for n in range(1, 4):
+        hand_group_names.extend((f"{digit}_0{n}_l", f"{digit}_0{n}_r"))
+# Fingernails are a surface region, not a skeleton correspondence; record separately.
+records = []
+for name in hand_group_names:
+    group = group_by_name.get(name)
+    bone = rig.data.bones.get(name)
+    if group is None:
+        records.append({"name": name, "group_present": False, "bone_present": bool(bone)})
+        continue
+    ids = []
+    total_weight = 0.0
+    for v in body.data.vertices:
+        for assignment in v.groups:
+            if assignment.group == group.index and assignment.weight > 0.05:
+                ids.append(v.index)
+                total_weight += assignment.weight
+                break
+    coords = [body.matrix_world @ body.data.vertices[i].co for i in ids]
+    group_lo = [min(p[i] for p in coords) for i in range(3)] if coords else None
+    group_hi = [max(p[i] for p in coords) for i in range(3)] if coords else None
+    bone_head = rig.matrix_world @ bone.head_local if bone else None
+    bone_tail = rig.matrix_world @ bone.tail_local if bone else None
+    if coords and bone_head and bone_tail:
+        # Per-group metrics: nearest source surface vertex to either same-name bone endpoint,
+        # endpoint-to-AABB distance, and group centroid-to-bone-segment distance.
+        min_endpoint_distance = min(min((p-bone_head).length, (p-bone_tail).length) for p in coords)
+        centroid = sum(coords, Vector()) / len(coords)
+        segment = bone_tail - bone_head
+        t = max(0.0, min(1.0, (centroid-bone_head).dot(segment) / max(segment.length_squared, 1e-12)))
+        centroid_segment_distance = (centroid - (bone_head + t*segment)).length
+        endpoint_box = []
+        for endpoint in (bone_head, bone_tail):
+            endpoint_box.append(sum((max(group_lo[i]-endpoint[i], 0.0, endpoint[i]-group_hi[i]))**2
+                                    for i in range(3))**0.5)
+    else:
+        min_endpoint_distance = centroid_segment_distance = None
+        endpoint_box = None
+    records.append({"name": name, "group_present": True, "bone_present": bool(bone),
+        "vertex_count_weight_gt_0_05": len(ids), "weight_sum": total_weight,
+        "group_world_bounds_min": group_lo, "group_world_bounds_max": group_hi,
+        "same_name_bone_head_world": list(bone_head) if bone_head else None,
+        "same_name_bone_tail_world": list(bone_tail) if bone_tail else None,
+        "nearest_vertex_to_either_endpoint_m": min_endpoint_distance,
+        "endpoint_to_group_aabb_m": endpoint_box,
+        "group_centroid_to_same_name_bone_segment_m": centroid_segment_distance})
+emit("anatomical_correspondence", correspondence="exact group name == rest bone name",
+     groups=records, fingernails_group_present="fingernails" in group_by_name,
+     fingernails_vertex_count=sum(1 for v in body.data.vertices for a in v.groups
+         if a.group == group_by_name["fingernails"].index and a.weight > 0.05)
+         if "fingernails" in group_by_name else 0)
+
+# Actual deformation check: rotate each same-name hand/digit pose bone 20 degrees about local X,
+# evaluate skinned body, compare only source vertices assigned to that exact same-name group.
+# This tests nonzero weight-driven response; it is not a visual/quality acceptance by itself.
+body_eval = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+base_mesh = body_eval.to_mesh()
+base_positions = [body.matrix_world @ v.co for v in base_mesh.vertices]
+body_eval.to_mesh_clear()
+pose_tests = []
+rig.data.pose_position = "POSE"
+for name in hand_group_names:
+    group = group_by_name.get(name)
+    pb = rig.pose.bones.get(name)
+    if group is None or pb is None:
+        continue
+    ids = [v.index for v in body.data.vertices if any(a.group == group.index and a.weight > 0.05 for a in v.groups)]
+    if not ids:
+        continue
+    pb.rotation_mode = "XYZ"
+    pb.rotation_euler[0] = 0.3490658504
+    bpy.context.view_layer.update()
+    evaluated = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mesh = evaluated.to_mesh()
+    moved = [((body.matrix_world @ mesh.vertices[i].co) - base_positions[i]).length for i in ids]
+    evaluated.to_mesh_clear()
+    pose_tests.append({"name": name, "source_vertices": len(ids),
+        "vertices_displaced_gt_1e-5m": sum(d > 1e-5 for d in moved),
+        "max_displacement_m": max(moved) if moved else 0.0,
+        "mean_displacement_m": sum(moved)/len(moved) if moved else 0.0,
+        "rotation_local_x_rad": 0.3490658504})
+    pb.rotation_euler[0] = 0.0
+    bpy.context.view_layer.update()
+rig.data.pose_position = "REST"
+emit("deformation_check", method="same-name vertex group under same-name bone +20deg local X",
+     tests=pose_tests)
+emit("diagnostic_complete", elapsed_s=round(time.monotonic()-started, 3))
