@@ -66,6 +66,7 @@ steel=pbr_material('Melika_Blackened_Steel',(0.19,0.22,0.24),'steel',0.78,0.31)
 cloth=pbr_material('Melika_Ember_Scarf',(0.42,0.018,0.012),'cloth',0.0,0.66)
 gold=pbr_material('Melika_Aged_Bronze',(0.36,0.19,0.055),'steel',0.72,0.34)
 hairmat=pbr_material('Melika_Dark_Hair',(0.018,0.010,0.008),'leather',0.0,0.72)
+blade_mat=pbr_material('Melika_Forged_Edge',(0.48,0.55,0.60),'steel',0.88,0.22)
 # Replace placeholder flat skin with a mapped warm texture; no final look approval implied.
 body.data.materials.clear(); body.data.materials.append(skin)
 
@@ -177,9 +178,9 @@ def create_hair_cap():
     verts=[];faces=[];oldmap={};uvcoords=[];oldids=[]
     for p in source_mesh.polygons:
       ids=list(p.vertices); c=sum((source_mesh.vertices[i].co for i in ids),Vector())/len(ids)
-      if c.z<1.585 or not all(body_weights[i]>.15 for i in ids): continue
-      # Restrict to skull-facing patch, exclude neck/face front below the brow.
-      if c.y<-.19 and c.z<1.64: continue
+      if c.z<1.54 or not all(body_weights[i]>.15 for i in ids): continue
+      # Cover crown, temples and rear skull while leaving facial features and brow visible.
+      if c.y<-.13 and c.z<1.64: continue
       face=[]
       for i in ids:
         if i not in oldmap:
@@ -234,7 +235,7 @@ def blade_mesh(name,sign):
     for j in range(rings):
       t=j/(rings-1); z=.10+.42*t
       center_x=sign*(.018*t+.055*t*t)
-      half=.012+.032*sin(pi*t*.82)
+      half=.010+.024*sin(pi*t*.82)
       thick=.009*(1-.45*t)
       # asymmetric curved cutting edge and beveled cross section (8 vertices per ring)
       section=[(-half,0),(half*.55,-thick),(half,0),(half*.55,thick),(-half*.45,thick*.7),(-half,0),(-half*.45,-thick*.7)]
@@ -243,7 +244,7 @@ def blade_mesh(name,sign):
     for j in range(rings-1):
       for k in range(n):faces.append((j*n+k,j*n+(k+1)%n,(j+1)*n+(k+1)%n,(j+1)*n+k))
     faces.append(tuple(range(n-1,-1,-1)));faces.append(tuple((rings-1)*n+k for k in range(n)))
-    me=bpy.data.meshes.new(name+'BladeMesh');me.from_pydata(verts,[],faces);me.update();o=bpy.data.objects.new(name,me);bpy.context.collection.objects.link(o);me.materials.append(steel)
+    me=bpy.data.meshes.new(name+'BladeMesh');me.from_pydata(verts,[],faces);me.update();o=bpy.data.objects.new(name,me);bpy.context.collection.objects.link(o);me.materials.append(blade_mat)
     bevel=o.modifiers.new('ForgedEdgeBevel','BEVEL');bevel.width=.004;bevel.segments=2
     for p in me.polygons:p.use_smooth=True
     return o
