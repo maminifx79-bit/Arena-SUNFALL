@@ -248,6 +248,9 @@ for suffix in ("Idle_Loop","Walk_Loop","Sword_Attack","Jump_Loop","Death01"):
     action=next((a for a in bpy.data.actions if a.name.endswith("|"+suffix)),None)
     if action is None: continue
     source.animation_data.action=action
+    slots=getattr(action,"slots",None)
+    if slots and hasattr(source.animation_data,"action_slot"):
+        source.animation_data.action_slot=slots[0]
     start=float(action.frame_range[0]); end=float(action.frame_range[1]); mid=(start+end)*0.5
     sample_frames=sorted(set((start,mid,end)))
     bpy.context.scene.frame_set(int(start)); bpy.context.view_layer.update()
@@ -257,11 +260,14 @@ for suffix in ("Idle_Loop","Walk_Loop","Sword_Attack","Jump_Loop","Death01"):
         bpy.context.scene.frame_set(int(round(frame))); bpy.context.view_layer.update()
         for pb in probe_rig.pose.bones: pb.matrix=probe_rig.data.bones[pb.name].matrix_local
         bpy.context.view_layer.update()
+        source_translation=[]; source_rotation=[]
         for sb in sorted(source.data.bones,key=bone_depth):
             dst_name=mapped_surface_name(sb.name)
             if not dst_name or dst_name not in probe_rig.pose.bones: continue
             current=source.matrix_world @ source.pose.bones[sb.name].matrix
             delta=current @ first[sb.name].inverted()
+            source_translation.append(delta.translation.length)
+            source_rotation.append(delta.to_3x3().to_quaternion().angle)
             delta_target=surface_rotation.to_4x4() @ delta @ surface_rotation.to_4x4().inverted()
             rest_world=probe_rig.matrix_world @ probe_rig.data.bones[dst_name].matrix_local
             desired=delta_target @ rest_world
@@ -274,6 +280,8 @@ for suffix in ("Idle_Loop","Walk_Loop","Sword_Attack","Jump_Loop","Death01"):
         disp=[(p-q).length for p,q in zip(positions,base_positions)]
         frame_results.append({"frame":frame,"sampled":len(disp),"moved_gt_1e-5m":sum(x>1e-5 for x in disp),
             "max_displacement_m":max(disp,default=0),"mean_displacement_m":sum(disp)/max(1,len(disp)),
+            "source_pose_delta_max_translation_m":max(source_translation,default=0),
+            "source_pose_delta_max_rotation_rad":max(source_rotation,default=0),
             "finite":all(math.isfinite(x) for p in positions for x in p)})
     retarget_trials.append({"action":action.name,"frames":frame_results,
         "mapped_source_bones":sum(1 for b in source.data.bones if mapped_surface_name(b.name))})
