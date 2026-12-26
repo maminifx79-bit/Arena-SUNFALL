@@ -419,6 +419,48 @@ for label,ids in mask_options.items():
     dissolve_focus.append(evaluate_modifier(mod,f"DISSOLVE focus={label}"))
     body.vertex_groups.remove(protect)
 emit("dissolve_hand_focus_probe",results=dissolve_focus)
+# Explicit budget experiment: isolate original polygons incident to hand/digit vertices into a
+# temporary diagnostic component, simplify only that component, and report its cost alongside the
+# untouched complementary body/head component. This is not an approved production split: seams,
+# weights, UVs, materials, and animation still require integration and visual qualification.
+hand_polys=[]; remainder_polys=[]
+for poly in body.data.polygons:
+    (hand_polys if any(i in hand_ids for i in poly.vertices) else remainder_polys).append(poly)
+def make_component(name,polygons):
+    used=sorted({i for poly in polygons for i in poly.vertices})
+    remap={old:new for new,old in enumerate(used)}
+    mesh=bpy.data.meshes.new(name+"Mesh")
+    mesh.from_pydata([body.data.vertices[i].co for i in used],[],
+                     [[remap[i] for i in poly.vertices] for poly in polygons])
+    mesh.update()
+    obj=bpy.data.objects.new(name,mesh); bpy.context.collection.objects.link(obj)
+    obj.matrix_world=body.matrix_world.copy()
+    return obj
+hand_component=make_component("DiagnosticHands",hand_polys)
+rest_component=make_component("DiagnosticBodyHead",remainder_polys)
+hand_source_tri=sum(max(0,len(p.vertices)-2) for p in hand_component.data.polygons)
+rest_source_tri=sum(max(0,len(p.vertices)-2) for p in rest_component.data.polygons)
+component_tests=[]
+for hand_ratio in (0.25,0.40,0.60,0.80,1.0):
+    hm=hand_component.modifiers.new("HandBudgetProbe","DECIMATE"); hm.decimate_type="COLLAPSE"; hm.ratio=hand_ratio
+    bpy.context.view_layer.update()
+    he=hand_component.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    hmesh=he.to_mesh(); htris=sum(max(0,len(p.vertices)-2) for p in hmesh.polygons); he.to_mesh_clear()
+    hbvh=BVHTree.FromObject(he,bpy.context.evaluated_depsgraph_get())
+    # Pair each hand component level with an explicitly reported unchanged remainder; no hidden geometry.
+    rbvh=BVHTree.FromObject(rest_component,bpy.context.evaluated_depsgraph_get())
+    component_tests.append({"hand_ratio":hand_ratio,"hand_component_triangles":htris,
+        "remainder_body_head_triangles_unchanged":rest_source_tri,
+        "unoptimized_combined_triangles":htris+rest_source_tri,
+        "hand_source_vertex_retention_35mm":retention(hbvh,hand_ids),
+        "face_source_vertex_retention_35mm_against_remainder":retention(rbvh,face_ids),
+        "hand_component_source_triangles":hand_source_tri})
+    hand_component.modifiers.remove(hm)
+emit("separate_hand_component_budget_probe", hand_incident_source_triangles=hand_source_tri,
+     body_head_complement_source_triangles=rest_source_tri,
+     combined_source_triangles=hand_source_tri+rest_source_tri,allocation_ceiling=8000,
+     measurements_are_source_vertex_distance_not_prd_visual_acceptance=True,results=component_tests)
+bpy.data.objects.remove(hand_component,do_unlink=True); bpy.data.objects.remove(rest_component,do_unlink=True)
 emit("diagnostic_complete", elapsed_s=round(time.monotonic()-started, 3))
 # Blender 4.5's headless native teardown stalls after large mesh evaluation even though all
 # measurement stages are finished; outputs above are fsync'd. Exit directly after completion.
