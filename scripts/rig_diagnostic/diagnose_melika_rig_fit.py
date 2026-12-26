@@ -297,6 +297,48 @@ hand_only_tests=run_pose_tests("hand-digit-only-fit")
 emit("deformation_check_hand_digit_only_fit", correction="same per-axis affine applied only to exact hand/digit bones",
      corrected_bone_names=[n for n in hand_group_names if n in rig.data.bones],
      tests=hand_only_tests)
+# Test piecewise region transforms inferred from independent same-name group/bone pairs. Each
+# anatomy receives its own measured scale/translation; this is a candidate fit, not acceptance.
+whole_fit=fit_landmarks(all_landmarks)
+def classify_bone(name):
+    n=name.lower()
+    if n in hand_group_names: return "hand_digit"
+    if any(t in n for t in ("pelvis","spine","chest","neck","head")): return "torso_head"
+    if any(t in n for t in ("thigh","calf","foot","toe","ball")): return "lower_limb"
+    if any(t in n for t in ("arm","shoulder","clavicle","elbow")): return "upper_limb"
+    return "other"
+rig.data.pose_position="REST"
+bpy.context.view_layer.objects.active=rig
+bpy.ops.object.mode_set(mode="EDIT")
+for eb in rig.data.edit_bones:
+    eb.head,eb.tail=original_rest[eb.name]
+for eb in rig.data.edit_bones:
+    category=classify_bone(eb.name)
+    region=region_fits.get(category,{}).get("per_axis",{})
+    for endpoint_name in ("head","tail"):
+        local=getattr(eb,endpoint_name)
+        world=rig.matrix_world @ local
+        transformed=[]
+        for i,axis in enumerate("xyz"):
+            result=region.get(axis,{}).get("fit") if region.get(axis,{}).get("fit") else region.get(axis,{})
+            if result and "scale" in result:
+                transformed.append(result["scale"]*world[i]+result["translation"])
+            else:
+                fallback=whole_fit[axis]
+                transformed.append(fallback["scale"]*world[i]+fallback["translation"] if "scale" in fallback else world[i])
+        setattr(eb,endpoint_name,rig.matrix_world.inverted() @ Vector(transformed))
+bpy.ops.object.mode_set(mode="OBJECT")
+bpy.context.view_layer.update()
+region_tests=run_pose_tests("piecewise-anatomical-fit")
+parent_gaps=[]
+for bone in rig.data.bones:
+    if bone.parent:
+        gap=(bone.head_local-bone.parent.tail_local).length
+        parent_gaps.append({"bone":bone.name,"parent":bone.parent.name,"gap_m":gap,"connected":bone.use_connect})
+emit("deformation_check_piecewise_anatomical_fit", correction="per-anatomy affine fit from exact-name vertex group/bone midpoint pairs",
+     per_anatomy_fits=region_fits,parent_joint_gap_count=len(parent_gaps),
+     parent_joint_gap_max_m=max((g["gap_m"] for g in parent_gaps),default=0),parent_joint_gaps=parent_gaps,
+     tests=region_tests)
 
 # Reproduce only A1's body decimation and focal surface-retention measurement; no export/render.
 # This separates the previously failing geometry stage from slow Blender teardown.
