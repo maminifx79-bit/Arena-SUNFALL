@@ -49,7 +49,7 @@ bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
 print("A1 stage: defaults", flush=True)
 info = TargetService.get_default_macro_info_dict()
-info["gender"] = 0.98
+info["gender"] = 0.02  # pinned MPFB2 documents 0.0=female and 1.0=male; near-female endpoint for Melika
 info["age"] = 0.62  # adult, not a child preset
 # Keep neutral race defaults; this is a model control, not a real-world racial claim.
 scale_requested = 0.1003229
