@@ -170,7 +170,7 @@ jobs:
           SUNFALL_MELIKA_A2_OUT: ${{ runner.temp }}/melika-a2
         run: |
           set -euo pipefail
-          printf '%s  %s\\n' "$SUNFALL_MELIKA_MASTER_SHA256" "$SUNFALL_MELIKA_MASTER" | sha256sum -c -
+          printf '%s  %s\n' "$SUNFALL_MELIKA_MASTER_SHA256" "$SUNFALL_MELIKA_MASTER" | sha256sum -c -
           mkdir -p "$SUNFALL_MELIKA_A2_OUT"
           timeout --signal=TERM --kill-after=20s 35m python -u -c "import bpy, runpy; runpy.run_path('scripts/authoring/build_melika_tier3.py', run_name='__main__')" 2>&1 | tee "$SUNFALL_MELIKA_A2_OUT/build.log"
       - name: Preserve provisional A2 output on assigned branch
