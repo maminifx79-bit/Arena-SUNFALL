@@ -104,9 +104,12 @@ source_triangles_registered = sum(max(0, len(face) - 2) for face in source_faces
 generation_recipe = {
     "schema": "sunfall.melika.mpfb-generated-base-recipe.v1",
     "mpfb2_revision": os.environ.get("MPFB2_REVISION"),
-    "mpfb2_archive": {"path": mpfb_archive_path.name, "bytes": mpfb_archive_path.stat().st_size, "sha256": mpfb_archive_sha256,
+    "mpfb2_archive": {"path": mpfb_archive_path.name,
+                      "repository_path": "assets/sources/mpfb2-base/mpfb2-source-232321450cb8f1090efb30dd70465c6749dc94d6.zip",
+                      "bytes": mpfb_archive_path.stat().st_size, "sha256": mpfb_archive_sha256,
                       "code_license": "GPL-3.0-or-later", "bundled_graphical_asset_license": "CC0-1.0"},
-    "source_base_obj": {"path": str(base_obj_path.relative_to(MPFB_ROOT)), "bytes": base_obj_path.stat().st_size,
+    "source_base_obj": {"path": str(base_obj_path.relative_to(MPFB_ROOT)),
+                         "repository_path": "assets/sources/mpfb2-base/base.obj", "bytes": base_obj_path.stat().st_size,
                          "sha256": base_obj_sha256, "vertices": source_vertex_count,
                          "polygons": len(source_faces), "registered_fan_triangles": source_triangles_registered},
     "generation": {"operation": "HumanService.create_human", "mask_helpers": False, "detailed_helpers": False,
@@ -115,7 +118,7 @@ generation_recipe = {
     "generated_start_base": {"path": start_base_path.name, "bytes": start_base_bytes, "sha256": start_base_sha256,
                               "vertices": len(body.data.vertices), "polygons": len(body.data.polygons),
                               "source_topology_exact_unoriented_face_sets": source_topology_exact},
-    "face_identity_attribute": "MPFB_SourceFaceIndex on working derivative, polygon ordinal matches registered OBJ face order when exact-topology flag is true",
+    "face_identity_attribute": "MPFB_SourceFaceIndex on working derivative maps each generated polygon to its original OBJ face ordinal by unordered vertex-index set; unmatched faces are -1",
     "contribution_notice": "Identity/topology registration only; does not prove the final derivative meets PRD 7.4 source-triangle contribution floor.",
 }
 recipe_path = OUT / "generation-recipe.json"
@@ -313,7 +316,21 @@ eval_obj = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
 eval_mesh = eval_obj.to_mesh()
 print(f"A1 stage: decimate evaluated vertices={len(eval_mesh.vertices)} polygons={len(eval_mesh.polygons)}", flush=True)
 triangles = sum(max(0, len(p.vertices) - 2) for p in eval_mesh.polygons)
+source_attr_eval = eval_mesh.attributes.get("MPFB_SourceFaceIndex")
+source_attr_values = [int(item.value) for item in source_attr_eval.data] if source_attr_eval and source_attr_eval.domain == "FACE" else []
+source_tagged_output_tris = sum(max(0, len(poly.vertices)-2) for poly, source_id in zip(eval_mesh.polygons, source_attr_values)
+                                if 0 <= source_id < len(source_faces))
+source_tagged_unique_faces = len({v for v in source_attr_values if 0 <= v < len(source_faces)})
+source_lineage_diagnostic = {"output_triangles": triangles,
+    "output_face_attribute_present": bool(source_attr_eval),
+    "faces_tagged_with_registered_source_ids": sum(1 for v in source_attr_values if 0 <= v < len(source_faces)),
+    "unique_registered_source_face_ids_on_output": source_tagged_unique_faces,
+    "output_triangles_on_tagged_polygons_candidate_only": source_tagged_output_tris,
+    "candidate_fraction_of_final_triangles": source_tagged_output_tris / max(1, triangles),
+    "prd_7_4_pass": None,
+    "limitation": "propagated face-ID attribute is a diagnostic, not sufficient to establish geometric source-triangle contribution after decimation"}
 print(f"A1 stage: decimate measured tris={triangles}", flush=True)
+print(f"A1 stage: source-face-ID propagation diagnostic={json.dumps(source_lineage_diagnostic, sort_keys=True)}", flush=True)
 stage_done("decimate_evaluation")
 if not 6000 <= triangles <= 25000:
     eval_obj.to_mesh_clear()
@@ -396,7 +413,8 @@ report = {
                                     "source_triangles_before_edits": source_triangles_registered,
                                     "source_topology_exact": source_topology_exact,
                                     "stable_face_attribute": "MPFB_SourceFaceIndex",
-                                    "final_source_contribution_verified": False},
+                                    "final_source_contribution_verified": False,
+                                    "output_lineage_attribute_diagnostic": source_lineage_diagnostic},
     "dimensions_m": {"height": height_final},
     "baked_scale_correction": correction,
     "rig_fit_from_exact_anatomical_groups": fit_transform,

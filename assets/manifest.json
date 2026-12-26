@@ -87,7 +87,12 @@
         "sha256": "64f9ea2186a3f0a43a545f7cde9c90497bcb9b5f1d7140de2eee3e5e1769426f",
         "revision": "232321450cb8f1090efb30dd70465c6749dc94d6",
         "code_license": "GPL-3.0-or-later",
-        "bundled_graphical_assets_license": "CC0-1.0"
+        "bundled_graphical_assets_license": "CC0-1.0",
+        "last_verified_retrieval": {
+          "result": "FRESH_CLONE_EXACT_BYTES_PASS",
+          "checkpoint": "2abbc52486612feba6feb8bb3e00534e488eaf21",
+          "method": "sparse fresh clone of assigned GitHub branch; exact archive bytes compared, SHA-256 verified"
+        }
       },
       "source_contribution_rule": "No final contribution pass claimed. Starting OBJ topology identity is registered before edits; final \u226550% must be independently demonstrated under PRD \u00a77.4."
     },
