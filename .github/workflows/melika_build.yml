@@ -150,8 +150,8 @@ jobs:
         run: python -m pip install --disable-pip-version-check bpy==4.5.18
       - name: Inspect existing master and render evaluated mesh
         env:
-          MELIKA_BLEND: ${{ github.workspace }}/reports/authoring/melika/A1/6b0bcdf7c21beec4fdcb436407770d98afbfe0f7/melika-base-rigged.blend
-          MELIKA_START_BLEND: ${{ github.workspace }}/reports/authoring/melika/A1/6b0bcdf7c21beec4fdcb436407770d98afbfe0f7/mpfb-generated-start.blend
+          MELIKA_BLEND: ${{ github.workspace }}/reports/authoring/melika/A1/53f96bb900fcff13af1e888c873c666c4edadb36/melika-base-rigged.blend
+          MELIKA_START_BLEND: ${{ github.workspace }}/reports/authoring/melika/A1/53f96bb900fcff13af1e888c873c666c4edadb36/mpfb-generated-start.blend
           MELIKA_INSPECT_OUT: ${{ runner.temp }}/melika-review
         run: |
           set -euo pipefail
@@ -165,7 +165,7 @@ jobs:
         run: |
           set -euo pipefail
           test -d "$OUTPUT_DIR"
-          DEST=reports/authoring/melika/review/6b0bcdf7c21beec4fdcb436407770d98afbfe0f7
+          DEST=reports/authoring/melika/review/53f96bb900fcff13af1e888c873c666c4edadb36
           mkdir -p "$DEST"
           cp -a "$OUTPUT_DIR/." "$DEST/"
           (cd "$DEST" && find . -type f ! -name sha256sums.txt -print0 | sort -z | xargs -0 -r sha256sum > sha256sums.txt)
