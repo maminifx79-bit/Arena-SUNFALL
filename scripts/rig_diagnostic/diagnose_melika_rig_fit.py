@@ -230,6 +230,7 @@ emit("whole_rig_landmark_fit_comparison",landmark_count=len(all_landmarks),
 
 # Exercise the uncorrected frame first, then apply the measured affine to all original MPFB rest
 # bones (before any authored accessory chains) and repeat exactly the same skin-response probe.
+pose_test_names=sorted(set(hand_group_names+[r["name"] for r in independent]))
 def run_pose_tests(label):
     depsgraph = bpy.context.evaluated_depsgraph_get()
     evaluated = body.evaluated_get(depsgraph)
@@ -238,7 +239,7 @@ def run_pose_tests(label):
     evaluated.to_mesh_clear()
     results = []
     rig.data.pose_position = "POSE"
-    for name in hand_group_names:
+    for name in pose_test_names:
         group = group_by_name.get(name)
         pb = rig.pose.bones.get(name)
         if group is None or pb is None:
