@@ -1,0 +1,75 @@
+{
+  "schema": "sunfall.melika.A2-provisional.v1",
+  "source_master_sha256": "9f25f249687658cf9f2e5ed1421119174d75b2abf8481d1816a123c440aa96e6",
+  "source_master_bytes": 2088634,
+  "source_identity": "1c664f262ea2b6a74b0b0bca501dac29d4e62e8fc50ba0441e51f28048302c2b",
+  "starting_base_sha256": "c40bbcadca3ff5affcc732f568ff6efd9df09e38a5e7e3d2cdfde70b95eb8542",
+  "authored_objects": [
+    "Melika_Base",
+    "Melika_Rig",
+    "Melika_EmberScarf",
+    "Melika_AsymmetricHairCap",
+    "Melika_SweptBangs",
+    "Melika_AsymSideLock",
+    "Melika_Cuirass",
+    "Melika_BackHarness",
+    "Melika_Pauldron_L",
+    "Melika_Pauldron_R",
+    "Melika_ThighGuards",
+    "Melika_ShinGuards",
+    "Melika_Falchion_L",
+    "Melika_Grip_L",
+    "Melika_Falchion_R",
+    "Melika_Grip_R"
+  ],
+  "authored_components": {
+    "surface_panels": [
+      "Melika_Cuirass",
+      "Melika_BackHarness",
+      "Melika_Pauldron_L",
+      "Melika_Pauldron_R",
+      "Melika_ThighGuards",
+      "Melika_ShinGuards"
+    ],
+    "scarf": "Melika_EmberScarf",
+    "hair": [
+      "Melika_AsymmetricHairCap",
+      "Melika_SweptBangs",
+      "Melika_AsymSideLock"
+    ],
+    "weapons": [
+      "Melika_Falchion_L",
+      "Melika_Grip_L",
+      "Melika_Falchion_R",
+      "Melika_Grip_R"
+    ]
+  },
+  "body_evaluated_triangles": 16052,
+  "exported_character_evaluated_triangles": 40382,
+  "body_materials": [
+    "Melika_Skin_WarmPBR"
+  ],
+  "unique_material_names": [
+    "Melika_Blackened_Steel",
+    "Melika_Charcoal_Leather",
+    "Melika_Ember_Scarf",
+    "Melika_Skin_WarmPBR"
+  ],
+  "joint_count": 73,
+  "action_count": 0,
+  "master": {
+    "path": "melika-tier3-provisional.blend",
+    "bytes": 3247350,
+    "sha256": "d573e5a5717c41313b00561d8abeea83c62b650b107abb117258c196b269623c"
+  },
+  "glb": {
+    "path": "melika-tier3-provisional.glb",
+    "bytes": 2673956,
+    "sha256": "3ccdd3cb82ccac92e38ad5aa2fefd6eb7ae26f0ddf1e204f2ca4007a39888f3a"
+  },
+  "limitations": [
+    "provisional authored detail; no qualified semantic actions or runtime playback validation",
+    "no final visual approval",
+    "component topology/materials/skin weights and full hero source contribution still require independent acceptance checks"
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "schema": "sunfall.source-screening.v2",
+  "status": "ROUTE_SELECTED_AUTHORING_NOT_QUALIFIED",
+  "selection": "R3_MPFB2_CC0_GENERATED_BASE",
+  "owner_amendment": "RATIFIED_NARROW_SOURCE_ROUTE_ONLY; PRD-7.3-MPB-01",
+  "candidate_report": "reports/authoring/source-comparison.md",
+  "candidates": [
+    {
+      "id": "R1_QUATERNIUS_MODULAR_PLUS_UAL",
+      "sources": [
+        {
+          "url": "https://github.com/IAFahim/quaternius.universalAnimationLibrary.standard/tree/8456155dbae7eb861f553a2341871ccae633c857",
+          "revision": "8456155dbae7eb861f553a2341871ccae633c857",
+          "bytes": 24908124,
+          "sha256": "05b7912f6926eb023b3bf5133012dca1ee27e41f453909857e1d471e9eacef12",
+          "license": "CC0-1.0",
+          "license_evidence": "https://github.com/IAFahim/quaternius.universalAnimationLibrary.standard/blob/8456155dbae7eb861f553a2341871ccae633c857/LICENSE"
+        },
+        {
+          "url": "https://github.com/Malcolmnixon/QuaterniusModularPeople",
+          "evidence": "repository tree inspected; only README and MIT-licensed code LICENSE; no model bytes"
+        }
+      ],
+      "geometry_joints_materials_uv": "NOT_MEASURED; base model unavailable in inspected repositories",
+      "clips": "UAL FBX contains library, exact semantic coverage/compatibility not measured",
+      "final_look_potential": "NOT_ASSESSABLE without base bytes",
+      "runtime_full_lite_cost": "NOT_MEASURED",
+      "result": "INCOMPLETE_ROUTE_BASE_BYTES_NOT_FOUND"
+    },
+    {
+      "id": "R2_KAYKIT_ADVENTURES_ROGUE",
+      "source_revision": "672074b73ba276876a19e8816ecdc5241817ab47",
+      "source_path": "assets/sources/kaykit-adventurers/Rogue.glb",
+      "source_archive_path": "assets/sources/kaykit-adventurers/source-archive.zip",
+      "source_bytes": 3616284,
+      "source_sha256": "e825437cd4d2ee9c1960b517a74a69101e33eb409ae7fa8cedc7134a998fbb7d",
+      "license": "CC0-1.0",
+      "license_evidence": "assets/sources/kaykit-adventurers/LICENSE.txt",
+      "triangles": 6377,
+      "joints": 41,
+      "materials": 1,
+      "textures": 1,
+      "native_clips": 76,
+      "blended_ratio": "NOT_MEASURED",
+      "uv_integrity": "NOT_MEASURED",
+      "adult_nonchibi_visual": "NOT_MEASURED",
+      "runtime_cost_full_lite": "source GLB alone is 3,616,284 bytes; 3.01x FULL 1.2MB cap, 7.23x LITE 0.5MB cap before additions",
+      "result": "NOT_SELECTED_RAW_SIZE_AND_FINAL_LOOK_RISK"
+    },
+    {
+      "id": "R3_MPFB2_GENERATED_CC0_BASE",
+      "source_revision": "232321450cb8f1090efb30dd70465c6749dc94d6",
+      "source_path": "assets/sources/mpfb2-base/base.obj",
+      "source_bytes": 1749303,
+      "source_sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+      "license": "CC0-1.0 bundled graphical asset class",
+      "license_evidence": "assets/sources/mpfb2-base/LICENSE.ASSETS.md",
+      "positions": 19158,
+      "polygon_faces": 18486,
+      "uv_coordinates": 21334,
+      "triangles_fan_estimate": 36972,
+      "imported_bounds_z": [
+        -8.4488,
+        8.4967
+      ],
+      "scale_to_1_70m": 0.1003229,
+      "ground_offset_after_scale_m": 0.8478,
+      "uv_loop_entries": 73944,
+      "uv_integrity": "NOT_MEASURED",
+      "joints": 0,
+      "materials": 0,
+      "native_clips": 0,
+      "final_look_potential": "highest controllable adult-human/feminine Tier-3 potential; no result render yet",
+      "runtime_cost_full_lite": "NOT_MEASURED",
+      "source_free_amendment": "OWNER_DELEGATED_AMENDMENT_PENDING",
+      "source_triangle_contribution": "must prove >=50% under PRD 7.4 before qualification",
+      "result": "SELECTED_FOR_AUTHORING_NOT_QUALIFIED"
+    },
+    {
+      "id": "R4_TERA_MISC_CC_BY_SA_BASELINE",
+      "source_revision": "ac52f3cd69be1fdaa656457a9fd9384869ac7ebe",
+      "source_path": "assets/sources/tera-human/character.blend",
+      "source_bytes": 691472,
+      "source_sha256": "1e65587e882684dbf9b2327377f84b999a5c4a343cdcf0ea0a660e5fd8d452dc",
+      "license": "CC-BY-SA-3.0",
+      "license_evidence": "assets/sources/tera-human/LICENSE_NOTES.txt",
+      "vertices": 64,
+      "polygons": 48,
+      "source_joints": 7,
+      "maximum_scored_with_12_real_skinned_chain_bones": 19,
+      "materials": 1,
+      "native_clips": 2,
+      "source_triangle_contribution": "48 polygons cannot supply >=50% of >=6000-triangle hero; fails PRD 7.4",
+      "result": "REJECTED_TOPOLOGY_AND_SOURCE_TRIANGLE_CONTRIBUTION"
+    }
+  ],
+  "screening_scope_note": "The four routes were scored under legitimate authored rig-extension rules. R1 was incomplete because the inspected modular-character mirror has no model binaries; that is not proof of global unavailability. R2 and R3 have stronger captured source evidence. No candidate is heroine-qualified or owner-approved.",
+  "gate_state": {
+    "P0_W1_storage": "CLOSED_NORMAL_GIT_48MB_TRANSPORT_PROVEN_RELEASE_UPLOAD_FAILED",
+    "P0_W2_complete_character_budget": "OPEN_REQUIRES_AUTHORED_MEASURED_PACK",
+    "P1_GATE_A": "IN_PROGRESS_R3_SELECTED_NOT_QUALIFIED"
+  }
+}

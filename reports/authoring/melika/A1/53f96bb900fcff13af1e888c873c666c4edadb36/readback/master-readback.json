@@ -1,0 +1,20 @@
+{
+  "schema": "sunfall.melika.A1-readback.v1",
+  "master_path": "/home/runner/work/_temp/melika-A1/melika-base-rigged.blend",
+  "master_bytes": 2100979,
+  "master_sha256": "44f8d6978d08139428361090a51793c5c5020d77c50401610c40d8ad0e60d380",
+  "blender": "4.5.18 LTS",
+  "body_object": "Melika_Base",
+  "source_vertices": 19158,
+  "source_polygons": 18486,
+  "source_fan_triangles": 36972,
+  "rig_object": "Melika_Rig",
+  "bones": 73,
+  "armature_modifier_bound": true,
+  "live_decimate_modifier": true,
+  "vertex_groups": 67,
+  "materials": 1,
+  "height_m": 1.6999999284744263,
+  "ground_z_m": 0.0,
+  "editable_blend_reopened": true
+}

@@ -1,0 +1,1253 @@
+Read blend: "/home/runner/work/_temp/melika-A1/melika-base-rigged.blend"
+FBX version: 7400
+{
+  "schema": "sunfall.melika.UAL-compatibility-probe.v1",
+  "master_sha256": "4ffd0ef0a67aea6dd4a5b78b7c1ba8d2e3d868df064f70d964b3d04ffbcf2ef1",
+  "master_bytes": 2065548,
+  "ual_revision": "8456155dbae7eb861f553a2341871ccae633c857",
+  "ual_archive_path": "/home/runner/work/Arena-SUNFALL/Arena-SUNFALL/assets/sources/quaternius-ual/UAL1_Standard.fbx.xz",
+  "ual_archive_sha256": "cae2abff65654be5561ac05d11e05a03f313a5e5dc8964962121abc42089da6f",
+  "ual_fbx_uncompressed_bytes": 24908124,
+  "ual_fbx_sha256": "05b7912f6926eb023b3bf5133012dca1ee27e41f453909857e1d471e9eacef12",
+  "blender": "4.5.18 LTS",
+  "source_armature": "Armature",
+  "source_bone_count": 52,
+  "target_armature": "Melika_Rig",
+  "target_bone_count": 73,
+  "exact_bone_name_overlap_count": 51,
+  "exact_bone_name_overlap": [
+    "ball_l",
+    "ball_r",
+    "calf_l",
+    "calf_r",
+    "clavicle_l",
+    "clavicle_r",
+    "foot_l",
+    "foot_r",
+    "hand_l",
+    "hand_r",
+    "index_01_l",
+    "index_01_r",
+    "index_02_l",
+    "index_02_r",
+    "index_03_l",
+    "index_03_r",
+    "lowerarm_l",
+    "lowerarm_r",
+    "middle_01_l",
+    "middle_01_r",
+    "middle_02_l",
+    "middle_02_r",
+    "middle_03_l",
+    "middle_03_r",
+    "neck_01",
+    "pelvis",
+    "pinky_01_l",
+    "pinky_01_r",
+    "pinky_02_l",
+    "pinky_02_r",
+    "pinky_03_l",
+    "pinky_03_r",
+    "ring_01_l",
+    "ring_01_r",
+    "ring_02_l",
+    "ring_02_r",
+    "ring_03_l",
+    "ring_03_r",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "thigh_l",
+    "thigh_r",
+    "thumb_01_l",
+    "thumb_01_r",
+    "thumb_02_l",
+    "thumb_02_r",
+    "thumb_03_l",
+    "thumb_03_r",
+    "upperarm_l",
+    "upperarm_r"
+  ],
+  "normalized_name_suggestions": {
+    "ball_l": [
+      "ball_l"
+    ],
+    "ball_r": [
+      "ball_r"
+    ],
+    "calf_l": [
+      "calf_l"
+    ],
+    "calf_r": [
+      "calf_r"
+    ],
+    "clavicle_l": [
+      "clavicle_l"
+    ],
+    "clavicle_r": [
+      "clavicle_r"
+    ],
+    "foot_l": [
+      "foot_l"
+    ],
+    "foot_r": [
+      "foot_r"
+    ],
+    "hand_l": [
+      "hand_l"
+    ],
+    "hand_r": [
+      "hand_r"
+    ],
+    "index_01_l": [
+      "index_01_l"
+    ],
+    "index_01_r": [
+      "index_01_r"
+    ],
+    "index_02_l": [
+      "index_02_l"
+    ],
+    "index_02_r": [
+      "index_02_r"
+    ],
+    "index_03_l": [
+      "index_03_l"
+    ],
+    "index_03_r": [
+      "index_03_r"
+    ],
+    "lowerarm_l": [
+      "lowerarm_l"
+    ],
+    "lowerarm_r": [
+      "lowerarm_r"
+    ],
+    "middle_01_l": [
+      "middle_01_l"
+    ],
+    "middle_01_r": [
+      "middle_01_r"
+    ],
+    "middle_02_l": [
+      "middle_02_l"
+    ],
+    "middle_02_r": [
+      "middle_02_r"
+    ],
+    "middle_03_l": [
+      "middle_03_l"
+    ],
+    "middle_03_r": [
+      "middle_03_r"
+    ],
+    "neck_01": [
+      "neck_01"
+    ],
+    "pelvis": [
+      "pelvis"
+    ],
+    "pinky_01_l": [
+      "pinky_01_l"
+    ],
+    "pinky_01_r": [
+      "pinky_01_r"
+    ],
+    "pinky_02_l": [
+      "pinky_02_l"
+    ],
+    "pinky_02_r": [
+      "pinky_02_r"
+    ],
+    "pinky_03_l": [
+      "pinky_03_l"
+    ],
+    "pinky_03_r": [
+      "pinky_03_r"
+    ],
+    "ring_01_l": [
+      "ring_01_l"
+    ],
+    "ring_01_r": [
+      "ring_01_r"
+    ],
+    "ring_02_l": [
+      "ring_02_l"
+    ],
+    "ring_02_r": [
+      "ring_02_r"
+    ],
+    "ring_03_l": [
+      "ring_03_l"
+    ],
+    "ring_03_r": [
+      "ring_03_r"
+    ],
+    "root": [
+      "Root"
+    ],
+    "spine_01": [
+      "spine_01"
+    ],
+    "spine_02": [
+      "spine_02"
+    ],
+    "spine_03": [
+      "spine_03"
+    ],
+    "thigh_l": [
+      "thigh_l"
+    ],
+    "thigh_r": [
+      "thigh_r"
+    ],
+    "thumb_01_l": [
+      "thumb_01_l"
+    ],
+    "thumb_01_r": [
+      "thumb_01_r"
+    ],
+    "thumb_02_l": [
+      "thumb_02_l"
+    ],
+    "thumb_02_r": [
+      "thumb_02_r"
+    ],
+    "thumb_03_l": [
+      "thumb_03_l"
+    ],
+    "thumb_03_r": [
+      "thumb_03_r"
+    ],
+    "upperarm_l": [
+      "upperarm_l"
+    ],
+    "upperarm_r": [
+      "upperarm_r"
+    ]
+  },
+  "normalized_name_coverage_count": 52,
+  "source_rig_height_m": 1.5687001943588257,
+  "target_rig_height_m": 2.398789644241333,
+  "pelvis_to_neck_scale": 0.9436810864735776,
+  "pelvis_anchor_translation_m": [
+    -4.1332133271509974e-09,
+    0.034074246883392334,
+    -0.8090957403182983
+  ],
+  "height_normalized_bone_comparison": [
+    {
+      "source_bone": "ball_l",
+      "target_bone": "ball_l",
+      "source_parent": "foot_l",
+      "target_parent": "foot_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.07890010717766907,
+      "target_length_m": 0.0661879863393978,
+      "length_ratio_target_over_scaled_source": 0.8889479332369192,
+      "head_error_after_pelvis_neck_alignment_m": 0.3895220410729287,
+      "direction_dot": -0.996738599845918
+    },
+    {
+      "source_bone": "ball_r",
+      "target_bone": "ball_r",
+      "source_parent": "foot_r",
+      "target_parent": "foot_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.07890011307957828,
+      "target_length_m": 0.0661879863393978,
+      "length_ratio_target_over_scaled_source": 0.8889478667415773,
+      "head_error_after_pelvis_neck_alignment_m": 0.389522021945434,
+      "direction_dot": -0.9967385527129164
+    },
+    {
+      "source_bone": "calf_l",
+      "target_bone": "calf_l",
+      "source_parent": "thigh_l",
+      "target_parent": "thigh_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.4294800532594953,
+      "target_length_m": 0.4076033099708543,
+      "length_ratio_target_over_scaled_source": 1.005702322111079,
+      "head_error_after_pelvis_neck_alignment_m": 0.23977156336771183,
+      "direction_dot": 0.9888834021985531
+    },
+    {
+      "source_bone": "calf_r",
+      "target_bone": "calf_r",
+      "source_parent": "thigh_r",
+      "target_parent": "thigh_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.42947993128199746,
+      "target_length_m": 0.4076033099708543,
+      "length_ratio_target_over_scaled_source": 1.0057026077427091,
+      "head_error_after_pelvis_neck_alignment_m": 0.23977156045455597,
+      "direction_dot": 0.9888834019657224
+    },
+    {
+      "source_bone": "clavicle_l",
+      "target_bone": "clavicle_l",
+      "source_parent": "spine_03",
+      "target_parent": "spine_03",
+      "parent_match_normalized": true,
+      "source_length_m": 0.22129226330087814,
+      "target_length_m": 0.14905526568516878,
+      "length_ratio_target_over_scaled_source": 0.7137659750822353,
+      "head_error_after_pelvis_neck_alignment_m": 0.13616470489430307,
+      "direction_dot": -0.8594018197400146
+    },
+    {
+      "source_bone": "clavicle_r",
+      "target_bone": "clavicle_r",
+      "source_parent": "spine_03",
+      "target_parent": "spine_03",
+      "parent_match_normalized": true,
+      "source_length_m": 0.22129225909231445,
+      "target_length_m": 0.14905526568516878,
+      "length_ratio_target_over_scaled_source": 0.7137659886567254,
+      "head_error_after_pelvis_neck_alignment_m": 0.13616470019202517,
+      "direction_dot": -0.8594019957527053
+    },
+    {
+      "source_bone": "foot_l",
+      "target_bone": "foot_l",
+      "source_parent": "calf_l",
+      "target_parent": "calf_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.17330105038521706,
+      "target_length_m": 0.1315034038681315,
+      "length_ratio_target_over_scaled_source": 0.8041009005091304,
+      "head_error_after_pelvis_neck_alignment_m": 0.26818263280194354,
+      "direction_dot": -0.5299457311630249
+    },
+    {
+      "source_bone": "foot_r",
+      "target_bone": "foot_r",
+      "source_parent": "calf_r",
+      "target_parent": "calf_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.17330110412537025,
+      "target_length_m": 0.1315034038681315,
+      "length_ratio_target_over_scaled_source": 0.8041006511598502,
+      "head_error_after_pelvis_neck_alignment_m": 0.2681826513592781,
+      "direction_dot": -0.5299457520320203
+    },
+    {
+      "source_bone": "hand_l",
+      "target_bone": "hand_l",
+      "source_parent": "lowerarm_l",
+      "target_parent": "lowerarm_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.10599505713422977,
+      "target_length_m": 0.028838831531842607,
+      "length_ratio_target_over_scaled_source": 0.2883147066211887,
+      "head_error_after_pelvis_neck_alignment_m": 1.2547869352532495,
+      "direction_dot": -0.3496546975334738
+    },
+    {
+      "source_bone": "hand_r",
+      "target_bone": "hand_r",
+      "source_parent": "lowerarm_r",
+      "target_parent": "lowerarm_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.10599518014496942,
+      "target_length_m": 0.028838831531842607,
+      "length_ratio_target_over_scaled_source": 0.28831437202290544,
+      "head_error_after_pelvis_neck_alignment_m": 1.2548062356821084,
+      "direction_dot": -0.34965644965933507
+    },
+    {
+      "source_bone": "index_01_l",
+      "target_bone": "index_01_l",
+      "source_parent": "hand_l",
+      "target_parent": "hand_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.040700197716353234,
+      "target_length_m": 0.022945814513501313,
+      "length_ratio_target_over_scaled_source": 0.5974226840927455,
+      "head_error_after_pelvis_neck_alignment_m": 1.3854154936945642,
+      "direction_dot": -0.13730141520500183
+    },
+    {
+      "source_bone": "index_01_r",
+      "target_bone": "index_01_r",
+      "source_parent": "hand_r",
+      "target_parent": "hand_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.04070031641918785,
+      "target_length_m": 0.02294581859607358,
+      "length_ratio_target_over_scaled_source": 0.5974210479986894,
+      "head_error_after_pelvis_neck_alignment_m": 1.3854351846155288,
+      "direction_dot": -0.13730285891527672
+    },
+    {
+      "source_bone": "index_02_l",
+      "target_bone": "index_02_l",
+      "source_parent": "index_01_l",
+      "target_parent": "index_01_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.034800052874975174,
+      "target_length_m": 0.020438749100785497,
+      "length_ratio_target_over_scaled_source": 0.6223707272584169,
+      "head_error_after_pelvis_neck_alignment_m": 1.4223673565403825,
+      "direction_dot": 0.025967525027056126
+    },
+    {
+      "source_bone": "index_02_r",
+      "target_bone": "index_02_r",
+      "source_parent": "index_01_r",
+      "target_parent": "index_01_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.03479993411773847,
+      "target_length_m": 0.020438749100785497,
+      "length_ratio_target_over_scaled_source": 0.6223728511425461,
+      "head_error_after_pelvis_neck_alignment_m": 1.422387290199332,
+      "direction_dot": 0.02596504787679521
+    },
+    {
+      "source_bone": "index_03_l",
+      "target_bone": "index_03_l",
+      "source_parent": "index_02_l",
+      "target_parent": "index_02_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.030100047108142645,
+      "target_length_m": 0.023907794032930724,
+      "length_ratio_target_over_scaled_source": 0.8416801394274233,
+      "head_error_after_pelvis_neck_alignment_m": 1.4502355704836671,
+      "direction_dot": 0.1444118767976761
+    },
+    {
+      "source_bone": "index_03_r",
+      "target_bone": "index_03_r",
+      "source_parent": "index_02_r",
+      "target_parent": "index_02_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.030099988126993445,
+      "target_length_m": 0.023907794032930724,
+      "length_ratio_target_over_scaled_source": 0.8416817887058772,
+      "head_error_after_pelvis_neck_alignment_m": 1.4502555680520708,
+      "direction_dot": 0.14441169966472955
+    },
+    {
+      "source_bone": "lowerarm_l",
+      "target_bone": "lowerarm_l",
+      "source_parent": "upperarm_l",
+      "target_parent": "upperarm_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.27264063232283414,
+      "target_length_m": 0.23861214066621808,
+      "length_ratio_target_over_scaled_source": 0.9274205305105631,
+      "head_error_after_pelvis_neck_alignment_m": 0.8047574967336343,
+      "direction_dot": -0.5228579021732713
+    },
+    {
+      "source_bone": "lowerarm_r",
+      "target_bone": "lowerarm_r",
+      "source_parent": "upperarm_r",
+      "target_parent": "upperarm_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.27264050986296307,
+      "target_length_m": 0.23861214066621808,
+      "length_ratio_target_over_scaled_source": 0.9274209470730125,
+      "head_error_after_pelvis_neck_alignment_m": 0.804757495413622,
+      "direction_dot": -0.5228577555571121
+    },
+    {
+      "source_bone": "middle_01_l",
+      "target_bone": "middle_01_l",
+      "source_parent": "hand_l",
+      "target_parent": "hand_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.04234730021338337,
+      "target_length_m": 0.029994312557278018,
+      "length_ratio_target_over_scaled_source": 0.7505643525328008,
+      "head_error_after_pelvis_neck_alignment_m": 1.3895623669002937,
+      "direction_dot": -0.19722109846770763
+    },
+    {
+      "source_bone": "middle_01_r",
+      "target_bone": "middle_01_r",
+      "source_parent": "hand_r",
+      "target_parent": "hand_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.04234747890198727,
+      "target_length_m": 0.029994312557278018,
+      "length_ratio_target_over_scaled_source": 0.7505611854659584,
+      "head_error_after_pelvis_neck_alignment_m": 1.389582292613803,
+      "direction_dot": -0.19722123257815838
+    },
+    {
+      "source_bone": "middle_02_l",
+      "target_bone": "middle_02_l",
+      "source_parent": "middle_01_l",
+      "target_parent": "middle_01_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.03393325320145051,
+      "target_length_m": 0.024431029092311957,
+      "length_ratio_target_over_scaled_source": 0.7629411019143417,
+      "head_error_after_pelvis_neck_alignment_m": 1.4277312021702946,
+      "direction_dot": -0.0747881305512692
+    },
+    {
+      "source_bone": "middle_02_r",
+      "target_bone": "middle_02_r",
+      "source_parent": "middle_01_r",
+      "target_parent": "middle_01_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.0339331321376583,
+      "target_length_m": 0.024431029092311957,
+      "length_ratio_target_over_scaled_source": 0.7629438238718275,
+      "head_error_after_pelvis_neck_alignment_m": 1.427751517551693,
+      "direction_dot": -0.07479116320610046
+    },
+    {
+      "source_bone": "middle_03_l",
+      "target_bone": "middle_03_l",
+      "source_parent": "middle_02_l",
+      "target_parent": "middle_02_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.034437175555197264,
+      "target_length_m": 0.02382614849030617,
+      "length_ratio_target_over_scaled_source": 0.733163893055117,
+      "head_error_after_pelvis_neck_alignment_m": 1.456266105137125,
+      "direction_dot": 0.03368365118876682
+    },
+    {
+      "source_bone": "middle_03_r",
+      "target_bone": "middle_03_r",
+      "source_parent": "middle_02_r",
+      "target_parent": "middle_02_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.034437234714125055,
+      "target_length_m": 0.02382614849030617,
+      "length_ratio_target_over_scaled_source": 0.7331626335698485,
+      "head_error_after_pelvis_neck_alignment_m": 1.4562863575608467,
+      "direction_dot": 0.03368360833837869
+    },
+    {
+      "source_bone": "neck_01",
+      "target_bone": "neck_01",
+      "source_parent": "spine_03",
+      "target_parent": "spine_03",
+      "parent_match_normalized": true,
+      "source_length_m": 0.08258660568221839,
+      "target_length_m": 0.10820972871339347,
+      "length_ratio_target_over_scaled_source": 1.3884538223831595,
+      "head_error_after_pelvis_neck_alignment_m": 0.029304858431723556,
+      "direction_dot": 0.8470063656568527
+    },
+    {
+      "source_bone": "pelvis",
+      "target_bone": "pelvis",
+      "source_parent": "root",
+      "target_parent": "Root",
+      "parent_match_normalized": true,
+      "source_length_m": 0.11537419969684694,
+      "target_length_m": 0.08867730563082607,
+      "length_ratio_target_over_scaled_source": 0.8144764596230246,
+      "head_error_after_pelvis_neck_alignment_m": 1.13300281209838e-08,
+      "direction_dot": 0.9801308140158653
+    },
+    {
+      "source_bone": "pinky_01_l",
+      "target_bone": "pinky_01_l",
+      "source_parent": "hand_l",
+      "target_parent": "hand_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.04029068395911026,
+      "target_length_m": 0.01886331752668004,
+      "length_ratio_target_over_scaled_source": 0.4961216558742254,
+      "head_error_after_pelvis_neck_alignment_m": 1.3705722287030324,
+      "direction_dot": -0.26996151357889175
+    },
+    {
+      "source_bone": "pinky_01_r",
+      "target_bone": "pinky_01_r",
+      "source_parent": "hand_r",
+      "target_parent": "hand_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.04029068395911026,
+      "target_length_m": 0.01886331752668004,
+      "length_ratio_target_over_scaled_source": 0.4961216558742254,
+      "head_error_after_pelvis_neck_alignment_m": 1.3705924223417194,
+      "direction_dot": -0.26996151357889175
+    },
+    {
+      "source_bone": "pinky_02_l",
+      "target_bone": "pinky_02_l",
+      "source_parent": "pinky_01_l",
+      "target_parent": "pinky_01_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.02766537328942783,
+      "target_length_m": 0.013763439984049178,
+      "length_ratio_target_over_scaled_source": 0.5271876259570747,
+      "head_error_after_pelvis_neck_alignment_m": 1.4059840202457003,
+      "direction_dot": -0.09239504799643328
+    },
+    {
+      "source_bone": "pinky_02_r",
+      "target_bone": "pinky_02_r",
+      "source_parent": "pinky_01_r",
+      "target_parent": "pinky_01_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.027665491141366436,
+      "target_length_m": 0.013763436473523303,
+      "length_ratio_target_over_scaled_source": 0.5271852457311987,
+      "head_error_after_pelvis_neck_alignment_m": 1.4060043822471355,
+      "direction_dot": -0.0923932282239548
+    },
+    {
+      "source_bone": "pinky_03_l",
+      "target_bone": "pinky_03_l",
+      "source_parent": "pinky_02_l",
+      "target_parent": "pinky_02_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.02816417673507843,
+      "target_length_m": 0.017517954440225015,
+      "length_ratio_target_over_scaled_source": 0.6591148260353444,
+      "head_error_after_pelvis_neck_alignment_m": 1.4282936450237629,
+      "direction_dot": -0.11866577373803011
+    },
+    {
+      "source_bone": "pinky_03_r",
+      "target_bone": "pinky_03_r",
+      "source_parent": "pinky_02_r",
+      "target_parent": "pinky_02_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.028163995948624582,
+      "target_length_m": 0.017517958684509536,
+      "length_ratio_target_over_scaled_source": 0.6591192166273558,
+      "head_error_after_pelvis_neck_alignment_m": 1.4283142347400815,
+      "direction_dot": -0.11868723942006909
+    },
+    {
+      "source_bone": "ring_01_l",
+      "target_bone": "ring_01_l",
+      "source_parent": "hand_l",
+      "target_parent": "hand_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.03932513119682489,
+      "target_length_m": 0.026393449721480677,
+      "length_ratio_target_over_scaled_source": 0.7112147037996603,
+      "head_error_after_pelvis_neck_alignment_m": 1.3862395707839703,
+      "direction_dot": -0.31394807808101177
+    },
+    {
+      "source_bone": "ring_01_r",
+      "target_bone": "ring_01_r",
+      "source_parent": "hand_r",
+      "target_parent": "hand_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.03932519161755359,
+      "target_length_m": 0.026393449721480677,
+      "length_ratio_target_over_scaled_source": 0.7112136110621835,
+      "head_error_after_pelvis_neck_alignment_m": 1.386259670561364,
+      "direction_dot": -0.3139481954276562
+    },
+    {
+      "source_bone": "ring_02_l",
+      "target_bone": "ring_02_l",
+      "source_parent": "ring_01_l",
+      "target_parent": "ring_01_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.030919575202927426,
+      "target_length_m": 0.021929459114860456,
+      "length_ratio_target_over_scaled_source": 0.751569505504309,
+      "head_error_after_pelvis_neck_alignment_m": 1.423212338162435,
+      "direction_dot": -0.1640379037708044
+    },
+    {
+      "source_bone": "ring_02_r",
+      "target_bone": "ring_02_r",
+      "source_parent": "ring_01_r",
+      "target_parent": "ring_01_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.030919455926395223,
+      "target_length_m": 0.021929459114860456,
+      "length_ratio_target_over_scaled_source": 0.7515724047986737,
+      "head_error_after_pelvis_neck_alignment_m": 1.4232326290521071,
+      "direction_dot": -0.16404421287143123
+    },
+    {
+      "source_bone": "ring_03_l",
+      "target_bone": "ring_03_l",
+      "source_parent": "ring_02_l",
+      "target_parent": "ring_02_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.03182260454292806,
+      "target_length_m": 0.02355503565734369,
+      "length_ratio_target_over_scaled_source": 0.7843732843367343,
+      "head_error_after_pelvis_neck_alignment_m": 1.4499386313005775,
+      "direction_dot": -0.08156625926494598
+    },
+    {
+      "source_bone": "ring_03_r",
+      "target_bone": "ring_03_r",
+      "source_parent": "ring_02_r",
+      "target_parent": "ring_02_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.03182260482605014,
+      "target_length_m": 0.02355503565734369,
+      "length_ratio_target_over_scaled_source": 0.7843732773582548,
+      "head_error_after_pelvis_neck_alignment_m": 1.449958801249459,
+      "direction_dot": -0.08155941027507652
+    },
+    {
+      "source_bone": "root",
+      "target_bone": "Root",
+      "source_parent": null,
+      "target_parent": null,
+      "parent_match_normalized": true,
+      "source_length_m": 0.9180680566194082,
+      "target_length_m": 0.036746852632581546,
+      "length_ratio_target_over_scaled_source": 0.042415053590519065,
+      "head_error_after_pelvis_neck_alignment_m": 0.8098129170236172,
+      "direction_dot": -0.6882044672966003
+    },
+    {
+      "source_bone": "spine_01",
+      "target_bone": "spine_01",
+      "source_parent": "pelvis",
+      "target_parent": "pelvis",
+      "parent_match_normalized": true,
+      "source_length_m": 0.12403491743340372,
+      "target_length_m": 0.06802926205369442,
+      "length_ratio_target_over_scaled_source": 0.581201260094196,
+      "head_error_after_pelvis_neck_alignment_m": 0.04690220953941889,
+      "direction_dot": 0.9388671107590199
+    },
+    {
+      "source_bone": "spine_02",
+      "target_bone": "spine_02",
+      "source_parent": "spine_01",
+      "target_parent": "spine_01",
+      "parent_match_normalized": true,
+      "source_length_m": 0.14127199474674013,
+      "target_length_m": 0.07507408430584966,
+      "length_ratio_target_over_scaled_source": 0.563130066160567,
+      "head_error_after_pelvis_neck_alignment_m": 0.09924485878476894,
+      "direction_dot": 0.9999613026739098
+    },
+    {
+      "source_bone": "spine_03",
+      "target_bone": "spine_03",
+      "source_parent": "spine_02",
+      "target_parent": "spine_02",
+      "parent_match_normalized": true,
+      "source_length_m": 0.16646787296553672,
+      "target_length_m": 0.14428875938551625,
+      "length_ratio_target_over_scaled_source": 0.9184950455657974,
+      "head_error_after_pelvis_neck_alignment_m": 0.1560249168661052,
+      "direction_dot": 0.9945989199914038
+    },
+    {
+      "source_bone": "thigh_l",
+      "target_bone": "thigh_l",
+      "source_parent": "pelvis",
+      "target_parent": "pelvis",
+      "parent_match_normalized": true,
+      "source_length_m": 0.40030987791431205,
+      "target_length_m": 0.3944412530982731,
+      "length_ratio_target_over_scaled_source": 1.0441449015644246,
+      "head_error_after_pelvis_neck_alignment_m": 0.19104866124156408,
+      "direction_dot": 0.9916991420905106
+    },
+    {
+      "source_bone": "thigh_r",
+      "target_bone": "thigh_r",
+      "source_parent": "pelvis",
+      "target_parent": "pelvis",
+      "parent_match_normalized": true,
+      "source_length_m": 0.40030987791431205,
+      "target_length_m": 0.3944412530982731,
+      "length_ratio_target_over_scaled_source": 1.0441449015644246,
+      "head_error_after_pelvis_neck_alignment_m": 0.19104866459298386,
+      "direction_dot": 0.9916991420905106
+    },
+    {
+      "source_bone": "thumb_01_l",
+      "target_bone": "thumb_01_l",
+      "source_parent": "hand_l",
+      "target_parent": "hand_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.04303004251227287,
+      "target_length_m": 0.028199804637400773,
+      "length_ratio_target_over_scaled_source": 0.6944629384255594,
+      "head_error_after_pelvis_neck_alignment_m": 1.2954926362076824,
+      "direction_dot": 0.40255342423915863
+    },
+    {
+      "source_bone": "thumb_01_r",
+      "target_bone": "thumb_01_r",
+      "source_parent": "hand_r",
+      "target_parent": "hand_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.04303004082137104,
+      "target_length_m": 0.028199804637400773,
+      "length_ratio_target_over_scaled_source": 0.6944629657150676,
+      "head_error_after_pelvis_neck_alignment_m": 1.2955118003564146,
+      "direction_dot": 0.4025534838438034
+    },
+    {
+      "source_bone": "thumb_02_l",
+      "target_bone": "thumb_02_l",
+      "source_parent": "thumb_01_l",
+      "target_parent": "thumb_01_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.0490780662078484,
+      "target_length_m": 0.03243822139381293,
+      "length_ratio_target_over_scaled_source": 0.7003971021304459,
+      "head_error_after_pelvis_neck_alignment_m": 1.3176544197899425,
+      "direction_dot": 0.10323239862918854
+    },
+    {
+      "source_bone": "thumb_02_r",
+      "target_bone": "thumb_02_r",
+      "source_parent": "thumb_01_r",
+      "target_parent": "thumb_01_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.04907794671599737,
+      "target_length_m": 0.03243822139381293,
+      "length_ratio_target_over_scaled_source": 0.7003988074125898,
+      "head_error_after_pelvis_neck_alignment_m": 1.3176733846012882,
+      "direction_dot": 0.10323281586170197
+    },
+    {
+      "source_bone": "thumb_03_l",
+      "target_bone": "thumb_03_l",
+      "source_parent": "thumb_02_l",
+      "target_parent": "thumb_02_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.040862317039749164,
+      "target_length_m": 0.02492816408341957,
+      "length_ratio_target_over_scaled_source": 0.646460590685082,
+      "head_error_after_pelvis_neck_alignment_m": 1.353239014669757,
+      "direction_dot": 0.12530425190925598
+    },
+    {
+      "source_bone": "thumb_03_r",
+      "target_bone": "thumb_03_r",
+      "source_parent": "thumb_02_r",
+      "target_parent": "thumb_02_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.04086249509969017,
+      "target_length_m": 0.02492816408341957,
+      "length_ratio_target_over_scaled_source": 0.646457773707451,
+      "head_error_after_pelvis_neck_alignment_m": 1.353257731299494,
+      "direction_dot": 0.12530475854873657
+    },
+    {
+      "source_bone": "upperarm_l",
+      "target_bone": "upperarm_l",
+      "source_parent": "clavicle_l",
+      "target_parent": "clavicle_l",
+      "parent_match_normalized": true,
+      "source_length_m": 0.274440246200325,
+      "target_length_m": 0.2421495564355735,
+      "length_ratio_target_over_scaled_source": 0.9349978811827693,
+      "head_error_after_pelvis_neck_alignment_m": 0.3545534497161161,
+      "direction_dot": -0.6660084054456092
+    },
+    {
+      "source_bone": "upperarm_r",
+      "target_bone": "upperarm_r",
+      "source_parent": "clavicle_r",
+      "target_parent": "clavicle_r",
+      "parent_match_normalized": true,
+      "source_length_m": 0.27444024517961324,
+      "target_length_m": 0.2421495564355735,
+      "length_ratio_target_over_scaled_source": 0.9349978846602598,
+      "head_error_after_pelvis_neck_alignment_m": 0.3545534490183861,
+      "direction_dot": -0.6660085253788566
+    }
+  ],
+  "imported_actions_count": 45,
+  "imported_actions": [
+    {
+      "name": "Armature|Armature|A_TPose",
+      "frame_start": 1.0,
+      "frame_end": 76.0,
+      "duration_frames": 75.0
+    },
+    {
+      "name": "Armature|Armature|Crouch_Fwd_Loop",
+      "frame_start": 1.0,
+      "frame_end": 61.0,
+      "duration_frames": 60.0
+    },
+    {
+      "name": "Armature|Armature|Crouch_Idle_Loop",
+      "frame_start": 1.0,
+      "frame_end": 89.0,
+      "duration_frames": 88.0
+    },
+    {
+      "name": "Armature|Armature|Dance_Loop",
+      "frame_start": 1.0,
+      "frame_end": 31.0,
+      "duration_frames": 30.0
+    },
+    {
+      "name": "Armature|Armature|Death01",
+      "frame_start": 1.0,
+      "frame_end": 73.0,
+      "duration_frames": 72.0
+    },
+    {
+      "name": "Armature|Armature|Driving_Loop",
+      "frame_start": 1.0,
+      "frame_end": 51.0,
+      "duration_frames": 50.0
+    },
+    {
+      "name": "Armature|Armature|Fixing_Kneeling",
+      "frame_start": 1.0,
+      "frame_end": 157.0,
+      "duration_frames": 156.0
+    },
+    {
+      "name": "Armature|Armature|Hit_Chest",
+      "frame_start": 1.0,
+      "frame_end": 11.0,
+      "duration_frames": 10.0
+    },
+    {
+      "name": "Armature|Armature|Hit_Head",
+      "frame_start": 1.0,
+      "frame_end": 14.0,
+      "duration_frames": 13.0
+    },
+    {
+      "name": "Armature|Armature|Idle_Loop",
+      "frame_start": 1.0,
+      "frame_end": 76.0,
+      "duration_frames": 75.0
+    },
+    {
+      "name": "Armature|Armature|Idle_Talking_Loop",
+      "frame_start": 1.0,
+      "frame_end": 89.0,
+      "duration_frames": 88.0
+    },
+    {
+      "name": "Armature|Armature|Idle_Torch_Loop",
+      "frame_start": 1.0,
+      "frame_end": 39.0,
+      "duration_frames": 38.0
+    },
+    {
+      "name": "Armature|Armature|Interact",
+      "frame_start": 1.0,
+      "frame_end": 61.0,
+      "duration_frames": 60.0
+    },
+    {
+      "name": "Armature|Armature|Jog_Fwd_Loop",
+      "frame_start": 1.0,
+      "frame_end": 29.0,
+      "duration_frames": 28.0
+    },
+    {
+      "name": "Armature|Armature|Jump_Land",
+      "frame_start": 1.0,
+      "frame_end": 39.0,
+      "duration_frames": 38.0
+    },
+    {
+      "name": "Armature|Armature|Jump_Loop",
+      "frame_start": 1.0,
+      "frame_end": 76.0,
+      "duration_frames": 75.0
+    },
+    {
+      "name": "Armature|Armature|Jump_Start",
+      "frame_start": 1.0,
+      "frame_end": 41.0,
+      "duration_frames": 40.0
+    },
+    {
+      "name": "Armature|Armature|PickUp_Table",
+      "frame_start": 1.0,
+      "frame_end": 26.0,
+      "duration_frames": 25.0
+    },
+    {
+      "name": "Armature|Armature|Pistol_Aim_Down",
+      "frame_start": 1.0,
+      "frame_end": 6.0,
+      "duration_frames": 5.0
+    },
+    {
+      "name": "Armature|Armature|Pistol_Aim_Neutral",
+      "frame_start": 1.0,
+      "frame_end": 6.0,
+      "duration_frames": 5.0
+    },
+    {
+      "name": "Armature|Armature|Pistol_Aim_Up",
+      "frame_start": 1.0,
+      "frame_end": 6.0,
+      "duration_frames": 5.0
+    },
+    {
+      "name": "Armature|Armature|Pistol_Idle_Loop",
+      "frame_start": 1.0,
+      "frame_end": 51.0,
+      "duration_frames": 50.0
+    },
+    {
+      "name": "Armature|Armature|Pistol_Reload",
+      "frame_start": 1.0,
+      "frame_end": 51.0,
+      "duration_frames": 50.0
+    },
+    {
+      "name": "Armature|Armature|Pistol_Shoot",
+      "frame_start": 1.0,
+      "frame_end": 20.0,
+      "duration_frames": 19.0
+    },
+    {
+      "name": "Armature|Armature|Punch_Cross",
+      "frame_start": 1.0,
+      "frame_end": 31.0,
+      "duration_frames": 30.0
+    },
+    {
+      "name": "Armature|Armature|Punch_Jab",
+      "frame_start": 1.0,
+      "frame_end": 27.0,
+      "duration_frames": 26.0
+    },
+    {
+      "name": "Armature|Armature|Push_Loop",
+      "frame_start": 1.0,
+      "frame_end": 81.0,
+      "duration_frames": 80.0
+    },
+    {
+      "name": "Armature|Armature|Roll",
+      "frame_start": 1.0,
+      "frame_end": 45.0,
+      "duration_frames": 44.0
+    },
+    {
+      "name": "Armature|Armature|Roll_RM",
+      "frame_start": 1.0,
+      "frame_end": 45.0,
+      "duration_frames": 44.0
+    },
+    {
+      "name": "Armature|Armature|Sitting_Enter",
+      "frame_start": 1.0,
+      "frame_end": 40.0,
+      "duration_frames": 39.0
+    },
+    {
+      "name": "Armature|Armature|Sitting_Exit",
+      "frame_start": 1.0,
+      "frame_end": 32.0,
+      "duration_frames": 31.0
+    },
+    {
+      "name": "Armature|Armature|Sitting_Idle_Loop",
+      "frame_start": 1.0,
+      "frame_end": 51.0,
+      "duration_frames": 50.0
+    },
+    {
+      "name": "Armature|Armature|Sitting_Talking_Loop",
+      "frame_start": 1.0,
+      "frame_end": 89.0,
+      "duration_frames": 88.0
+    },
+    {
+      "name": "Armature|Armature|Spell_Simple_Enter",
+      "frame_start": 1.0,
+      "frame_end": 17.0,
+      "duration_frames": 16.0
+    },
+    {
+      "name": "Armature|Armature|Spell_Simple_Exit",
+      "frame_start": 1.0,
+      "frame_end": 14.0,
+      "duration_frames": 13.0
+    },
+    {
+      "name": "Armature|Armature|Spell_Simple_Idle_Loop",
+      "frame_start": 1.0,
+      "frame_end": 64.0,
+      "duration_frames": 63.0
+    },
+    {
+      "name": "Armature|Armature|Spell_Simple_Shoot",
+      "frame_start": 1.0,
+      "frame_end": 16.0,
+      "duration_frames": 15.0
+    },
+    {
+      "name": "Armature|Armature|Sprint_Loop",
+      "frame_start": 1.0,
+      "frame_end": 21.0,
+      "duration_frames": 20.0
+    },
+    {
+      "name": "Armature|Armature|Swim_Fwd_Loop",
+      "frame_start": 1.0,
+      "frame_end": 41.0,
+      "duration_frames": 40.0
+    },
+    {
+      "name": "Armature|Armature|Swim_Idle_Loop",
+      "frame_start": 1.0,
+      "frame_end": 101.0,
+      "duration_frames": 100.0
+    },
+    {
+      "name": "Armature|Armature|Sword_Attack",
+      "frame_start": 1.0,
+      "frame_end": 47.0,
+      "duration_frames": 46.0
+    },
+    {
+      "name": "Armature|Armature|Sword_Attack_RM",
+      "frame_start": 1.0,
+      "frame_end": 47.0,
+      "duration_frames": 46.0
+    },
+    {
+      "name": "Armature|Armature|Sword_Idle",
+      "frame_start": 1.0,
+      "frame_end": 51.0,
+      "duration_frames": 50.0
+    },
+    {
+      "name": "Armature|Armature|Walk_Formal_Loop",
+      "frame_start": 1.0,
+      "frame_end": 41.0,
+      "duration_frames": 40.0
+    },
+    {
+      "name": "Armature|Armature|Walk_Loop",
+      "frame_start": 1.0,
+      "frame_end": 41.0,
+      "duration_frames": 40.0
+    }
+  ],
+  "required_semantic_actions": [
+    "idle",
+    "walk",
+    "run",
+    "sprint",
+    "jump",
+    "fall",
+    "land",
+    "dodge",
+    "block",
+    "parry",
+    "light1",
+    "light2",
+    "light3",
+    "heavy",
+    "skill1",
+    "skill2",
+    "skill3",
+    "hit",
+    "stagger",
+    "death",
+    "interact",
+    "heal",
+    "switch"
+  ],
+  "name_only_candidates_by_semantic": {
+    "idle": [
+      "Armature|Armature|Crouch_Idle_Loop",
+      "Armature|Armature|Idle_Loop",
+      "Armature|Armature|Idle_Talking_Loop",
+      "Armature|Armature|Idle_Torch_Loop",
+      "Armature|Armature|Pistol_Idle_Loop",
+      "Armature|Armature|Sitting_Idle_Loop",
+      "Armature|Armature|Spell_Simple_Idle_Loop",
+      "Armature|Armature|Swim_Idle_Loop",
+      "Armature|Armature|Sword_Idle"
+    ],
+    "walk": [
+      "Armature|Armature|Walk_Formal_Loop",
+      "Armature|Armature|Walk_Loop"
+    ],
+    "run": [
+      "Armature|Armature|Jog_Fwd_Loop"
+    ],
+    "sprint": [
+      "Armature|Armature|Sprint_Loop"
+    ],
+    "jump": [
+      "Armature|Armature|Jump_Land",
+      "Armature|Armature|Jump_Loop",
+      "Armature|Armature|Jump_Start"
+    ],
+    "fall": [
+      "Armature|Armature|Jump_Loop"
+    ],
+    "land": [
+      "Armature|Armature|Jump_Land"
+    ],
+    "dodge": [
+      "Armature|Armature|Roll",
+      "Armature|Armature|Roll_RM"
+    ],
+    "block": [],
+    "parry": [],
+    "light1": [
+      "Armature|Armature|Sword_Attack",
+      "Armature|Armature|Sword_Attack_RM"
+    ],
+    "light2": [
+      "Armature|Armature|Sword_Attack",
+      "Armature|Armature|Sword_Attack_RM"
+    ],
+    "light3": [
+      "Armature|Armature|Sword_Attack",
+      "Armature|Armature|Sword_Attack_RM"
+    ],
+    "heavy": [],
+    "skill1": [
+      "Armature|Armature|Spell_Simple_Enter",
+      "Armature|Armature|Spell_Simple_Exit",
+      "Armature|Armature|Spell_Simple_Idle_Loop",
+      "Armature|Armature|Spell_Simple_Shoot"
+    ],
+    "skill2": [
+      "Armature|Armature|Spell_Simple_Enter",
+      "Armature|Armature|Spell_Simple_Exit",
+      "Armature|Armature|Spell_Simple_Idle_Loop",
+      "Armature|Armature|Spell_Simple_Shoot"
+    ],
+    "skill3": [
+      "Armature|Armature|Spell_Simple_Enter",
+      "Armature|Armature|Spell_Simple_Exit",
+      "Armature|Armature|Spell_Simple_Idle_Loop",
+      "Armature|Armature|Spell_Simple_Shoot"
+    ],
+    "hit": [
+      "Armature|Armature|Hit_Chest",
+      "Armature|Armature|Hit_Head"
+    ],
+    "stagger": [],
+    "death": [
+      "Armature|Armature|Death01"
+    ],
+    "interact": [
+      "Armature|Armature|Interact"
+    ],
+    "heal": [],
+    "switch": []
+  },
+  "direct_compatible": false,
+  "limitations": [
+    "no retargeting performed",
+    "name candidates are not semantic acceptance",
+    "no deformation or pose quality review",
+    "no export or runtime budget validation"
+  ]
+}

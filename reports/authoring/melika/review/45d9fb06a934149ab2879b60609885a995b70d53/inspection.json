@@ -1,0 +1,129 @@
+{
+  "schema": "sunfall.melika.A1-review.v1",
+  "input": "/home/runner/work/Arena-SUNFALL/Arena-SUNFALL/reports/authoring/melika/A1/45d9fb06a934149ab2879b60609885a995b70d53/melika-base-rigged.blend",
+  "input_bytes": 2088634,
+  "input_sha256": "9f25f249687658cf9f2e5ed1421119174d75b2abf8481d1816a123c440aa96e6",
+  "blender": "4.5.18 LTS",
+  "body_vertices": 19158,
+  "body_polygons": 18486,
+  "body_base_fan_triangles": 36972,
+  "evaluated_vertices": 8028,
+  "evaluated_polygons": 9514,
+  "evaluated_fan_triangles": 16052,
+  "bounds_xyz_m": [
+    [
+      -0.49891939759254456,
+      0.49891939759254456
+    ],
+    [
+      -0.3266872763633728,
+      0.11069486290216446
+    ],
+    [
+      0.0,
+      1.6999999284744263
+    ]
+  ],
+  "height_m": 1.6999999284744263,
+  "body_material_slots": 1,
+  "materials": [
+    {
+      "name": "A1_Neutral_SkinScreen",
+      "node_based": true,
+      "image_textures": []
+    }
+  ],
+  "uv_layer_count": 1,
+  "active_uv": "UVMap",
+  "uv_nonzero_source_triangle_fraction": 1.0,
+  "uv_degenerate_triangles": 0,
+  "weighted_vertex_fraction": 1.0,
+  "blended_vertex_fraction": 1.0,
+  "unweighted_vertex_fraction": 0.0,
+  "bone_count": 73,
+  "pose_action": null,
+  "actions": [],
+  "armature_modifiers": [
+    {
+      "name": "Armature",
+      "enabled_viewport": true,
+      "enabled_render": true
+    }
+  ],
+  "other_modifiers": [
+    {
+      "name": "Hide helpers",
+      "type": "MASK",
+      "ratio": null,
+      "enabled_viewport": true,
+      "enabled_render": true
+    },
+    {
+      "name": "A1_BodyBudget_Decimate",
+      "type": "DECIMATE",
+      "ratio": 0.6000000238418579,
+      "enabled_viewport": true,
+      "enabled_render": true
+    }
+  ],
+  "exported_character_glb_present": false,
+  "qualification_note": "A1 base only; no authored hair/scarf/clothing/equipment/action set or visual approval.",
+  "renders": [
+    "front.png",
+    "side.png",
+    "back.png",
+    "front_no_decimation.png",
+    "front_no_armature.png",
+    "front_raw_mesh.png",
+    "front_decimate_065_inverted.png",
+    "front_decimate_050_inverted.png",
+    "front_decimate_065_normal.png",
+    "front_decimate_050_normal.png",
+    "front_decimate_060_normal.png",
+    "front_mask_helpers.png"
+  ],
+  "decimation_scenarios": [
+    {
+      "scenario": "front_decimate_065_inverted",
+      "requested_ratio": 0.65,
+      "invert_vertex_group": true,
+      "evaluated_triangles": 17390,
+      "evaluated_vertices": 8697
+    },
+    {
+      "scenario": "front_decimate_050_inverted",
+      "requested_ratio": 0.5,
+      "invert_vertex_group": true,
+      "evaluated_triangles": 16000,
+      "evaluated_vertices": 8002
+    },
+    {
+      "scenario": "front_decimate_065_normal",
+      "requested_ratio": 0.65,
+      "invert_vertex_group": false,
+      "evaluated_triangles": 17390,
+      "evaluated_vertices": 8697
+    },
+    {
+      "scenario": "front_decimate_050_normal",
+      "requested_ratio": 0.5,
+      "invert_vertex_group": false,
+      "evaluated_triangles": 13378,
+      "evaluated_vertices": 6691
+    },
+    {
+      "scenario": "front_decimate_060_normal",
+      "requested_ratio": 0.6,
+      "invert_vertex_group": false,
+      "evaluated_triangles": 16052,
+      "evaluated_vertices": 8028
+    },
+    {
+      "scenario": "front_mask_helpers",
+      "requested_ratio": null,
+      "invert_vertex_group": null,
+      "evaluated_triangles": 16052,
+      "evaluated_vertices": 8028
+    }
+  ]
+}

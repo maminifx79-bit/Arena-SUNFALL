@@ -1,0 +1,37 @@
+The 'mpfb' addon does not exist!?
+Could not read preference mpfb_user_data
+Log config does not exist. Creating empty template.
+Will rewrite log config /home/runner/.config/blender/4.5/mpfb/config/log_levels.json
+The 'mpfb' addon does not exist!?
+[WARN ] services.locationservice ...............: Could not read preference mpfb_user_data
+[WARN ] services.locationservice ...............: User home directory does not exist /home/runner/work/_temp/mpfb-user-data/mpfb
+The 'mpfb' addon does not exist!?
+[WARN ] services.locationservice ...............: Could not read preference mpfb_second_root
+The 'mpfb' addon does not exist!?
+[WARN ] services.locationservice ...............: Could not read preference mh_user_data
+The 'mpfb' addon does not exist!?
+[WARN ] services.locationservice ...............: Could not read preference mh_auto_user_data
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] services.locationservice ...............: Creating relevant directory: /home/runner/work/_temp/mpfb-user-data/mpfb
+[INFO ] services.locationservice ...............: Creating relevant directory: /home/runner/work/_temp/mpfb-user-data/mpfb/data
+[INFO ] services.locationservice ...............: Creating relevant directory: /home/runner/work/_temp/mpfb-user-data/mpfb/config
+[INFO ] services.locationservice ...............: Creating relevant directory: /home/runner/work/_temp/mpfb-user-data/mpfb/cache
+[INFO ] services.locationservice ...............: Creating relevant directory: /home/runner/work/_temp/mpfb-user-data/mpfb/logs
+The 'mpfb' addon does not exist!?
+Traceback (most recent call last):
+  File "/home/runner/work/Arena-SUNFALL/Arena-SUNFALL/scripts/authoring/build_melika_base.py", line 30, in <module>
+    mpfb.register()
+  File "/home/runner/work/_temp/mpfb2-source/makehumancommunity-mpfb2-2323214/src/mpfb/__init__.py", line 198, in register
+    from .services import LogService  # This will also cascade import the other services
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/mpfb2-source/makehumancommunity-mpfb2-2323214/src/mpfb/services/__init__.py", line 27, in <module>
+    from .uiservice import UiService
+  File "/home/runner/work/_temp/mpfb2-source/makehumancommunity-mpfb2-2323214/src/mpfb/services/uiservice.py", line 354, in <module>
+    UiService = _UiService()  # pylint: disable=C0103
+                ^^^^^^^^^^^^
+  File "/home/runner/work/_temp/mpfb2-source/makehumancommunity-mpfb2-2323214/src/mpfb/services/uiservice.py", line 58, in __init__
+    label = get_preference("mpfb_shelf_label")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/mpfb2-source/makehumancommunity-mpfb2-2323214/src/mpfb/__init__.py", line 111, in get_preference
+    raise ValueError("I don't seem to exist")
+ValueError: I don't seem to exist

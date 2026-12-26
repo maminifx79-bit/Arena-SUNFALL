@@ -1,0 +1,114 @@
+Opening source with Blender 4.5.18 LTS: /home/runner/work/Arena-SUNFALL/Arena-SUNFALL/assets/sources/tera-human/character.blend
+Read blend: "/home/runner/work/Arena-SUNFALL/Arena-SUNFALL/assets/sources/tera-human/character.blend"
+Warning: region type 4 missing in space type "Info" (id: 7) - removing region
+Opened source; scenes=3 objects=21 actions=2
+Exporting screening derivative from scene 'Attack'
+INFO Draco mesh compression is available, use library at /opt/hostedtoolcache/Python/3.11.11/x64/lib/python3.11/site-packages/bpy/4.5/scripts/addons_core/io_scene_gltf2/libextern_draco.so
+17:58:12 | INFO: Starting glTF 2.0 export
+17:58:12 | INFO: Extracting primitive: Cube
+17:58:12 | INFO: Primitives created: 1
+17:58:12 | INFO: Extracting primitive: Cube
+17:58:12 | INFO: Primitives created: 1
+17:58:12 | INFO: Extracting primitive: Cube
+17:58:12 | INFO: Primitives created: 1
+17:58:12 | INFO: Finished glTF 2.0 export in 0.07547283172607422 s
+
+{
+  "status": "EXPORTED_FOR_BROWSER_REVIEW",
+  "blender": "4.5.18 LTS",
+  "source": "assets/sources/tera-human/character.blend",
+  "source_sha256": "1e65587e882684dbf9b2327377f84b999a5c4a343cdcf0ea0a660e5fd8d452dc",
+  "license": "CC-BY-SA-3.0",
+  "scene_count": 3,
+  "scenes": [
+    {
+      "name": "Attack",
+      "mesh_objects": 1,
+      "armatures": 1,
+      "vertices": 64,
+      "polygons": 48,
+      "materials": [
+        "Character"
+      ],
+      "bones": [
+        "Arm_Left",
+        "Arm_Right",
+        "Body",
+        "Cape",
+        "Head",
+        "Leg_Left",
+        "Leg_Right"
+      ]
+    },
+    {
+      "name": "Original",
+      "mesh_objects": 1,
+      "armatures": 1,
+      "vertices": 64,
+      "polygons": 48,
+      "materials": [
+        "Character"
+      ],
+      "bones": [
+        "Arm_Left",
+        "Arm_Right",
+        "Body",
+        "Cape",
+        "Head",
+        "Leg_Left",
+        "Leg_Right"
+      ]
+    },
+    {
+      "name": "Walk",
+      "mesh_objects": 1,
+      "armatures": 1,
+      "vertices": 64,
+      "polygons": 48,
+      "materials": [
+        "Character"
+      ],
+      "bones": [
+        "Arm_Left",
+        "Arm_Right",
+        "Body",
+        "Cape",
+        "Head",
+        "Leg_Left",
+        "Leg_Right"
+      ]
+    }
+  ],
+  "selected_scene": "Attack",
+  "mesh_objects": [
+    "Player.002"
+  ],
+  "armatures": [
+    {
+      "name": "Armature.002",
+      "bones": 7
+    }
+  ],
+  "actions": [
+    {
+      "name": "OriginalAction",
+      "frames": [
+        0.0,
+        10.0
+      ],
+      "fcurves": 70
+    },
+    {
+      "name": "WalkAction",
+      "frames": [
+        0.0,
+        20.0
+      ],
+      "fcurves": 30
+    }
+  ],
+  "screening_glb": "candidate-human.glb",
+  "screening_glb_bytes": 56440,
+  "screening_glb_sha256": "9bdc3c78cda946bbaa4e7d88c08d1b51baeec78b4543d5eb7dda0be771bfce57",
+  "limitation": "Unmodified source export for screening only; not authored or heroine-qualified."
+}

@@ -1,0 +1,6 @@
+Read blend: "/home/runner/work/_temp/melika-A1/melika-base-rigged.blend"
+FBX version: 7400
+Traceback (most recent call last):
+  File "/home/runner/work/Arena-SUNFALL/Arena-SUNFALL/scripts/authoring/probe_melika_ual.py", line 406, in <module>
+    raise RuntimeError("Full-motion, yaw or preserved-vertical trajectory control failed")
+RuntimeError: Full-motion, yaw or preserved-vertical trajectory control failed

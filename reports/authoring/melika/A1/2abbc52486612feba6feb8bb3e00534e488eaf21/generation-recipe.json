@@ -1,0 +1,53 @@
+{
+  "contribution_notice": "Identity/topology registration only; does not prove the final derivative meets PRD 7.4 source-triangle contribution floor.",
+  "face_identity_attribute": "MPFB_SourceFaceIndex on working derivative, polygon ordinal matches registered OBJ face order when exact-topology flag is true",
+  "generated_start_base": {
+    "bytes": 1896830,
+    "path": "mpfb-generated-start.blend",
+    "polygons": 18486,
+    "sha256": "6adfc01a05cfc99d9118671769d26eb44f852ee694591810148a4b5b2b9b339e",
+    "source_topology_exact_unoriented_face_sets": true,
+    "vertices": 19158
+  },
+  "generation": {
+    "detailed_helpers": false,
+    "explicit_random_seed": null,
+    "extra_vertex_groups": true,
+    "feet_on_ground": true,
+    "macro_detail_dict": {
+      "age": 0.62,
+      "cupsize": 0.5,
+      "firmness": 0.5,
+      "gender": 0.98,
+      "height": 0.5,
+      "muscle": 0.5,
+      "proportions": 0.5,
+      "race": {
+        "african": 0.33,
+        "asian": 0.33,
+        "caucasian": 0.33
+      },
+      "weight": 0.5
+    },
+    "mask_helpers": false,
+    "operation": "HumanService.create_human",
+    "scale": 0.1003229
+  },
+  "mpfb2_archive": {
+    "bundled_graphical_asset_license": "CC0-1.0",
+    "bytes": 46036453,
+    "code_license": "GPL-3.0-or-later",
+    "path": "mpfb2-source-232321450cb8f1090efb30dd70465c6749dc94d6.zip",
+    "sha256": "64f9ea2186a3f0a43a545f7cde9c90497bcb9b5f1d7140de2eee3e5e1769426f"
+  },
+  "mpfb2_revision": "232321450cb8f1090efb30dd70465c6749dc94d6",
+  "schema": "sunfall.melika.mpfb-generated-base-recipe.v1",
+  "source_base_obj": {
+    "bytes": 1749303,
+    "path": "src/mpfb/data/3dobjs/base.obj",
+    "polygons": 18486,
+    "registered_fan_triangles": 36972,
+    "sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+    "vertices": 19158
+  }
+}

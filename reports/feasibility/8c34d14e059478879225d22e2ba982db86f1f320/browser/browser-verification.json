@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "browser": "158.0.8127.0",
+  "renderer": "WebKit WebGL",
+  "fileUrl": "file:///home/runner/work/_temp/sunfall%20probe_%E6%97%A5%E6%9C%AC/SUNFALL%20P0%20offline_%E6%97%A5%E6%9C%AC.html",
+  "offline": true,
+  "externalRequests": [],
+  "pageErrors": [],
+  "application": {
+    "status": "PASS",
+    "title": "SUNFALL P0 offline WebGL2 probe",
+    "webgl2": true,
+    "renderer": "WebKit WebGL",
+    "vendor": "WebKit",
+    "embeddedGlbBytes": 438044,
+    "meshes": 1,
+    "skinnedMeshes": 1,
+    "skeletonBones": 19,
+    "animationClips": [
+      {
+        "name": "animation_0",
+        "duration": 2
+      }
+    ],
+    "mixerTime": 0.25,
+    "drawCalls": 1,
+    "triangles": 4672,
+    "canvas": [
+      960,
+      540
+    ],
+    "bounds": {
+      "min": [
+        -0.5691369907754137,
+        -1.750459405614277e-7,
+        -0.1310000729160626
+      ],
+      "max": [
+        0.5691368729438866,
+        1.506550305236921,
+        0.18095405761724298
+      ]
+    }
+  },
+  "applicationError": null,
+  "htmlBytes": 1221429,
+  "htmlSha256": "83df69a9cee1b619755952c5f1669f2e8c3a8728c33e1547834673376bee67a7"
+}

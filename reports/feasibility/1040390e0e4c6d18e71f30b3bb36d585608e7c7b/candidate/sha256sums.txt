@@ -1,0 +1,4 @@
+9bdc3c78cda946bbaa4e7d88c08d1b51baeec78b4543d5eb7dda0be771bfce57  ./candidate-human.glb
+00bb90ab92cc5ab063dd9bd6985e210128673bc8bda50b2baaaa4df6399fd306  ./candidate-screen.json
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./exit-status.txt
+83655c7f5db1b7389d002de2901b36f2e360cd415069d212aa6e63882aa7f45d  ./screen.log

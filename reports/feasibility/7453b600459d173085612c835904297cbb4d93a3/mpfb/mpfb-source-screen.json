@@ -1,0 +1,37 @@
+{
+  "schema": "sunfall.mpfb-source-import.v1",
+  "status": "SOURCE_IMPORTED_EDITABLE_MASTER",
+  "source_path": "assets/sources/mpfb2-base/base.obj",
+  "source_bytes": 1749303,
+  "source_sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+  "blender": "4.5.18 LTS",
+  "mesh_objects": 1,
+  "vertices": 19158,
+  "polygons": 18486,
+  "triangles_fan_estimate": 36972,
+  "uv_layer_entries_by_object": {
+    "base": 73944
+  },
+  "material_names": [],
+  "bounds_min": [
+    -4.973199844360352,
+    -3.2563998699188232,
+    -8.448800086975098
+  ],
+  "bounds_max": [
+    4.973199844360352,
+    1.1033999919891357,
+    8.496700286865234
+  ],
+  "editable_master": {
+    "path": "mpfb-base-import.blend",
+    "bytes": 897969,
+    "sha256": "883200cd3665d43195723f47dc632966081252daa7853a4ce38c7666a8a3e2b3"
+  },
+  "limitations": [
+    "unrigged",
+    "untextured authored heroine not created",
+    "no clips",
+    "no quality or owner approval claim"
+  ]
+}

@@ -1,0 +1,20 @@
+SUNFALL W1 normal-Git real .blend recovery transcript
+
+Command: isolated HTTPS clone and exact object extraction
+Repository: https://github.com/maminifx79-bit/Arena-SUNFALL.git
+Revision: 1b271e56dc2edc5243ad05a9ad92c281b8f26a0d
+Path: reports/feasibility/c92d84db615d8b643a70f11dda2d2978a105a15c/blender/cesium-man-edited.blend
+
+Observed:
+  git clone --no-checkout --filter=blob:none ... /tmp/sunfall-blend-recovery -> exit 0, 0.481 s
+  git show <revision>:<path> > recovered.blend -> exit 0
+  original bytes: 2029878
+  recovered bytes: 2029878
+  original SHA-256: 15a60805c4ec4bf9de50fa566b7f6104d8ab2bdd34f0042c394344818a78bf46
+  recovered SHA-256: 15a60805c4ec4bf9de50fa566b7f6104d8ab2bdd34f0042c394344818a78bf46
+  byte comparison: PASS
+  cloned .git directory: 5289573 bytes
+  repository active footprint: 22005508 bytes
+  LFS pointer: no; recovered object is the exact binary content
+
+Boundary: this is an actual editable Blender master, but it is 2.03 MB, not tens of MB. It proves exact recovery at that measured size only; it does not close the explicitly requested tens-of-MB representative-scale proof or justify linear extrapolation. The matching source file is the existing technical CesiumMan authoring fixture, not heroine content.

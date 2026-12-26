@@ -1,0 +1,37 @@
+{
+  "schema": "sunfall.melika.A2-readback.v1",
+  "blend_reopened": true,
+  "blend_bytes": 3562426,
+  "glb_bytes": 2911464,
+  "glb_mesh_count": 16,
+  "glb_skin_count": 1,
+  "glb_material_count": 7,
+  "glb_animation_count": 0,
+  "glb_joint_count": 73,
+  "scene_object_count": 17,
+  "actions_in_reopened_blend": 0,
+  "material_names": [
+    "Melika_Aged_Bronze",
+    "Melika_Blackened_Steel",
+    "Melika_Charcoal_Leather",
+    "Melika_Dark_Hair",
+    "Melika_Ember_Scarf",
+    "Melika_Forged_Edge",
+    "Melika_Skin_WarmPBR"
+  ],
+  "pauldron_side_check": {
+    "Melika_Pauldron_L": {
+      "vertex_count": 198,
+      "center_x_m": -0.20159269380148012
+    },
+    "Melika_Pauldron_R": {
+      "vertex_count": 198,
+      "center_x_m": 0.20159269425303045
+    }
+  },
+  "weapon_parent_bones": {
+    "Melika_Falchion_L": "hand_l",
+    "Melika_Falchion_R": "hand_r"
+  },
+  "status": "structural readback only; does not establish visual quality, contribution, deformation safety, runtime behavior, or approval"
+}

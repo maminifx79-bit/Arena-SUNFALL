@@ -1,0 +1,6 @@
+Read blend: "/home/runner/work/_temp/melika-A1/melika-base-rigged.blend"
+FBX version: 7400
+Traceback (most recent call last):
+  File "/home/runner/work/Arena-SUNFALL/Arena-SUNFALL/scripts/authoring/probe_melika_ual.py", line 453, in <module>
+    raise RuntimeError(f"Evaluated Blender synthetic root-motion control failed: {synthetic_controls}")
+RuntimeError: Evaluated Blender synthetic root-motion control failed: {'stationary': {'root_delta_m': [0.0, 0.0, 0.0], 'root_yaw_rad': 0.0, 'pelvis_identity_error': 0.0}, 'translated': {'root_translation_m': [0.25, -0.10000000149011612, 0.0], 'pelvis_full_translation_m': [0.25, -0.10000002384185791, 0.0], 'isolated_pose_error': 2.2351741790771484e-08}, 'rotated': {'root_yaw_rad': 0.5235989093780518, 'pelvis_full_yaw_rad': 0.5235989093780518, 'isolated_pose_error': 0.0}, 'vertical_and_articulated': {'root_vertical_retained_m': -0.22202003002166748, 'pelvis_articulation_retained_error': 2.9802322387695312e-08, 'articulation_angle_rad': 0.3490654230117798}}

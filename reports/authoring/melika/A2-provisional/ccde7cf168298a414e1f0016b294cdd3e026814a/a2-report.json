@@ -1,0 +1,122 @@
+{
+  "schema": "sunfall.melika.A2-provisional.v1",
+  "hero_full_budget_diagnostic": {
+    "triangles": 40700,
+    "triangle_range": [
+      6000,
+      25000
+    ],
+    "joint_count": 73,
+    "material_count": 7,
+    "blended_vertex_ratio": 0.9614950571028754,
+    "minimum_blended_vertex_ratio": 0.1,
+    "unweighted_vertex_ratio": 0.00947952873200018,
+    "maximum_unweighted_vertex_ratio": 0.01,
+    "passes_listed_numeric_floors": false
+  },
+  "source_master_sha256": "9f25f249687658cf9f2e5ed1421119174d75b2abf8481d1816a123c440aa96e6",
+  "source_master_bytes": 2088634,
+  "source_identity": "1c664f262ea2b6a74b0b0bca501dac29d4e62e8fc50ba0441e51f28048302c2b",
+  "starting_base_sha256": "c40bbcadca3ff5affcc732f568ff6efd9df09e38a5e7e3d2cdfde70b95eb8542",
+  "authored_objects": [
+    "Melika_Base",
+    "Melika_Rig",
+    "Melika_EmberScarf",
+    "Melika_AsymmetricHairCap",
+    "Melika_SweptBangs",
+    "Melika_AsymSideLock",
+    "Melika_Cuirass",
+    "Melika_BackHarness",
+    "Melika_Pauldron_L",
+    "Melika_Pauldron_R",
+    "Melika_ThighGuards",
+    "Melika_ShinGuards",
+    "Melika_LeatherBelt",
+    "Melika_Falchion_L",
+    "Melika_Grip_L",
+    "Melika_Falchion_R",
+    "Melika_Grip_R"
+  ],
+  "authored_components": {
+    "surface_panels": [
+      "Melika_Cuirass",
+      "Melika_BackHarness",
+      "Melika_Pauldron_L",
+      "Melika_Pauldron_R",
+      "Melika_ThighGuards",
+      "Melika_ShinGuards",
+      "Melika_LeatherBelt"
+    ],
+    "scarf": "Melika_EmberScarf",
+    "hair": [
+      "Melika_AsymmetricHairCap",
+      "Melika_SweptBangs",
+      "Melika_AsymSideLock"
+    ],
+    "weapons": [
+      "Melika_Falchion_L",
+      "Melika_Grip_L",
+      "Melika_Falchion_R",
+      "Melika_Grip_R"
+    ]
+  },
+  "body_evaluated_triangles": 16052,
+  "exported_character_evaluated_triangles": 40700,
+  "body_materials": [
+    "Melika_Skin_WarmPBR"
+  ],
+  "unique_material_names": [
+    "Melika_Aged_Bronze",
+    "Melika_Blackened_Steel",
+    "Melika_Charcoal_Leather",
+    "Melika_Dark_Hair",
+    "Melika_Ember_Scarf",
+    "Melika_Forged_Edge",
+    "Melika_Skin_WarmPBR"
+  ],
+  "joint_count": 73,
+  "action_count": 0,
+  "weapon_hand_articulation_probe": {
+    "L": {
+      "rest_local_origin": [
+        -0.011302333325147629,
+        0.029322251677513123,
+        0.022364310920238495
+      ],
+      "posed_local_origin": [
+        -0.01130235567688942,
+        0.029322169721126556,
+        0.022364240139722824
+      ],
+      "local_origin_delta_m": 1.1057274102908246e-07
+    },
+    "R": {
+      "rest_local_origin": [
+        0.01130230724811554,
+        0.029322221875190735,
+        0.022364281117916107
+      ],
+      "posed_local_origin": [
+        0.01130230538547039,
+        0.02932228334248066,
+        0.02236439287662506
+      ],
+      "local_origin_delta_m": 1.2756059816676328e-07
+    }
+  },
+  "master": {
+    "path": "melika-tier3-provisional.blend",
+    "bytes": 3562426,
+    "sha256": "44bf92f75d0e8dd724e8aa93fc2110cace5ee6ff61259b9d6b0e6ad4bc7f18bb"
+  },
+  "glb": {
+    "path": "melika-tier3-provisional.glb",
+    "bytes": 2911464,
+    "sha256": "9b419a52021b1db2e4ca08d1d24751a9d503df2f9cc45346fd20f07c1aad356c"
+  },
+  "limitations": [
+    "provisional authored detail; no qualified semantic actions or runtime playback validation",
+    "no final visual approval",
+    "component topology/materials/skin weights and full hero source contribution still require independent acceptance checks"
+  ]
+}

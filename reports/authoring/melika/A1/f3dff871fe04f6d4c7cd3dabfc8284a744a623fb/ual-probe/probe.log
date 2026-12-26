@@ -1,0 +1,7 @@
+Read blend: "/home/runner/work/_temp/melika-A1/melika-base-rigged.blend"
+FBX version: 7400
+Traceback (most recent call last):
+  File "/home/runner/work/Arena-SUNFALL/Arena-SUNFALL/scripts/authoring/probe_melika_ual.py", line 272, in <module>
+    ev.to_mesh_clear()
+    ^^^^^^^^^^^^^^^^
+AttributeError: 'Mesh' object has no attribute 'to_mesh_clear'

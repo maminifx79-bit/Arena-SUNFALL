@@ -1,0 +1,99 @@
+{
+  "status": "EXPORTED_FOR_BROWSER_REVIEW",
+  "blender": "4.5.18 LTS",
+  "source": "assets/sources/tera-human/character.blend",
+  "source_sha256": "1e65587e882684dbf9b2327377f84b999a5c4a343cdcf0ea0a660e5fd8d452dc",
+  "license": "CC-BY-SA-3.0",
+  "scene_count": 3,
+  "scenes": [
+    {
+      "name": "Attack",
+      "mesh_objects": 1,
+      "armatures": 1,
+      "vertices": 64,
+      "polygons": 48,
+      "materials": [
+        "Character"
+      ],
+      "bones": [
+        "Arm_Left",
+        "Arm_Right",
+        "Body",
+        "Cape",
+        "Head",
+        "Leg_Left",
+        "Leg_Right"
+      ]
+    },
+    {
+      "name": "Original",
+      "mesh_objects": 1,
+      "armatures": 1,
+      "vertices": 64,
+      "polygons": 48,
+      "materials": [
+        "Character"
+      ],
+      "bones": [
+        "Arm_Left",
+        "Arm_Right",
+        "Body",
+        "Cape",
+        "Head",
+        "Leg_Left",
+        "Leg_Right"
+      ]
+    },
+    {
+      "name": "Walk",
+      "mesh_objects": 1,
+      "armatures": 1,
+      "vertices": 64,
+      "polygons": 48,
+      "materials": [
+        "Character"
+      ],
+      "bones": [
+        "Arm_Left",
+        "Arm_Right",
+        "Body",
+        "Cape",
+        "Head",
+        "Leg_Left",
+        "Leg_Right"
+      ]
+    }
+  ],
+  "selected_scene": "Attack",
+  "mesh_objects": [
+    "Player.002"
+  ],
+  "armatures": [
+    {
+      "name": "Armature.002",
+      "bones": 7
+    }
+  ],
+  "actions": [
+    {
+      "name": "OriginalAction",
+      "frames": [
+        0.0,
+        10.0
+      ],
+      "fcurves": 70
+    },
+    {
+      "name": "WalkAction",
+      "frames": [
+        0.0,
+        20.0
+      ],
+      "fcurves": 30
+    }
+  ],
+  "screening_glb": "candidate-human.glb",
+  "screening_glb_bytes": 56440,
+  "screening_glb_sha256": "9bdc3c78cda946bbaa4e7d88c08d1b51baeec78b4543d5eb7dda0be771bfce57",
+  "limitation": "Unmodified source export for screening only; not authored or heroine-qualified."
+}

@@ -1,0 +1,12 @@
+The 'mpfb' addon does not exist!?
+Could not read preference mpfb_user_data
+Traceback (most recent call last):
+  File "/home/runner/work/Arena-SUNFALL/Arena-SUNFALL/scripts/authoring/build_melika_base.py", line 21, in <module>
+    from mpfb.services.humanservice import HumanService  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/_temp/mpfb2-source/makehumancommunity-mpfb2-2323214/src/mpfb/services/__init__.py", line 5, in <module>
+    from .logservice import LogService
+  File "/home/runner/work/_temp/mpfb2-source/makehumancommunity-mpfb2-2323214/src/mpfb/services/logservice.py", line 19, in <module>
+    _MPFBHOME: str = os.path.join(_BPYHOME, MPFB_CONTEXTUAL_INFORMATION["__package_short__"])
+                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable

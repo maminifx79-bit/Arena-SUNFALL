@@ -1,0 +1,227 @@
+Read blend: "/home/runner/work/Arena-SUNFALL/Arena-SUNFALL/reports/authoring/melika/A1/45d9fb06a934149ab2879b60609885a995b70d53/melika-base-rigged.blend"
+Fra:1 Mem:36.92M (Peak 60.84M) | Time:00:00.12 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Melika_Base
+Fra:1 Mem:36.92M (Peak 60.84M) | Time:00:00.12 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Melika_Cuirass
+Fra:1 Mem:38.39M (Peak 60.84M) | Time:00:00.12 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Melika_BackHarness
+Fra:1 Mem:38.77M (Peak 60.84M) | Time:00:00.12 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Melika_Pauldron_L
+Fra:1 Mem:39.00M (Peak 60.84M) | Time:00:00.12 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Melika_Pauldron_R
+Fra:1 Mem:39.91M (Peak 60.84M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Melika_ThighGuards
+Fra:1 Mem:39.94M (Peak 60.84M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Melika_ShinGuards
+Fra:1 Mem:40.09M (Peak 60.84M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Melika_LeatherBelt
+Fra:1 Mem:40.63M (Peak 60.84M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Melika_EmberScarf
+Fra:1 Mem:40.77M (Peak 60.84M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Rim
+Fra:1 Mem:40.80M (Peak 60.84M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Fill
+Fra:1 Mem:40.80M (Peak 60.84M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Key
+Fra:1 Mem:40.80M (Peak 60.84M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Melika_Grip_R
+Fra:1 Mem:40.81M (Peak 60.84M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Melika_Falchion_R
+Fra:1 Mem:40.84M (Peak 60.84M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Melika_AsymmetricHairCap
+Fra:1 Mem:40.90M (Peak 60.84M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Melika_Grip_L
+Fra:1 Mem:41.08M (Peak 60.84M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Melika_Falchion_L
+Fra:1 Mem:41.18M (Peak 60.84M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Melika_AsymSideLock
+Fra:1 Mem:41.19M (Peak 60.84M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Melika_SweptBangs
+Fra:1 Mem:41.30M (Peak 60.84M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:35.49M (Peak 60.84M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading Melika_Dark_Hair_BaseColor
+Fra:1 Mem:35.49M (Peak 60.84M) | Time:00:00.13 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading Melika_Skin_WarmPBR_BaseColor
+Fra:1 Mem:37.49M (Peak 60.84M) | Time:00:00.14 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Images | Loading Melika_Charcoal_Leather_BaseColor
+Fra:1 Mem:38.50M (Peak 60.84M) | Time:00:00.14 | Mem:1.00M, Peak:1.00M | Scene, ViewLayer | Updating Images | Loading Melika_Blackened_Steel_BaseColor
+Fra:1 Mem:39.50M (Peak 60.84M) | Time:00:00.14 | Mem:2.00M, Peak:2.00M | Scene, ViewLayer | Updating Images | Loading Melika_Aged_Bronze_BaseColor
+Fra:1 Mem:40.50M (Peak 60.84M) | Time:00:00.14 | Mem:3.00M, Peak:3.00M | Scene, ViewLayer | Updating Images | Loading Melika_Ember_Scarf_BaseColor
+Fra:1 Mem:38.11M (Peak 60.84M) | Time:00:00.14 | Mem:6.00M, Peak:6.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:38.11M (Peak 60.84M) | Time:00:00.14 | Mem:6.00M, Peak:6.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:38.11M (Peak 60.84M) | Time:00:00.14 | Mem:6.00M, Peak:6.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:38.11M (Peak 60.84M) | Time:00:00.14 | Mem:6.00M, Peak:6.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:38.20M (Peak 60.84M) | Time:00:00.14 | Mem:6.01M, Peak:6.01M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:38.20M (Peak 60.84M) | Time:00:00.14 | Mem:6.01M, Peak:6.01M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:38.20M (Peak 60.84M) | Time:00:00.14 | Mem:6.01M, Peak:6.01M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:38.20M (Peak 60.84M) | Time:00:00.14 | Mem:6.01M, Peak:6.01M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:38.20M (Peak 60.84M) | Time:00:00.14 | Mem:6.01M, Peak:6.01M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:38.20M (Peak 60.84M) | Time:00:00.14 | Mem:6.01M, Peak:6.01M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:38.20M (Peak 60.84M) | Time:00:00.14 | Mem:6.01M, Peak:6.01M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:38.20M (Peak 60.84M) | Time:00:00.14 | Mem:6.01M, Peak:6.01M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:38.20M (Peak 60.84M) | Time:00:00.14 | Mem:6.01M, Peak:6.01M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:38.20M (Peak 60.84M) | Time:00:00.14 | Mem:6.01M, Peak:6.01M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:38.20M (Peak 60.84M) | Time:00:00.14 | Mem:6.01M, Peak:6.01M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:39.39M (Peak 60.84M) | Time:00:00.14 | Mem:6.01M, Peak:6.01M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:39.39M (Peak 60.84M) | Time:00:00.14 | Mem:7.19M, Peak:7.19M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:39.39M (Peak 60.84M) | Time:00:00.14 | Mem:7.19M, Peak:7.19M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:39.39M (Peak 60.84M) | Time:00:00.14 | Mem:8.50M, Peak:8.50M | Scene, ViewLayer | Updating Scene BVH | Building BVH 0%
+Fra:1 Mem:39.39M (Peak 60.84M) | Time:00:00.15 | Mem:9.92M, Peak:11.22M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:39.39M (Peak 60.84M) | Time:00:00.15 | Mem:9.92M, Peak:11.22M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:40.53M (Peak 60.84M) | Time:00:00.15 | Mem:9.92M, Peak:11.22M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:40.53M (Peak 60.84M) | Time:00:00.15 | Mem:11.06M, Peak:11.22M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:40.53M (Peak 60.84M) | Time:00:00.15 | Mem:11.06M, Peak:11.22M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:40.53M (Peak 60.84M) | Time:00:00.15 | Mem:11.06M, Peak:11.22M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:40.53M (Peak 60.84M) | Time:00:00.15 | Mem:11.06M, Peak:11.22M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:40.53M (Peak 60.84M) | Time:00:00.15 | Mem:11.06M, Peak:11.22M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:40.53M (Peak 60.84M) | Time:00:00.15 | Mem:11.14M, Peak:11.22M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:40.53M (Peak 60.84M) | Time:00:00.15 | Mem:11.14M, Peak:11.22M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:40.53M (Peak 60.84M) | Time:00:00.15 | Mem:11.14M, Peak:11.22M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:40.53M (Peak 60.84M) | Time:00:00.15 | Mem:11.14M, Peak:11.22M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:40.53M (Peak 60.84M) | Time:00:00.15 | Mem:11.06M, Peak:11.22M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:40.53M (Peak 60.84M) | Time:00:00.15 | Mem:11.15M, Peak:11.22M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:40.53M (Peak 60.84M) | Time:00:00.15 | Mem:11.15M, Peak:11.22M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:40.54M (Peak 60.84M) | Time:00:00.15 | Mem:11.15M, Peak:11.22M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:40.54M (Peak 60.84M) | Time:00:00.15 | Mem:11.15M, Peak:11.22M | Scene, ViewLayer | Sample 0/24
+Fra:1 Mem:144.95M (Peak 144.95M) | Time:00:00.42 | Remaining:00:06.32 | Mem:115.53M, Peak:115.53M | Scene, ViewLayer | Sample 1/24
+Fra:1 Mem:188.90M (Peak 254.82M) | Time:00:18.51 | Mem:115.53M, Peak:115.53M | Scene, ViewLayer | Sample 24/24
+Fra:1 Mem:188.90M (Peak 254.82M) | Time:00:18.51 | Mem:115.53M, Peak:115.53M | Scene, ViewLayer | Finished
+Saved: '/home/runner/work/_temp/melika-a2/melika-tier3-front.png'
+Time: 00:18.71 (Saving: 00:00.18)
+
+Info: Saved as "melika-tier3-provisional.blend"
+INFO Draco mesh compression is available, use library at /opt/hostedtoolcache/Python/3.11.11/x64/lib/python3.11/site-packages/bpy/4.5/scripts/addons_core/io_scene_gltf2/libextern_draco.so
+12:32:16 | INFO: Starting glTF 2.0 export
+12:32:16 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+12:32:16 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+12:32:16 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+12:32:16 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+12:32:16 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+12:32:16 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+12:32:16 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+12:32:16 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+12:32:16 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+12:32:16 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+12:32:16 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+12:32:16 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+12:32:16 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+12:32:16 | INFO: Extracting primitive: Melika_BaseMesh
+12:32:16 | INFO: Primitives created: 1
+12:32:16 | WARNING: There are more than 4 joint vertex influences.The 4 with highest weight will be used (and normalized).
+12:32:16 | INFO: Extracting primitive: Melika_Falchion_LBladeMesh
+12:32:16 | INFO: Primitives created: 1
+12:32:16 | INFO: Extracting primitive: FalchionGripMesh
+12:32:16 | INFO: Primitives created: 1
+12:32:16 | INFO: Extracting primitive: Melika_Falchion_RBladeMesh
+12:32:16 | INFO: Primitives created: 1
+12:32:16 | INFO: Extracting primitive: FalchionGripMesh.001
+12:32:16 | INFO: Primitives created: 1
+12:32:16 | INFO: Extracting primitive: Melika_CuirassMesh
+12:32:16 | INFO: Primitives created: 3
+12:32:17 | INFO: Extracting primitive: Melika_BackHarnessMesh
+12:32:17 | INFO: Primitives created: 1
+12:32:17 | INFO: Extracting primitive: Melika_Pauldron_LMesh
+12:32:17 | INFO: Primitives created: 1
+12:32:17 | INFO: Extracting primitive: Melika_Pauldron_RMesh
+12:32:17 | INFO: Primitives created: 1
+12:32:17 | INFO: Extracting primitive: Melika_ThighGuardsMesh
+12:32:17 | INFO: Primitives created: 1
+12:32:17 | INFO: Extracting primitive: Melika_ShinGuardsMesh
+12:32:17 | INFO: Primitives created: 1
+12:32:17 | INFO: Extracting primitive: Melika_LeatherBeltMesh
+12:32:17 | INFO: Primitives created: 1
+12:32:17 | INFO: Extracting primitive: EmberScarf_WovenSurface
+12:32:17 | INFO: Primitives created: 1
+12:32:17 | INFO: Extracting primitive: AsymmetricHairCapMesh
+12:32:17 | INFO: Primitives created: 1
+12:32:17 | INFO: Extracting primitive: Melika_SweptBangsMesh
+12:32:17 | INFO: Primitives created: 1
+12:32:17 | INFO: Extracting primitive: Melika_AsymSideLockMesh
+12:32:17 | INFO: Primitives created: 1
+12:32:17 | INFO: Finished glTF 2.0 export in 0.26314282417297363 s
+
+{
+  "schema": "sunfall.melika.A2-provisional.v1",
+  "source_master_sha256": "9f25f249687658cf9f2e5ed1421119174d75b2abf8481d1816a123c440aa96e6",
+  "source_master_bytes": 2088634,
+  "source_identity": "1c664f262ea2b6a74b0b0bca501dac29d4e62e8fc50ba0441e51f28048302c2b",
+  "starting_base_sha256": "c40bbcadca3ff5affcc732f568ff6efd9df09e38a5e7e3d2cdfde70b95eb8542",
+  "authored_objects": [
+    "Melika_Base",
+    "Melika_Rig",
+    "Melika_EmberScarf",
+    "Melika_AsymmetricHairCap",
+    "Melika_SweptBangs",
+    "Melika_AsymSideLock",
+    "Melika_Cuirass",
+    "Melika_BackHarness",
+    "Melika_Pauldron_L",
+    "Melika_Pauldron_R",
+    "Melika_ThighGuards",
+    "Melika_ShinGuards",
+    "Melika_LeatherBelt",
+    "Melika_Falchion_L",
+    "Melika_Grip_L",
+    "Melika_Falchion_R",
+    "Melika_Grip_R"
+  ],
+  "authored_components": {
+    "surface_panels": [
+      "Melika_Cuirass",
+      "Melika_BackHarness",
+      "Melika_Pauldron_L",
+      "Melika_Pauldron_R",
+      "Melika_ThighGuards",
+      "Melika_ShinGuards",
+      "Melika_LeatherBelt"
+    ],
+    "scarf": "Melika_EmberScarf",
+    "hair": [
+      "Melika_AsymmetricHairCap",
+      "Melika_SweptBangs",
+      "Melika_AsymSideLock"
+    ],
+    "weapons": [
+      "Melika_Falchion_L",
+      "Melika_Grip_L",
+      "Melika_Falchion_R",
+      "Melika_Grip_R"
+    ]
+  },
+  "body_evaluated_triangles": 16052,
+  "exported_character_evaluated_triangles": 42698,
+  "body_materials": [
+    "Melika_Skin_WarmPBR"
+  ],
+  "unique_material_names": [
+    "Melika_Aged_Bronze",
+    "Melika_Blackened_Steel",
+    "Melika_Charcoal_Leather",
+    "Melika_Dark_Hair",
+    "Melika_Ember_Scarf",
+    "Melika_Skin_WarmPBR"
+  ],
+  "joint_count": 73,
+  "action_count": 0,
+  "weapon_hand_articulation_probe": {
+    "L": {
+      "rest_local_origin": [
+        -0.011302333325147629,
+        0.029322251677513123,
+        0.022364310920238495
+      ],
+      "posed_local_origin": [
+        -0.01130235567688942,
+        0.029322169721126556,
+        0.022364240139722824
+      ],
+      "local_origin_delta_m": 1.1057274102908246e-07
+    },
+    "R": {
+      "rest_local_origin": [
+        0.01130230724811554,
+        0.029322221875190735,
+        0.022364281117916107
+      ],
+      "posed_local_origin": [
+        0.01130230538547039,
+        0.02932228334248066,
+        0.02236439287662506
+      ],
+      "local_origin_delta_m": 1.2756059816676328e-07
+    }
+  },
+  "master": {
+    "path": "melika-tier3-provisional.blend",
+    "bytes": 3302667,
+    "sha256": "195ecd82c0ddbf2a98b641de4d857cf03b7df5624739b53733421d305dca24fc"
+  },
+  "glb": {
+    "path": "melika-tier3-provisional.glb",
+    "bytes": 2753912,
+    "sha256": "4211982b14e0043025adf40a5618b59d9ce8462e5efcd9ceed1b4614a43fc539"
+  },
+  "limitations": [
+    "provisional authored detail; no qualified semantic actions or runtime playback validation",
+    "no final visual approval",
+    "component topology/materials/skin weights and full hero source contribution still require independent acceptance checks"
+  ]
+}
