@@ -1,0 +1,2 @@
+f9bdf93b39ccf3d3f56192f1b0de47f9206186d85e105b96d1d07fde90e19fe9  ./diagnostic.log
+53c234e5e8472b6ac51c1ae1cab3fe06fad053beb8ebfd8977b010655bfdd3c3  ./exit-status.txt
