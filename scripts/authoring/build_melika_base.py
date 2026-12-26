@@ -7,6 +7,7 @@ clothes, weapons, semantic clips, approval and final quality qualification are l
 import hashlib
 import json
 import os
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -54,23 +55,45 @@ info["age"] = 0.62  # adult, not a child preset
 # Keep neutral race defaults; this is a model control, not a real-world racial claim.
 scale_requested = 0.1003229
 print("A1 stage: create_human", flush=True)
-body = HumanService.create_human(
-    mask_helpers=True,
-    detailed_helpers=False,
-    extra_vertex_groups=True,
-    feet_on_ground=True,
-    scale=scale_requested,
-    macro_detail_dict=info,
-)
-print("A1 stage: human created", flush=True)
-stage_done("human_generation")
+start_base_path = OUT / "mpfb-generated-start.blend"
+reuse_start = os.environ.get("SUNFALL_REUSE_GENERATED_START")
+if reuse_start:
+    reuse_start_path = Path(reuse_start).resolve()
+    if not reuse_start_path.is_file():
+        raise FileNotFoundError(f"Requested preserved generated start base is absent: {reuse_start_path}")
+    reuse_recipe_path = reuse_start_path.with_name("generation-recipe.json")
+    if not reuse_recipe_path.is_file():
+        raise FileNotFoundError(f"Cannot verify reused start base without adjacent recipe: {reuse_recipe_path}")
+    reuse_recipe = json.loads(reuse_recipe_path.read_text())
+    actual_reuse_sha = hashlib.sha256(reuse_start_path.read_bytes()).hexdigest()
+    if actual_reuse_sha != reuse_recipe.get("generated_start_base", {}).get("sha256"):
+        raise RuntimeError("Preserved generated start base hash does not match its adjacent recorded recipe")
+    if reuse_recipe.get("generation", {}).get("macro_detail_dict") != info:
+        raise RuntimeError("Preserved generated start base macro inputs differ from current authorized recipe")
+    bpy.ops.wm.open_mainfile(filepath=str(reuse_start_path))
+    body = bpy.data.objects.get("Melika_Base")
+    if not body or body.type != "MESH":
+        raise RuntimeError("Preserved generated start base is missing Melika_Base mesh")
+    shutil.copy2(reuse_start_path, start_base_path)
+    print(f"A1 stage: reused exact preserved generated start base {actual_reuse_sha}", flush=True)
+else:
+    body = HumanService.create_human(
+        mask_helpers=True,
+        detailed_helpers=False,
+        extra_vertex_groups=True,
+        feet_on_ground=True,
+        scale=scale_requested,
+        macro_detail_dict=info,
+    )
+    print("A1 stage: human created", flush=True)
+    body.name = "Melika_Base"
+    body.data.name = "Melika_BaseMesh"
+    # Preserve the exact generated starting base before any project scale, rig, correction,
+    # decimation, materials, equipment, or other downstream authoring.
+    bpy.ops.wm.save_as_mainfile(filepath=str(start_base_path), compress=True)
+stage_done("human_generation_or_exact_start_reuse")
 body.name = "Melika_Base"
 body.data.name = "Melika_BaseMesh"
-
-# Preserve the exact generated starting base before any project scaling, rigging, correction,
-# decimation, materials, equipment, or other downstream authoring.
-start_base_path = OUT / "mpfb-generated-start.blend"
-bpy.ops.wm.save_as_mainfile(filepath=str(start_base_path), compress=True)
 start_base_bytes = start_base_path.stat().st_size
 start_base_sha256 = hashlib.sha256(start_base_path.read_bytes()).hexdigest()
 base_obj_path = MPFB_ROOT / "src/mpfb/data/3dobjs/base.obj"
@@ -149,7 +172,7 @@ masked_source_eval = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
 masked_source_mesh = masked_source_eval.to_mesh()
 masked_source_vertices = [v.co.copy() for v in masked_source_mesh.vertices]
 masked_source_polygons = [tuple(p.vertices) for p in masked_source_mesh.polygons]
-masked_source_fan_triangles = sum(max(0, len(p)-2) for p in masked_source_mesh.polygons)
+masked_source_fan_triangles = sum(max(0, len(p.vertices)-2) for p in masked_source_mesh.polygons)
 masked_source_eval.to_mesh_clear()
 print(f"A1 stage: helper-masked registered source surface vertices={len(masked_source_vertices)} triangles={masked_source_fan_triangles}", flush=True)
 

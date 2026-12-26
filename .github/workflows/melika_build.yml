@@ -21,6 +21,11 @@ on:
         type: string
         required: false
         default: 53f96bb900fcff13af1e888c873c666c4edadb36
+      reuse_start_revision:
+        description: "Reuse a preserved exact generated start base (optional; source folder revision)"
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -68,8 +73,12 @@ jobs:
         env:
           SUNFALL_MELIKA_OUT: ${{ runner.temp }}/melika-A1
           MPFB2_REVISION: 232321450cb8f1090efb30dd70465c6749dc94d6
+          REUSE_START_REVISION: ${{ inputs.reuse_start_revision }}
         run: |
           mkdir -p "$SUNFALL_MELIKA_OUT"
+          if [[ -n "$REUSE_START_REVISION" ]]; then
+            export SUNFALL_REUSE_GENERATED_START="$GITHUB_WORKSPACE/reports/authoring/melika/A1/$REUSE_START_REVISION/mpfb-generated-start.blend"
+          fi
           set +e
           timeout --signal=TERM --kill-after=20s 45m \
             python -u scripts/rig_diagnostic/run_a1_bounded.py > "$SUNFALL_MELIKA_OUT/build.log" 2>&1
