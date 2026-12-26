@@ -66,6 +66,10 @@ steel=pbr_material('Melika_Blackened_Steel',(0.19,0.22,0.24),'steel',0.78,0.31)
 cloth=pbr_material('Melika_Ember_Scarf',(0.42,0.018,0.012),'cloth',0.0,0.66)
 gold=pbr_material('Melika_Aged_Bronze',(0.36,0.19,0.055),'steel',0.72,0.34)
 hairmat=pbr_material('Melika_Dark_Hair',(0.018,0.010,0.008),'leather',0.0,0.72)
+hair_bs=hairmat.node_tree.nodes.get('Principled BSDF')
+for link in list(hairmat.node_tree.links):
+    if link.to_node==hair_bs and link.to_socket.name=='Base Color': hairmat.node_tree.links.remove(link)
+hair_bs.inputs['Base Color'].default_value=(0.012,0.006,0.004,1.0)
 blade_mat=pbr_material('Melika_Forged_Edge',(0.48,0.55,0.60),'steel',0.88,0.22)
 # Replace placeholder flat skin with a mapped warm texture; no final look approval implied.
 body.data.materials.clear(); body.data.materials.append(skin)
@@ -101,15 +105,14 @@ def create_surface_panel(name,kind,material,offset=0.006):
           vertices.append(source_mesh.vertices[i].co+source_mesh.vertices[i].normal*offset)
         face.append(old_to_new[i])
       faces.append(face)
-      face_material.append(2 if name=='Melika_Cuirass' and center.z>=1.18 and abs(center.x)<.035 else (1 if name=='Melika_Cuirass' and center.z>=1.18 else 0))
+      face_material.append(1 if name=='Melika_LeatherBelt' and abs(center.x)<.035 else (1 if name=='Melika_Cuirass' and center.z>=1.18 else 0))
       loop_uv.extend([uvsrc.data[li].uv.copy() for li in poly.loop_indices])
     if not faces: return None
     me=bpy.data.meshes.new(name+'Mesh'); me.from_pydata(vertices,[],faces); me.update()
     obj=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(obj)
     obj.data.materials.append(material)
-    if name=='Melika_Cuirass':
-      obj.data.materials.append(steel)
-      obj.data.materials.append(gold)
+    if name=='Melika_Cuirass': obj.data.materials.append(steel)
+    if name=='Melika_LeatherBelt': obj.data.materials.append(gold)
     for p,mi in zip(me.polygons,face_material):
       p.material_index=mi
       p.use_smooth=True
