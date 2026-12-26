@@ -76,7 +76,9 @@ def panel_pred(kind,c,n):
     x,y,z=c
     if kind=='cuirass_front': return 1.00<z<1.39 and abs(x)<0.225 and y<-.055 and n.y<-.18
     if kind=='cuirass_back': return 1.00<z<1.39 and abs(x)<0.22 and y>.025 and n.y>.20
-    if kind=='pauldron': return 1.28<z<1.51 and .15<abs(x)<.31 and abs(y)<.11 and abs(n.y)>.12
+    if kind in ('pauldron_l','pauldron_r'):
+        side = -1 if kind.endswith('_l') else 1
+        return 1.28<z<1.51 and .15<side*x<.31 and abs(y)<.11 and abs(n.y)>.12
     if kind=='thigh': return .51<z<.91 and .07<abs(x)<.19 and y<-.04 and n.y<-.2
     if kind=='shin': return .14<z<.49 and .035<abs(x)<.13 and y<-.04 and n.y<-.2
     return False
@@ -119,7 +121,7 @@ def create_surface_panel(name,kind,material,offset=0.006):
 panels=[]
 for name,kind,mat,off in [
  ('Melika_Cuirass','cuirass_front',leather,.008),('Melika_BackHarness','cuirass_back',leather,.007),
- ('Melika_Pauldron_L','pauldron',steel,.008),('Melika_Pauldron_R','pauldron',steel,.008),
+ ('Melika_Pauldron_L','pauldron_l',steel,.008),('Melika_Pauldron_R','pauldron_r',steel,.008),
  ('Melika_ThighGuards','thigh',leather,.007),('Melika_ShinGuards','shin',steel,.007)]:
     # For named left/right pauldron use both sides in one authored shell; avoid duplicate full patch.
     o=create_surface_panel(name,kind,mat,off)
