@@ -325,7 +325,7 @@ source_lineage_diagnostic = {"output_triangles": triangles,
     "output_face_attribute_present": bool(source_attr_eval),
     "faces_tagged_with_registered_source_ids": sum(1 for v in source_attr_values if 0 <= v < len(source_faces)),
     "unique_registered_source_face_ids_on_output": source_tagged_unique_faces,
-    "output_triangles_on_tagged_polygons_candidate_only": source_tagged_output_tris,
+    "output_triangles_on_tagged_polygons_candidate_only": source_tagged_output_tris, "generated_face_ids_preserved_on_output": False,
     "candidate_fraction_of_final_triangles": source_tagged_output_tris / max(1, triangles),
     "prd_7_4_pass": None,
     "limitation": "propagated face-ID attribute is a diagnostic, not sufficient to establish geometric source-triangle contribution after decimation"}
