@@ -234,6 +234,7 @@ def run_pose_tests(label):
 raw_tests = run_pose_tests("raw")
 emit("deformation_check_raw", method="same-name vertex group under same-name bone +20deg local X",
      tests=raw_tests)
+original_rest={b.name:(b.head.copy(),b.tail.copy()) for b in rig.data.edit_bones}
 bpy.context.view_layer.objects.active = rig
 bpy.ops.object.mode_set(mode="EDIT")
 for eb in rig.data.edit_bones:
@@ -244,6 +245,24 @@ bpy.context.view_layer.update()
 corrected_tests = run_pose_tests("fitted-rest")
 emit("deformation_check_fitted_rest", correction="per-axis affine fit applied to MPFB rest bones only",
      per_axis=fit, tests=corrected_tests)
+# Discriminate global against local correction. Restore the unmodified skeleton and apply the
+# hand/digit-derived affine only to exact same-name hand/digit bones; inspect affected response.
+rig.data.pose_position="REST"
+bpy.context.view_layer.objects.active=rig
+bpy.ops.object.mode_set(mode="EDIT")
+for eb in rig.data.edit_bones:
+    eb.head,eb.tail=original_rest[eb.name]
+for name in hand_group_names:
+    eb=rig.data.edit_bones.get(name)
+    if eb:
+        eb.head=tuple(fit[a]["scale"]*eb.head[i]+fit[a]["translation"] for i,a in enumerate("xyz"))
+        eb.tail=tuple(fit[a]["scale"]*eb.tail[i]+fit[a]["translation"] for i,a in enumerate("xyz"))
+bpy.ops.object.mode_set(mode="OBJECT")
+bpy.context.view_layer.update()
+hand_only_tests=run_pose_tests("hand-digit-only-fit")
+emit("deformation_check_hand_digit_only_fit", correction="same per-axis affine applied only to exact hand/digit bones",
+     corrected_bone_names=[n for n in hand_group_names if n in rig.data.bones],
+     tests=hand_only_tests)
 
 # Reproduce only A1's body decimation and focal surface-retention measurement; no export/render.
 # This separates the previously failing geometry stage from slow Blender teardown.
