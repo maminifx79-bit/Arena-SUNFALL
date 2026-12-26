@@ -206,8 +206,7 @@ for row in records:
         "bone_mid":[(bh[i]+bt[i])*0.5 for i in range(3)]})
 for row in independent:
     all_landmarks.append({"name":row["name"],"anatomy":row["anatomy"],
-        "group_mid":[(row["group_world_bounds_min"][i]+row["group_world_bounds_max"][i])*0.5 for i in range(3)],
-        "bone_mid":row["bone_midpoint_m"]})
+        "group_mid":row["group_midpoint_m"],"bone_mid":row["bone_midpoint_m"]})
 def fit_landmarks(rows):
     answer={}
     for axis,label in enumerate("xyz"):
