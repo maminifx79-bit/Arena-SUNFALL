@@ -339,6 +339,61 @@ emit("deformation_check_piecewise_anatomical_fit", correction="per-anatomy affin
      per_anatomy_fits=region_fits,parent_joint_gap_count=len(parent_gaps),
      parent_joint_gap_max_m=max((g["gap_m"] for g in parent_gaps),default=0),parent_joint_gaps=parent_gaps,
      tests=region_tests)
+# Test a different rig-authoring family: reconstruct rest bone segments directly from their
+# exact-name weighted surface-region centroids and adjacent hierarchy landmarks, preserving the
+# source skin weights. This is a feasibility probe only; no master is mutated or accepted.
+group_centers={}
+for name,group in group_by_name.items():
+    pts=[]
+    for v in body.data.vertices:
+        for a in v.groups:
+            if a.group==group.index and a.weight>0.05:
+                pts.append((body.matrix_world @ v.co,a.weight)); break
+    if pts:
+        total=sum(w for _,w in pts)
+        group_centers[name]=sum((p*w for p,w in pts),Vector())/total
+bpy.context.view_layer.objects.active=rig
+bpy.ops.object.mode_set(mode="EDIT")
+for eb in rig.data.edit_bones:
+    eb.head,eb.tail=original_rest[eb.name]
+for eb in rig.data.edit_bones:
+    own=group_centers.get(eb.name)
+    if own is None: continue
+    parent_center=group_centers.get(eb.parent.name) if eb.parent else None
+    child_centers=[group_centers[ch.name] for ch in eb.children if ch.name in group_centers]
+    head=(parent_center+own)*0.5 if parent_center else own.copy()
+    if child_centers:
+        child_mean=sum(child_centers,Vector())/len(child_centers)
+        tail=(own+child_mean)*0.5
+    else:
+        axis=(own-parent_center).normalized() if parent_center and (own-parent_center).length>1e-6 else (eb.tail-eb.head).normalized()
+        extent=max(0.01,eb.length*0.5)
+        tail=own+axis*extent
+    if (tail-head).length<0.005:
+        tail=head+Vector((0,0,0.005))
+    eb.head=rig.matrix_world.inverted() @ head
+    eb.tail=rig.matrix_world.inverted() @ tail
+    eb.use_connect=False
+bpy.ops.object.mode_set(mode="OBJECT")
+bpy.context.view_layer.update()
+centroid_fit=[]
+for name,center in group_centers.items():
+    bone=rig.data.bones.get(name)
+    if not bone: continue
+    h=rig.matrix_world @ bone.head_local; t=rig.matrix_world @ bone.tail_local
+    v=t-h; q=max(0,min(1,(center-h).dot(v)/max(v.length_squared,1e-12)))
+    centroid_fit.append({"name":name,"centroid_to_segment_m":(center-(h+q*v)).length})
+centroid_tests=run_pose_tests("surface-centroid-rest-rebuild")
+parent_gaps=[]
+for bone in rig.data.bones:
+    if bone.parent:
+        parent_gaps.append({"bone":bone.name,"parent":bone.parent.name,
+            "gap_m":(bone.head_local-bone.parent.tail_local).length,"connected":bone.use_connect})
+emit("deformation_check_surface_centroid_rebuild",correction="bone endpoints derived from same-name group centroids and adjacent group hierarchy",
+     centroid_fit_max_m=max((x["centroid_to_segment_m"] for x in centroid_fit),default=0),
+     centroid_fit_rms_m=(sum(x["centroid_to_segment_m"]**2 for x in centroid_fit)/max(1,len(centroid_fit)))**0.5,
+     centroid_fits=centroid_fit,parent_joint_gap_max_m=max((g["gap_m"] for g in parent_gaps),default=0),
+     parent_joint_gaps=parent_gaps,tests=centroid_tests)
 
 # Reproduce only A1's body decimation and focal surface-retention measurement; no export/render.
 # This separates the previously failing geometry stage from slow Blender teardown.
