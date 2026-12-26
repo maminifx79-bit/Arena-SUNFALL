@@ -1,0 +1,4 @@
+a778eca536b5a32bc4cdf1aeb83db8e36f614d808d5d598e180724caf1806663  ./build.log
+9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa  ./exit-status.txt
+a13f5b3b78a3e3fd39031d82c01ee1ea60e5c1d5c7ad05fe5dab1fddcfd36a98  ./melika-base-rigged.blend
+3e0bffd6af0c754bfde8eb03ef00b4794ba93791b115236282a05884fbca2be6  ./rig-report.json
