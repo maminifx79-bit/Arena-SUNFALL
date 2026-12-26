@@ -86,10 +86,14 @@ jobs:
           SUNFALL_UAL_XZ: assets/sources/quaternius-ual/UAL1_Standard.fbx.xz
           SUNFALL_UAL_OUT: ${{ runner.temp }}/melika-ual-probe
         run: |
-          python -u scripts/authoring/probe_melika_ual.py
+          mkdir -p "$SUNFALL_UAL_OUT" "$RUNNER_TEMP/melika-A1/ual-probe"
+          set +e
+          python -u scripts/authoring/probe_melika_ual.py > "$SUNFALL_UAL_OUT/probe.log" 2>&1
+          result=$?
+          cat "$SUNFALL_UAL_OUT/probe.log"
           rm -f "$SUNFALL_UAL_OUT/UAL1_Standard.fbx"
-          mkdir -p "$RUNNER_TEMP/melika-A1/ual-probe"
-          cp "$SUNFALL_UAL_OUT/ual-compatibility.json" "$RUNNER_TEMP/melika-A1/ual-probe/"
+          cp -a "$SUNFALL_UAL_OUT/." "$RUNNER_TEMP/melika-A1/ual-probe/"
+          exit "$result"
       - name: Preserve A1 outputs and diagnostics on assigned branch
         if: always()
         env:
