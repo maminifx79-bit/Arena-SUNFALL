@@ -255,10 +255,12 @@ for suffix in ("Idle_Loop","Walk_Loop","Sword_Attack","Jump_Loop","Death01"):
     sample_frames=sorted(set((start,mid,end)))
     bpy.context.scene.frame_set(int(start)); bpy.context.view_layer.update()
     first={b.name:source.matrix_world @ source.pose.bones[b.name].matrix for b in source.data.bones}
-    frame_results=[]
+    frame_results=[]; clip_start_positions=None
+    ordered_target=sorted(probe_rig.data.bones,key=bone_depth)
     for frame in sample_frames:
         bpy.context.scene.frame_set(int(round(frame))); bpy.context.view_layer.update()
-        for pb in probe_rig.pose.bones: pb.matrix=probe_rig.data.bones[pb.name].matrix_local
+        for bone in ordered_target:
+            probe_rig.pose.bones[bone.name].matrix=bone.matrix_local
         bpy.context.view_layer.update()
         source_translation=[]; source_rotation=[]
         for sb in sorted(source.data.bones,key=bone_depth):
@@ -277,9 +279,13 @@ for suffix in ("Idle_Loop","Walk_Loop","Sword_Attack","Jump_Loop","Death01"):
         ev=eval_probe.to_mesh()
         positions=[probe_body.matrix_world @ v.co for v in ev.vertices]
         eval_probe.to_mesh_clear()
-        disp=[(p-q).length for p,q in zip(positions,base_positions)]
-        frame_results.append({"frame":frame,"sampled":len(disp),"moved_gt_1e-5m":sum(x>1e-5 for x in disp),
-            "max_displacement_m":max(disp,default=0),"mean_displacement_m":sum(disp)/max(1,len(disp)),
+        if clip_start_positions is None: clip_start_positions=positions
+        from_rest=[(p-q).length for p,q in zip(positions,base_positions)]
+        from_clip_start=[(p-q).length for p,q in zip(positions,clip_start_positions)]
+        frame_results.append({"frame":frame,"sampled":len(from_rest),"moved_gt_1e-5m":sum(x>1e-5 for x in from_clip_start),
+            "start_pose_offset_max_from_rest_m":max(from_rest,default=0),
+            "animation_max_displacement_from_start_m":max(from_clip_start,default=0),
+            "animation_mean_displacement_from_start_m":sum(from_clip_start)/max(1,len(from_clip_start)),
             "source_pose_delta_max_translation_m":max(source_translation,default=0),
             "source_pose_delta_max_rotation_rad":max(source_rotation,default=0),
             "finite":all(math.isfinite(x) for p in positions for x in p)})
