@@ -406,6 +406,52 @@ if ((Vector(control_fixtures["known_translation"]["full_motion_point_m"])-contro
     abs(control_fixtures["vertical_plus_articulation"]["in_place_point_m"][2]-
         control_fixtures["vertical_plus_articulation"]["articulation_only_point_m"][2]-0.12)>1e-5):
     raise RuntimeError("Full-motion, yaw or preserved-vertical trajectory control failed")
+# Actual Blender synthetic two-bone armature controls exercise evaluated pose matrices and
+# parent propagation. The fixture is temporary and is never saved or treated as an asset.
+control_arm=bpy.data.armatures.new("RootMotionControl_Data")
+control_rig=bpy.data.objects.new("RootMotionControl_Rig",control_arm)
+bpy.context.collection.objects.link(control_rig)
+bpy.context.view_layer.objects.active=control_rig; control_rig.select_set(True)
+bpy.ops.object.mode_set(mode="EDIT")
+cb_root=control_arm.edit_bones.new("root"); cb_root.head=(0,0,0); cb_root.tail=(0,1,0)
+cb_pelvis=control_arm.edit_bones.new("pelvis"); cb_pelvis.head=(0,1,0); cb_pelvis.tail=(0,2,0); cb_pelvis.parent=cb_root; cb_pelvis.use_connect=True
+bpy.ops.object.mode_set(mode="OBJECT"); bpy.context.view_layer.update()
+cp_root=control_rig.pose.bones["root"]; cp_pelvis=control_rig.pose.bones["pelvis"]
+base_root=cp_root.matrix.copy(); base_pelvis=cp_pelvis.matrix.copy()
+def control_eval(root_basis=None,pelvis_basis=None):
+    cp_root.matrix_basis=root_basis.copy() if root_basis else Matrix.Identity(4)
+    cp_pelvis.matrix_basis=pelvis_basis.copy() if pelvis_basis else Matrix.Identity(4)
+    bpy.context.view_layer.update()
+    root_delta=cp_root.matrix.copy() @ base_root.inverted()
+    pelvis_delta=cp_pelvis.matrix.copy() @ base_pelvis.inverted()
+    return root_delta,pelvis_delta
+
+def matrix_error(a,b): return max(abs(a[r][c]-b[r][c]) for r in range(4) for c in range(4))
+synthetic_controls={}
+rd,pd=control_eval()
+synthetic_controls["stationary"]={"root_delta_m":list(rd.translation),"root_yaw_rad":rd.to_3x3().to_quaternion().to_euler('XYZ').z,
+    "pelvis_identity_error":matrix_error(pd,Matrix.Identity(4))}
+rd,pd=control_eval(Matrix.Translation(Vector((0.25,-0.10,0))))
+synthetic_controls["translated"]={"root_translation_m":list(rd.translation),"pelvis_full_translation_m":list(pd.translation),
+    "isolated_pose_error":matrix_error(horizontal_root_trajectory(rd).inverted() @ pd,Matrix.Identity(4))}
+rd,pd=control_eval(Matrix.Rotation(math.radians(30),4,'Z'))
+synthetic_controls["rotated"]={"root_yaw_rad":rd.to_3x3().to_quaternion().to_euler('XYZ').z,
+    "pelvis_full_yaw_rad":pd.to_3x3().to_quaternion().to_euler('XYZ').z,
+    "isolated_pose_error":matrix_error(horizontal_root_trajectory(rd).inverted() @ pd,Matrix.Identity(4))}
+root_combo=Matrix.Translation(Vector((0.25,-0.10,0.12))) @ Matrix.Rotation(math.radians(30),4,'Z')
+pelvis_art=Matrix.Rotation(math.radians(20),4,'X')
+rd,pd=control_eval(root_combo,pelvis_art)
+isolated=horizontal_root_trajectory(rd).inverted() @ pd
+_,expected_vertical_art=control_eval(Matrix.Translation(Vector((0,0,0.12))),pelvis_art)
+synthetic_controls["vertical_and_articulated"]={"root_vertical_retained_m":isolated.translation.z,
+    "pelvis_articulation_retained_error":matrix_error(isolated,expected_vertical_art),
+    "articulation_angle_rad":pelvis_art.to_3x3().to_quaternion().angle}
+if (synthetic_controls["stationary"]["pelvis_identity_error"]>1e-5 or
+    any(synthetic_controls[k]["isolated_pose_error"]>1e-5 for k in ("translated","rotated")) or
+    synthetic_controls["vertical_and_articulated"]["pelvis_articulation_retained_error"]>1e-5 or
+    abs(synthetic_controls["vertical_and_articulated"]["root_vertical_retained_m"]-0.12)>1e-5):
+    raise RuntimeError(f"Evaluated Blender synthetic root-motion control failed: {synthetic_controls}")
+bpy.data.objects.remove(control_rig,do_unlink=True); bpy.data.armatures.remove(control_arm)
 landmarks={}
 for name in ("pelvis","spine_01","spine_02","spine_03","neck_01","clavicle_l","upperarm_l","lowerarm_l","hand_l","index_01_l","index_03_l"):
     if name not in source.data.bones or name not in target.data.bones: continue
@@ -432,8 +478,10 @@ report={"schema":"sunfall.melika.UAL-compatibility-probe.v1",
  "surface_centroid_rebuild_ual_test":{"scale":surface_scale,"rotation":[list(r) for r in surface_rotation],
      "translation_m":list(surface_translation),"mapped_bones":len(surface_rebuilt),
      "comparisons":surface_rebuilt,"is_predicted_only_not_saved":True},
- "root_motion_control_fixtures":{"method":"synthetic world-XY translation and world-up yaw extraction; vertical translation and non-yaw articulation retained",
+ "root_motion_control_fixtures":{"method":"synthetic transform fixtures test world-XY translation/world-up yaw extraction; vertical and non-yaw articulation retained",
      "controls":control_fixtures,"is_production_asset":False},
+ "evaluated_armature_root_motion_controls":{"method":"temporary two-bone Blender armature; evaluated pose matrices and parent propagation; no mesh or production asset",
+     "controls":synthetic_controls,"is_production_asset":False},
  "temporary_animation_retarget_trials":{"method":"compare global-matrix pose-delta transfer, horizontal-root-trajectory-stripped variant, and per-bone local-channel deltas against surface-centroid duplicate rig",
      "trials":retarget_trials,"is_production_asset":False},
  "imported_actions_count":len(actions),"imported_actions":actions,
