@@ -173,6 +173,7 @@ jobs:
           printf '%s  %s\n' "$SUNFALL_MELIKA_MASTER_SHA256" "$SUNFALL_MELIKA_MASTER" | sha256sum -c -
           mkdir -p "$SUNFALL_MELIKA_A2_OUT"
           timeout --signal=TERM --kill-after=20s 35m python -u -c "import bpy, runpy; runpy.run_path('scripts/authoring/build_melika_tier3.py', run_name='__main__')" 2>&1 | tee "$SUNFALL_MELIKA_A2_OUT/build.log"
+          timeout --signal=TERM --kill-after=20s 5m env SUNFALL_MELIKA_A2_OUT="$SUNFALL_MELIKA_A2_OUT" python -u -c "import bpy, runpy; runpy.run_path('scripts/authoring/verify_melika_a2.py', run_name='__main__')" | tee "$SUNFALL_MELIKA_A2_OUT/readback.log"
       - name: Preserve provisional A2 output on assigned branch
         if: always()
         env:

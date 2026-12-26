@@ -98,14 +98,18 @@ def create_surface_panel(name,kind,material,offset=0.006):
           vertices.append(source_mesh.vertices[i].co+source_mesh.vertices[i].normal*offset)
         face.append(old_to_new[i])
       faces.append(face)
-      face_material.append(0 if name!='Melika_Cuirass' or center.z<1.18 else 1)
+      face_material.append(2 if name=='Melika_Cuirass' and center.z>=1.18 and abs(center.x)<.035 else (1 if name=='Melika_Cuirass' and center.z>=1.18 else 0))
       loop_uv.extend([uvsrc.data[li].uv.copy() for li in poly.loop_indices])
     if not faces: return None
     me=bpy.data.meshes.new(name+'Mesh'); me.from_pydata(vertices,[],faces); me.update()
     obj=bpy.data.objects.new(name,me); bpy.context.collection.objects.link(obj)
     obj.data.materials.append(material)
-    if name=='Melika_Cuirass': obj.data.materials.append(steel)
-    for p,mi in zip(me.polygons,face_material): p.material_index=mi
+    if name=='Melika_Cuirass':
+      obj.data.materials.append(steel)
+      obj.data.materials.append(gold)
+    for p,mi in zip(me.polygons,face_material):
+      p.material_index=mi
+      p.use_smooth=True
     uv=me.uv_layers.new(name='UVMap')
     for dst,srcuv in zip(uv.data,loop_uv): dst.uv=srcuv
     # Transfer original MPFB weights by source vertex identity; no nearest-name relabeling.
@@ -136,7 +140,7 @@ def create_scarf():
       z=1.47-0.58*t
       cx=-0.045-0.16*t+0.035*sin(2*pi*t)
       cy=-0.13-0.045*sin(pi*t)+0.018*sin(4*pi*t)
-      width=.11*(1-.22*t)
+      width=.075*(1-.22*t)
       for i in range(cols):
         q=i/(cols-1)*2-1
         verts.append((cx+q*width/2,cy-0.018*(1-q*q)+0.01*sin(3*pi*t+q),z+0.012*sin(pi*q+2*pi*t)))
@@ -246,11 +250,14 @@ def add_weapon(side,sign):
     if not bone: raise RuntimeError('Missing MPFB hand socket '+hname)
     hand_world=rig.matrix_world @ ((bone.head_local+bone.tail_local)*.5)
     sword=blade_mesh('Melika_Falchion_'+side,sign)
-    # Character faces -Y; blades angle outward from wrist in the front plane.
-    sword.location=hand_world+Vector((sign*.015,0,-.31))
-    sword.rotation_euler=(math.radians(2),math.radians(sign*12),math.radians(sign*5))
-    bpy.context.view_layer.update(); sword.parent=rig;sword.parent_type='BONE';sword.parent_bone=hname
-    bpy.context.view_layer.update();sword.matrix_world.translation=hand_world+Vector((sign*.015,0,-.31))
+    # Grip origin sits at the actual hand socket; keep the weapon's visible blade extending
+    # down from the palm in world space instead of inheriting the hand bone's rotated local axes.
+    target_matrix=Matrix.Translation(hand_world+Vector((sign*.015,-.025,0.0))) @ Matrix.Rotation(math.radians(180),4,'X') @ Matrix.Rotation(math.radians(sign*9),4,'Z')
+    sword.parent=rig;sword.parent_type='BONE';sword.parent_bone=hname
+    socket_world=rig.matrix_world @ bone.matrix_local
+    sword.matrix_parent_inverse=socket_world.inverted()
+    sword.matrix_world=target_matrix
+    bpy.context.view_layer.update()
     # Handle is a separate weighted mesh, not a primitive proxy.
     gripverts=[];gripfaces=[];seg=10;sides=8
     for j in range(seg):
@@ -260,13 +267,30 @@ def add_weapon(side,sign):
     for j in range(seg-1):
       for k in range(sides):gripfaces.append((j*sides+k,j*sides+(k+1)%sides,(j+1)*sides+(k+1)%sides,(j+1)*sides+k))
     gm=bpy.data.meshes.new('FalchionGripMesh');gm.from_pydata(gripverts,[],gripfaces);gm.update();grip=bpy.data.objects.new('Melika_Grip_'+side,gm);bpy.context.collection.objects.link(grip);gm.materials.append(leather)
-    grip.parent=rig;grip.parent_type='BONE';grip.parent_bone=hname;grip.location=sword.location;grip.rotation_euler=sword.rotation_euler
+    grip.parent=rig;grip.parent_type='BONE';grip.parent_bone=hname
+    grip.matrix_parent_inverse=socket_world.inverted()
+    grip.matrix_world=target_matrix
     for p in gm.polygons:p.use_smooth=True
     arm=grip.modifiers.new('MelikaRig','ARMATURE');arm.object=rig
     vg=grip.vertex_groups.new(name=hname)
     for v in gm.vertices: vg.add([v.index],1.0,'REPLACE')
     return sword,grip
 weapons=[add_weapon('L',-1),add_weapon('R',1)]
+# Bounded attachment check: record weapon-to-hand local transforms before and after hand articulation.
+attachment_probe={}
+for side,sign in [('L',-1),('R',1)]:
+    hname='hand_l' if side=='L' else 'hand_r'
+    pb=rig.pose.bones[hname]
+    sword=next(pair[0] for pair in weapons if pair[0].name.endswith('_'+side))
+    socket=rig.matrix_world @ pb.matrix
+    before=socket.inverted() @ sword.matrix_world
+    saved_mode=pb.rotation_mode; saved_euler=pb.rotation_euler.copy()
+    pb.rotation_mode='XYZ';pb.rotation_euler.rotate_axis('X',math.radians(25 if side=='L' else -25))
+    bpy.context.view_layer.update()
+    posed_socket=rig.matrix_world @ pb.matrix
+    after=posed_socket.inverted() @ sword.matrix_world
+    attachment_probe[side]={'rest_local_origin':list(before.translation),'posed_local_origin':list(after.translation),'local_origin_delta_m':(after.translation-before.translation).length}
+    pb.rotation_euler=saved_euler;pb.rotation_mode=saved_mode;bpy.context.view_layer.update()
 
 # Studio presentation render: actual saved A2 scene, with debug camera/lights only in render scene.
 scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=24;scene.render.resolution_x=1200;scene.render.resolution_y=1200;scene.render.resolution_percentage=100;scene.render.image_settings.file_format='PNG';scene.view_settings.view_transform='AgX'
@@ -290,5 +314,5 @@ all_tri=0
 for o in export_objects:
     if o.type=='MESH':
       ev=o.evaluated_get(bpy.context.evaluated_depsgraph_get());m=ev.to_mesh();all_tri+=sum(max(0,len(p.vertices)-2) for p in m.polygons);ev.to_mesh_clear()
-report={'schema':'sunfall.melika.A2-provisional.v1','source_master_sha256':source_sha,'source_master_bytes':src.stat().st_size,'source_identity':source_id,'starting_base_sha256':json.loads((src.parent/'generation-recipe.json').read_text())['generated_start_base']['sha256'] if (src.parent/'generation-recipe.json').exists() else None,'authored_objects':[o.name for o in export_objects],'authored_components':{'surface_panels':[o.name for o in panels],'scarf':scarf.name,'hair':[haircap.name,lock1.name,lock2.name],'weapons':[o.name for pair in weapons for o in pair]},'body_evaluated_triangles':body_tris,'exported_character_evaluated_triangles':all_tri,'body_materials':[m.name for m in body.data.materials],'unique_material_names':sorted({m.name for o in export_objects if o.type=='MESH' for m in o.data.materials if m}),'joint_count':len(rig.data.bones),'action_count':len(bpy.data.actions),'master':{'path':blend.name,'bytes':blend.stat().st_size,'sha256':hashlib.sha256(blend.read_bytes()).hexdigest()},'glb':{'path':glb.name,'bytes':glb.stat().st_size,'sha256':hashlib.sha256(glb.read_bytes()).hexdigest()},'limitations':['provisional authored detail; no qualified semantic actions or runtime playback validation','no final visual approval','component topology/materials/skin weights and full hero source contribution still require independent acceptance checks']}
+report={'schema':'sunfall.melika.A2-provisional.v1','source_master_sha256':source_sha,'source_master_bytes':src.stat().st_size,'source_identity':source_id,'starting_base_sha256':json.loads((src.parent/'generation-recipe.json').read_text())['generated_start_base']['sha256'] if (src.parent/'generation-recipe.json').exists() else None,'authored_objects':[o.name for o in export_objects],'authored_components':{'surface_panels':[o.name for o in panels],'scarf':scarf.name,'hair':[haircap.name,lock1.name,lock2.name],'weapons':[o.name for pair in weapons for o in pair]},'body_evaluated_triangles':body_tris,'exported_character_evaluated_triangles':all_tri,'body_materials':[m.name for m in body.data.materials],'unique_material_names':sorted({m.name for o in export_objects if o.type=='MESH' for m in o.data.materials if m}),'joint_count':len(rig.data.bones),'action_count':len(bpy.data.actions),'weapon_hand_articulation_probe':attachment_probe,'master':{'path':blend.name,'bytes':blend.stat().st_size,'sha256':hashlib.sha256(blend.read_bytes()).hexdigest()},'glb':{'path':glb.name,'bytes':glb.stat().st_size,'sha256':hashlib.sha256(glb.read_bytes()).hexdigest()},'limitations':['provisional authored detail; no qualified semantic actions or runtime playback validation','no final visual approval','component topology/materials/skin weights and full hero source contribution still require independent acceptance checks']}
 (out/'a2-report.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))
