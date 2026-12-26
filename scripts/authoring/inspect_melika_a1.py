@@ -40,14 +40,22 @@ mat=bpy.data.materials.new('TEMP neutral studio preview');mat.diffuse_color=(0.4
 preview=body.copy();preview.data=body.data.copy();preview.name='TEMP review body';scene.collection.objects.link(preview); preview.data.materials.clear();preview.data.materials.append(mat); body.hide_render=True
 # Render front and side with three-point studio lighting; axis front is +Y in this source setup unless report suggests otherwise.
 center=Vector(tuple((b[0]+b[1])/2 for b in bounds)); height=bounds[2][1]-bounds[2][0]
-for name,offset,variant in [('front',(0,-4.6,0.1),'normal'),('side',(4.6,0,0.1),'normal'),('back',(0,4.6,0.1),'normal'),('front_no_decimation',(0,-4.6,0.1),'no_dec'),('front_no_armature',(0,-4.6,0.1),'no_arm'),('front_raw_mesh',(0,-4.6,0.1),'raw')]:
+scenarios=[('front',(0,-4.6,0.1),'normal',None,None),('side',(4.6,0,0.1),'normal',None,None),('back',(0,4.6,0.1),'normal',None,None),('front_no_decimation',(0,-4.6,0.1),'no_dec',None,None),('front_no_armature',(0,-4.6,0.1),'no_arm',None,None),('front_raw_mesh',(0,-4.6,0.1),'raw',None,None),('front_decimate_065_inverted',(0,-4.6,0.1),'normal',0.65,True),('front_decimate_050_inverted',(0,-4.6,0.1),'normal',0.50,True),('front_decimate_065_normal',(0,-4.6,0.1),'normal',0.65,False)]
+scenario_metrics=[]
+for name,offset,variant,test_ratio,test_invert in scenarios:
   for modifier in preview.modifiers:
-    if modifier.type=='DECIMATE': modifier.show_render=variant not in ('no_dec','raw')
+    if modifier.type=='DECIMATE':
+      modifier.show_render=variant not in ('no_dec','raw')
+      if test_ratio is not None: modifier.ratio=test_ratio; modifier.invert_vertex_group=test_invert
     if modifier.type=='ARMATURE': modifier.show_render=variant not in ('no_arm','raw')
   bpy.context.view_layer.update()
+  if test_ratio is not None:
+    test_obj=preview.evaluated_get(bpy.context.evaluated_depsgraph_get()); test_mesh=test_obj.to_mesh()
+    scenario_metrics.append({'scenario':name,'requested_ratio':test_ratio,'invert_vertex_group':test_invert,'evaluated_triangles':tri(test_mesh.polygons),'evaluated_vertices':len(test_mesh.vertices)})
+    test_obj.to_mesh_clear()
   camd=bpy.data.cameras.new('TEMP camera '+name); cam=bpy.data.objects.new('TEMP camera '+name,camd);scene.collection.objects.link(cam);cam.location=center+Vector(offset);cam.rotation_euler=(center-cam.location).to_track_quat('-Z','Y').to_euler();camd.type='ORTHO';camd.ortho_scale=height*1.25;scene.camera=cam
   for j,(off,power,size) in enumerate([((-2,-2,2.5),750,3),((2,-1,0.5),420,2),((0,2,1.5),900,2.5)]):
     ld=bpy.data.lights.new(f'TEMP {name} studio {j}','AREA');lo=bpy.data.objects.new(ld.name,ld);scene.collection.objects.link(lo);lo.location=center+Vector(off);ld.energy=power;ld.shape='DISK';ld.size=size;lo.rotation_euler=(center-lo.location).to_track_quat('-Z','Y').to_euler()
   scene.render.filepath=str(out/f'{name}.png');bpy.ops.render.render(write_still=True)
   for obj in [cam]+[o for o in scene.objects if o.name.startswith('TEMP '+name+' studio')]:bpy.data.objects.remove(obj,do_unlink=True)
-report['renders']=['front.png','side.png','back.png','front_no_decimation.png','front_no_armature.png','front_raw_mesh.png'];(out/'inspection.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))
+report['renders']=[name+'.png' for name,_,_,_,_ in scenarios];report['decimation_scenarios']=scenario_metrics;(out/'inspection.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))
