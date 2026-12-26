@@ -96,3 +96,4 @@
 2026-12-26 — A1 build → reports/authoring/melika/A1/6b0bcdf7c21beec4fdcb436407770d98afbfe0f7 — 2100195 bytes, SHA-256 2637774aa797c6131628948b2fa41e64ff02f97a8fb2fe56c43b54b69bec5c5d
 2026-12-26 — A1 build → reports/authoring/melika/A1/53f96bb900fcff13af1e888c873c666c4edadb36 — 2100979 bytes, SHA-256 44f8d6978d08139428361090a51793c5c5020d77c50401610c40d8ad0e60d380
 2026-12-26 — A1 build → reports/authoring/melika/A1/ed3c9d624939edca253f62dd35991c70a078d1dc — 2093144 bytes, SHA-256 819fb6f9b4b5b3240a028f06df54717e4df362fb0e4092762146721bb8e01dbd
+2026-12-26 — A1 failure evidence → reports/authoring/melika/A1/7b84c38d0c952bdad6885075146011246904872f — exit=1

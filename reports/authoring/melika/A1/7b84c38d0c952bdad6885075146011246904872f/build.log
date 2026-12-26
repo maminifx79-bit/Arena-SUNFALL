@@ -1,0 +1,33 @@
+A1 stage: addon import
+A1 stage: MPFB registration
+Log config does not exist. Creating empty template.
+Will rewrite log config /home/runner/work/_temp/mpfb-user-data/mpfb/config/log_levels.json
+[INFO ] services.locationservice ...............: Not adding link to MakeHuman user data, since neither explicit path nor auto-discovery is set in preferences.
+[INFO ] services.locationservice ...............: Creating relevant directory: /home/runner/work/_temp/mpfb-user-data/mpfb/data
+[INFO ] services.locationservice ...............: Creating relevant directory: /home/runner/work/_temp/mpfb-user-data/mpfb/cache
+[INFO ] mpfb.init ..............................: Build info FROM_SOURCE
+[INFO ] mpfb.init ..............................: Online access preference is not enabled. Not checking if MakeHuman is online.
+[INFO ] mpfb.init ..............................: MPFB initialization has finished.
+A1 stage: MPFB registered
+A1 stage: MPFB services imported
+A1 stage: defaults
+A1 stage: create_human
+OBJ import of 'base.obj' took 15.86 ms
+A1 stage: human created
+A1 timing: stage=human_generation elapsed_total_s=0.782
+Info: Saved as "mpfb-generated-start.blend"
+A1 stage: preserved exact generated base and source identity
+A1 timing: stage=generated_base_preservation elapsed_total_s=0.939
+Traceback (most recent call last):
+  File "/home/runner/work/Arena-SUNFALL/Arena-SUNFALL/scripts/rig_diagnostic/run_a1_bounded.py", line 9, in <module>
+    runpy.run_path("scripts/authoring/build_melika_base.py", run_name="__main__")
+  File "<frozen runpy>", line 291, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "scripts/authoring/build_melika_base.py", line 152, in <module>
+    masked_source_fan_triangles = sum(max(0, len(p)-2) for p in masked_source_mesh.polygons)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "scripts/authoring/build_melika_base.py", line 152, in <genexpr>
+    masked_source_fan_triangles = sum(max(0, len(p)-2) for p in masked_source_mesh.polygons)
+                                             ^^^^^^
+TypeError: object of type 'MeshPolygon' has no len()
