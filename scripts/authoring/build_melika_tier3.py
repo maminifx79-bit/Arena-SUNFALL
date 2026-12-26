@@ -141,10 +141,10 @@ def create_scarf():
     rows=18; cols=9; verts=[]; faces=[]
     for j in range(rows):
       t=j/(rows-1)
-      z=1.47-0.58*t
-      cx=-0.045-0.16*t+0.035*sin(2*pi*t)
+      z=1.43-0.54*t
+      cx=-0.095-0.13*t+0.025*sin(2*pi*t)
       cy=-0.13-0.045*sin(pi*t)+0.018*sin(4*pi*t)
-      width=.075*(1-.22*t)
+      width=.062*(1-.22*t)
       for i in range(cols):
         q=i/(cols-1)*2-1
         verts.append((cx+q*width/2,cy-0.018*(1-q*q)+0.01*sin(3*pi*t+q),z+0.012*sin(pi*q+2*pi*t)))
@@ -178,8 +178,8 @@ def create_hair_cap():
     # Authored fitted crown shell: smooth ellipsoidal scalp cap with explicit head weighting.
     # Avoids patchy copied source triangles while leaving the face and brow exposed.
     rings=10; cols=40; verts=[]; faces=[]
-    cx,cy,cz=0.0,-0.005,1.585
-    rx,ry,rz=.094,.102,.108
+    cx,cy,cz=0.0,-0.005,1.59
+    rx,ry,rz=.112,.120,.118
     for j in range(rings):
       theta=.035+(1.46-.035)*j/(rings-1)
       for i in range(cols):
@@ -313,9 +313,16 @@ glb=out/'melika-tier3-provisional.glb'
 bpy.ops.export_scene.gltf(filepath=str(glb),export_format='GLB',use_selection=True,export_apply=False,export_animations=False,export_skins=True,export_morph=False)
 # Readback file hashes and structural inventory after export.
 body_eval=body.evaluated_get(bpy.context.evaluated_depsgraph_get());evalmesh=body_eval.to_mesh();body_tris=sum(max(0,len(p.vertices)-2) for p in evalmesh.polygons);body_eval.to_mesh_clear()
-all_tri=0
+all_tri=0;vertex_count=0;blended_vertices=0;unweighted_vertices=0
 for o in export_objects:
     if o.type=='MESH':
       ev=o.evaluated_get(bpy.context.evaluated_depsgraph_get());m=ev.to_mesh();all_tri+=sum(max(0,len(p.vertices)-2) for p in m.polygons);ev.to_mesh_clear()
-report={'schema':'sunfall.melika.A2-provisional.v1','source_master_sha256':source_sha,'source_master_bytes':src.stat().st_size,'source_identity':source_id,'starting_base_sha256':json.loads((src.parent/'generation-recipe.json').read_text())['generated_start_base']['sha256'] if (src.parent/'generation-recipe.json').exists() else None,'authored_objects':[o.name for o in export_objects],'authored_components':{'surface_panels':[o.name for o in panels],'scarf':scarf.name,'hair':[haircap.name,lock1.name,lock2.name],'weapons':[o.name for pair in weapons for o in pair]},'body_evaluated_triangles':body_tris,'exported_character_evaluated_triangles':all_tri,'body_materials':[m.name for m in body.data.materials],'unique_material_names':sorted({m.name for o in export_objects if o.type=='MESH' for m in o.data.materials if m}),'joint_count':len(rig.data.bones),'action_count':len(bpy.data.actions),'weapon_hand_articulation_probe':attachment_probe,'master':{'path':blend.name,'bytes':blend.stat().st_size,'sha256':hashlib.sha256(blend.read_bytes()).hexdigest()},'glb':{'path':glb.name,'bytes':glb.stat().st_size,'sha256':hashlib.sha256(glb.read_bytes()).hexdigest()},'limitations':['provisional authored detail; no qualified semantic actions or runtime playback validation','no final visual approval','component topology/materials/skin weights and full hero source contribution still require independent acceptance checks']}
+      for v in o.data.vertices:
+        weights=[g.weight for g in v.groups if g.weight>1e-5]
+        vertex_count+=1
+        blended_vertices+=len(weights)>=2
+        unweighted_vertices+=len(weights)==0
+blend_ratio=blended_vertices/max(1,vertex_count);unweighted_ratio=unweighted_vertices/max(1,vertex_count)
+unique_mats=sorted({m.name for o in export_objects if o.type=='MESH' for m in o.data.materials if m})
+report={'schema':'sunfall.melika.A2-provisional.v1','hero_full_budget_diagnostic':{'triangles':all_tri,'triangle_range':[6000,25000],'joint_count':len(rig.data.bones),'material_count':len(unique_mats),'blended_vertex_ratio':blend_ratio,'minimum_blended_vertex_ratio':0.10,'unweighted_vertex_ratio':unweighted_ratio,'maximum_unweighted_vertex_ratio':0.01,'passes_listed_numeric_floors':6000<=all_tri<=25000 and len(rig.data.bones)>=40 and len(unique_mats)>=5 and blend_ratio>=.10 and unweighted_ratio<=.01},'source_master_sha256':source_sha,'source_master_bytes':src.stat().st_size,'source_identity':source_id,'starting_base_sha256':json.loads((src.parent/'generation-recipe.json').read_text())['generated_start_base']['sha256'] if (src.parent/'generation-recipe.json').exists() else None,'authored_objects':[o.name for o in export_objects],'authored_components':{'surface_panels':[o.name for o in panels],'scarf':scarf.name,'hair':[haircap.name,lock1.name,lock2.name],'weapons':[o.name for pair in weapons for o in pair]},'body_evaluated_triangles':body_tris,'exported_character_evaluated_triangles':all_tri,'body_materials':[m.name for m in body.data.materials],'unique_material_names':sorted({m.name for o in export_objects if o.type=='MESH' for m in o.data.materials if m}),'joint_count':len(rig.data.bones),'action_count':len(bpy.data.actions),'weapon_hand_articulation_probe':attachment_probe,'master':{'path':blend.name,'bytes':blend.stat().st_size,'sha256':hashlib.sha256(blend.read_bytes()).hexdigest()},'glb':{'path':glb.name,'bytes':glb.stat().st_size,'sha256':hashlib.sha256(glb.read_bytes()).hexdigest()},'limitations':['provisional authored detail; no qualified semantic actions or runtime playback validation','no final visual approval','component topology/materials/skin weights and full hero source contribution still require independent acceptance checks']}
 (out/'a2-report.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))
