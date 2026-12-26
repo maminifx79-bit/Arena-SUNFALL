@@ -263,9 +263,19 @@ for suffix in ("Idle_Loop","Walk_Loop","Sword_Attack","Jump_Loop","Death01"):
         for strip in getattr(layer,"strips",[]):
             for bag in getattr(strip,"channelbags",[]):
                 for curve in getattr(bag,"fcurves",[]):
-                    action_fcurves.append({"data_path":curve.data_path,"array_index":curve.array_index})
+                    points=list(curve.keyframe_points)
+                    action_fcurves.append({"data_path":curve.data_path,"array_index":curve.array_index,
+                        "key_count":len(points),"value_min":min((p.co.y for p in points),default=None),
+                        "value_max":max((p.co.y for p in points),default=None),
+                        "frame_min":min((p.co.x for p in points),default=None),"frame_max":max((p.co.x for p in points),default=None)})
     if not action_fcurves:
-        action_fcurves=[{"data_path":fc.data_path,"array_index":fc.array_index} for fc in getattr(action,"fcurves",[])]
+        action_fcurves=[]
+        for fc in getattr(action,"fcurves",[]):
+            points=list(fc.keyframe_points)
+            action_fcurves.append({"data_path":fc.data_path,"array_index":fc.array_index,
+                "key_count":len(points),"value_min":min((p.co.y for p in points),default=None),
+                "value_max":max((p.co.y for p in points),default=None),
+                "frame_min":min((p.co.x for p in points),default=None),"frame_max":max((p.co.x for p in points),default=None)})
     frame_results=[]; clip_start_positions=None; in_place_start_positions=None; local_start_positions=None
     ordered_target=sorted(probe_rig.data.bones,key=bone_depth)
     for frame in sample_frames:
