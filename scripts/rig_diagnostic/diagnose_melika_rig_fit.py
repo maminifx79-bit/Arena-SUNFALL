@@ -145,38 +145,81 @@ emit("anatomical_correspondence", correspondence="exact group name == rest bone 
          if a.group == group_by_name["fingernails"].index and a.weight > 0.05)
          if "fingernails" in group_by_name else 0)
 
-# Actual deformation check: rotate each same-name hand/digit pose bone 20 degrees about local X,
-# evaluate skinned body, compare only source vertices assigned to that exact same-name group.
-# This tests nonzero weight-driven response; it is not a visual/quality acceptance by itself.
-body_eval = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
-base_mesh = body_eval.to_mesh()
-base_positions = [body.matrix_world @ v.co for v in base_mesh.vertices]
-body_eval.to_mesh_clear()
-pose_tests = []
-rig.data.pose_position = "POSE"
-for name in hand_group_names:
-    group = group_by_name.get(name)
-    pb = rig.pose.bones.get(name)
-    if group is None or pb is None:
-        continue
-    ids = [v.index for v in body.data.vertices if any(a.group == group.index and a.weight > 0.05 for a in v.groups)]
-    if not ids:
-        continue
-    pb.rotation_mode = "XYZ"
-    pb.rotation_euler[0] = 0.3490658504
-    bpy.context.view_layer.update()
-    evaluated = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
-    mesh = evaluated.to_mesh()
-    moved = [((body.matrix_world @ mesh.vertices[i].co) - base_positions[i]).length for i in ids]
+# Fit each axis from corresponding group AABB centers to same-name rest-bone segment midpoints.
+# Exact-name mapping is corroborated by anatomy-specific MPFB groups (finger segments and hand);
+# report residuals rather than treating the fit as acceptance by itself.
+fit = {}
+for axis, label in enumerate("xyz"):
+    pairs = []
+    for g in records:
+        if not g.get("group_present") or not g.get("bone_present") or not g.get("vertex_count_weight_gt_0_05", 0):
+            continue
+        gb0, gb1 = g["group_world_bounds_min"], g["group_world_bounds_max"]
+        bh, bt = g["same_name_bone_head_world"], g["same_name_bone_tail_world"]
+        bone_mid = (bh[axis] + bt[axis]) * 0.5
+        group_mid = (gb0[axis] + gb1[axis]) * 0.5
+        pairs.append((bone_mid, group_mid))
+    mx = sum(x for x, _ in pairs) / len(pairs)
+    my = sum(y for _, y in pairs) / len(pairs)
+    slope = sum((x-mx)*(y-my) for x,y in pairs) / sum((x-mx)**2 for x,y in pairs)
+    intercept = my - slope*mx
+    residuals = [y - (slope*x + intercept) for x,y in pairs]
+    fit[label] = {"scale": slope, "translation": intercept, "pairs": len(pairs),
+                  "rms_residual_m": (sum(d*d for d in residuals)/len(residuals))**0.5,
+                  "max_abs_residual_m": max(abs(d) for d in residuals)}
+emit("rest_frame_fit", source="same-name hand/digit group AABB center to rest-bone segment midpoint",
+     per_axis=fit)
+
+# Exercise the uncorrected frame first, then apply the measured affine to all original MPFB rest
+# bones (before any authored accessory chains) and repeat exactly the same skin-response probe.
+def run_pose_tests(label):
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    evaluated = body.evaluated_get(depsgraph)
+    base_mesh = evaluated.to_mesh()
+    base_positions = [body.matrix_world @ v.co for v in base_mesh.vertices]
     evaluated.to_mesh_clear()
-    pose_tests.append({"name": name, "source_vertices": len(ids),
-        "vertices_displaced_gt_1e-5m": sum(d > 1e-5 for d in moved),
-        "max_displacement_m": max(moved) if moved else 0.0,
-        "mean_displacement_m": sum(moved)/len(moved) if moved else 0.0,
-        "rotation_local_x_rad": 0.3490658504})
-    pb.rotation_euler[0] = 0.0
-    bpy.context.view_layer.update()
-rig.data.pose_position = "REST"
-emit("deformation_check", method="same-name vertex group under same-name bone +20deg local X",
-     tests=pose_tests)
+    results = []
+    rig.data.pose_position = "POSE"
+    for name in hand_group_names:
+        group = group_by_name.get(name)
+        pb = rig.pose.bones.get(name)
+        if group is None or pb is None:
+            continue
+        ids = [v.index for v in body.data.vertices
+               if any(a.group == group.index and a.weight > 0.05 for a in v.groups)]
+        if not ids:
+            continue
+        pb.rotation_mode = "XYZ"
+        pb.rotation_euler[0] = 0.3490658504
+        bpy.context.view_layer.update()
+        evaluated = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        mesh = evaluated.to_mesh()
+        moved = [((body.matrix_world @ mesh.vertices[i].co) - base_positions[i]).length for i in ids]
+        evaluated.to_mesh_clear()
+        results.append({"name": name, "source_vertices": len(ids),
+            "vertices_displaced_gt_1e-5m": sum(d > 1e-5 for d in moved),
+            "max_displacement_m": max(moved) if moved else 0.0,
+            "mean_displacement_m": sum(moved)/len(moved) if moved else 0.0,
+            "rotation_local_x_rad": 0.3490658504})
+        pb.rotation_euler[0] = 0.0
+        bpy.context.view_layer.update()
+    rig.data.pose_position = "REST"
+    return results
+
+raw_tests = run_pose_tests("raw")
+emit("deformation_check_raw", method="same-name vertex group under same-name bone +20deg local X",
+     tests=raw_tests)
+bpy.context.view_layer.objects.active = rig
+bpy.ops.object.mode_set(mode="EDIT")
+for eb in rig.data.edit_bones:
+    eb.head = tuple(fit[a]["scale"]*eb.head[i] + fit[a]["translation"] for i,a in enumerate("xyz"))
+    eb.tail = tuple(fit[a]["scale"]*eb.tail[i] + fit[a]["translation"] for i,a in enumerate("xyz"))
+bpy.ops.object.mode_set(mode="OBJECT")
+bpy.context.view_layer.update()
+corrected_tests = run_pose_tests("fitted-rest")
+emit("deformation_check_fitted_rest", correction="per-axis affine fit applied to MPFB rest bones only",
+     per_axis=fit, tests=corrected_tests)
 emit("diagnostic_complete", elapsed_s=round(time.monotonic()-started, 3))
+# Blender 4.5's headless native teardown stalls after large mesh evaluation even though all
+# measurement stages are finished; outputs above are fsync'd. Exit directly after completion.
+os._exit(0)

@@ -3,7 +3,7 @@
 - Schema: `sunfall.execution-state.v1`
 - Branch: `arena/9538811e-arena-sunfall`
 - PRD: `docs/PRD.md` (registered and recovery-verified; do not repeat).
-- Current: **W1 CLOSED; W2 OPEN; R3 selected; A1 not passed. Assigned branch reconciled at `c3566c9bee46745dcf174641f9e2915658df4ecc`; bounded rig-fit/deformation diagnostic prepared but not yet run. No heroine qualification or P1 Gate A completion.**
+- Current: **W1 CLOSED; W2 OPEN; R3 selected; A1 not passed. Assigned branch at `ef9cd6a` with preserved diagnostic run `51896014947`: measured genuine ~0.9m rig rest-frame vertical offset and skin response; affine correction experiment prepared, pending run. No heroine qualification or P1 Gate A completion.**
 
 ## Verified
 
@@ -22,7 +22,7 @@
 
 ## Exact next action
 
-Dispatch the registered `Feasibility probes` workflow on `arena/9538811e-arena-sunfall` with `mode=rig-diagnostic`. That mode skips feasibility rendering/source probes and the reusable A1 production job; it runs `.github/workflows/melika_diagnostic.yml` only. The bounded script regenerates the MPFB base, performs A1's body normalization, records mesh/armature world transforms, exact same-name hand/digit groups and rest-bone correspondences, modifier settings, and evaluates per-group skinned displacement under a 20-degree pose test. It writes fsynced JSONL stage measurements, is externally capped at seven minutes, and has a fifteen-minute job cap with same-branch preservation in an `always()` step. Verify the diagnostic commit and inspect measurements before any full A1 run. Do not claim P0, Gate A, or owner approval without their validators.
+The diagnostic-only run `51896014947` demonstrated a true rig-frame mismatch: same-name hand/finger surface groups are around Z=1.07m while the corresponding rest bones are around Z=0.19m; exact group/bone affine correspondences have 3–6mm RMS residual and raw 20° pose tests displace geometry up to 0.311m. The experiment now fits/apply an affine to MPFB rest bones only, before any authoring chains, then repeats the same deformation checks; `os._exit(0)` follows fsynced outputs to avoid the measured native-teardown stall after completion. Exact next action: commit/push this measurement/correction-test change (if not already present), dispatch `Feasibility probes` on the assigned branch with `mode=rig-diagnostic`, then inspect the preserved `deformation_check_fitted_rest` result. Full A1 remains blocked. Do not claim P0, Gate A, or owner approval without their validators.
 
 ## Measurement follow-up and delivery-storage risk
 
