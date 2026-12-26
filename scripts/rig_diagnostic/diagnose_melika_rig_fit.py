@@ -277,6 +277,32 @@ for ring_count in range(5):
     body.modifiers.remove(dec)
     body.vertex_groups.remove(protect)
 emit("decimation_retention_sweep", results=sweep)
+# Discriminate whether Blender's vertex-group inversion semantics are opposite the current
+# protection assumption. Same source mesh, focal mask, ratio and BVH criterion; only invert toggles.
+inversion_results = []
+for invert in (True, False):
+    protect = body.vertex_groups.new(name=f"Diagnostic_Inversion_{invert}")
+    for idx in face_ids | hand_ids:
+        protect.add([idx], 1.0, "REPLACE")
+    dec = body.modifiers.new(f"Diagnostic_Inversion_Decimate_{invert}", "DECIMATE")
+    dec.decimate_type = "COLLAPSE"
+    dec.ratio = min(1.0, 7200.0 / max(1, source_tris))
+    dec.vertex_group = protect.name
+    dec.invert_vertex_group = invert
+    stage = time.monotonic()
+    bpy.context.view_layer.update()
+    evaluated = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mesh = evaluated.to_mesh()
+    tri_count = sum(max(0, len(p)-2) for p in mesh.polygons)
+    evaluated.to_mesh_clear()
+    bvh = BVHTree.FromObject(evaluated, bpy.context.evaluated_depsgraph_get())
+    inversion_results.append({"invert_vertex_group": invert, "evaluated_triangles": tri_count,
+        "face_retention_35mm": retention(bvh, face_ids),
+        "hand_retention_35mm": retention(bvh, hand_ids),
+        "elapsed_s": time.monotonic()-stage})
+    body.modifiers.remove(dec)
+    body.vertex_groups.remove(protect)
+emit("decimation_inversion_probe", results=inversion_results)
 emit("diagnostic_complete", elapsed_s=round(time.monotonic()-started, 3))
 # Blender 4.5's headless native teardown stalls after large mesh evaluation even though all
 # measurement stages are finished; outputs above are fsync'd. Exit directly after completion.
