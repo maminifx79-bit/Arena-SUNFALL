@@ -230,45 +230,53 @@ def ids_for(names):
     return {v.index for v in body.data.vertices
             if any(a.group in indices and a.weight > 0.05 for a in v.groups)}
 face_ids, hand_ids = ids_for(face_names), ids_for(hand_names)
-protect = body.vertex_groups.new(name="Diagnostic_FaceHands_Protect")
-protected = set(face_ids | hand_ids)
 adjacency = {v.index: set() for v in body.data.vertices}
 for edge in body.data.edges:
     a,b=edge.vertices
     adjacency[a].add(b); adjacency[b].add(a)
-frontier = set(protected)
-for _ in range(2):
-    frontier = {n for i in frontier for n in adjacency[i]} - protected
-    protected.update(frontier)
-for idx in protected:
-    protect.add([idx], 1.0, "REPLACE")
 source_tris = sum(max(0, len(p.vertices)-2) for p in body.data.polygons)
-dec = body.modifiers.new("Diagnostic_Decimate", "DECIMATE")
-dec.decimate_type = "COLLAPSE"
-dec.ratio = min(1.0, 7200.0 / max(1, source_tris))
-dec.vertex_group = protect.name
-dec.invert_vertex_group = True
-stage = time.monotonic()
-bpy.context.view_layer.update()
-evaluated = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
-mesh = evaluated.to_mesh()
-eval_tris = sum(max(0, len(p.vertices)-2) for p in mesh.polygons)
-evaluated.to_mesh_clear()
 from mathutils.bvhtree import BVHTree
-bvh = BVHTree.FromObject(evaluated, bpy.context.evaluated_depsgraph_get())
-def retention(ids):
+def retention(bvh, ids):
     hit = 0
     for idx in ids:
         nearest = bvh.find_nearest(body.matrix_world @ body.data.vertices[idx].co)
         if nearest and nearest[3] <= 0.035:
             hit += 1
     return hit / max(1,len(ids))
-face_retention = retention(face_ids)
-hands_retention = retention(hand_ids)
-emit("decimation_retention_probe", source_triangles=source_tris, evaluated_triangles=eval_tris,
-     requested_ratio=dec.ratio, face_vertices=len(face_ids), hand_vertices=len(hand_ids),
-     face_retention_35mm=face_retention, hand_retention_35mm=hands_retention,
-     elapsed_s=time.monotonic()-stage)
+hand_group_ids = {name: ids_for((name,)) for name in hand_names}
+protected = set(face_ids | hand_ids)
+frontier = set(protected)
+sweep = []
+for ring_count in range(5):
+    if ring_count:
+        frontier = {n for i in frontier for n in adjacency[i]} - protected
+        protected.update(frontier)
+    protect = body.vertex_groups.new(name=f"Diagnostic_Protect_{ring_count}")
+    for idx in protected:
+        protect.add([idx], 1.0, "REPLACE")
+    dec = body.modifiers.new(f"Diagnostic_Decimate_{ring_count}", "DECIMATE")
+    dec.decimate_type = "COLLAPSE"
+    dec.ratio = min(1.0, 7200.0 / max(1, source_tris))
+    dec.vertex_group = protect.name
+    dec.invert_vertex_group = True
+    stage = time.monotonic()
+    bpy.context.view_layer.update()
+    evaluated = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mesh = evaluated.to_mesh()
+    eval_tris = sum(max(0, len(p.vertices)-2) for p in mesh.polygons)
+    evaluated.to_mesh_clear()
+    bvh = BVHTree.FromObject(evaluated, bpy.context.evaluated_depsgraph_get())
+    result = {"transition_rings": ring_count, "source_triangles": source_tris,
+        "evaluated_triangles": eval_tris, "requested_ratio": dec.ratio,
+        "protected_vertices": len(protected), "face_vertices": len(face_ids),
+        "hand_vertices": len(hand_ids), "face_retention_35mm": retention(bvh, face_ids),
+        "hand_retention_35mm": retention(bvh, hand_ids),
+        "per_hand_group_retention_35mm": {name: retention(bvh, ids) for name,ids in hand_group_ids.items()},
+        "elapsed_s": time.monotonic()-stage}
+    sweep.append(result)
+    body.modifiers.remove(dec)
+    body.vertex_groups.remove(protect)
+emit("decimation_retention_sweep", results=sweep)
 emit("diagnostic_complete", elapsed_s=round(time.monotonic()-started, 3))
 # Blender 4.5's headless native teardown stalls after large mesh evaluation even though all
 # measurement stages are finished; outputs above are fsync'd. Exit directly after completion.
