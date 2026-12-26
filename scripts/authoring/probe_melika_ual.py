@@ -44,6 +44,28 @@ normalized = {}
 for src_name in sorted(source_names):
     matches = [dst for dst in target_names if norm(dst) == norm(src_name)]
     if matches: normalized[src_name] = matches
+# Compare skeleton anatomy after height normalization without altering either rig.
+source_points=[source.matrix_world @ p for b in source.data.bones for p in (b.head_local,b.tail_local)]
+target_points=[target.matrix_world @ p for b in target.data.bones for p in (b.head_local,b.tail_local)]
+source_height=max(p.z for p in source_points)-min(p.z for p in source_points)
+target_height=max(p.z for p in target_points)-min(p.z for p in target_points)
+height_scale=target_height/max(source_height,1e-9)
+rest_comparison=[]
+for src_name in sorted(source_names):
+    matches=normalized.get(src_name,[])
+    if len(matches)!=1: continue
+    sb=source.data.bones[src_name]; tb=target.data.bones[matches[0]]
+    sh=source.matrix_world @ sb.head_local; st=source.matrix_world @ sb.tail_local
+    th=target.matrix_world @ tb.head_local; tt=target.matrix_world @ tb.tail_local
+    sd=(st-sh).normalized(); td=(tt-th).normalized()
+    rest_comparison.append({"source_bone":src_name,"target_bone":matches[0],
+        "source_parent":sb.parent.name if sb.parent else None,
+        "target_parent":tb.parent.name if tb.parent else None,
+        "parent_match_normalized":norm(sb.parent.name)==norm(tb.parent.name) if sb.parent and tb.parent else sb.parent is None and tb.parent is None,
+        "source_length_m":(st-sh).length,"target_length_m":(tt-th).length,
+        "length_ratio_target_over_scaled_source":(tt-th).length/max((st-sh).length*height_scale,1e-9),
+        "head_error_after_height_scale_m":(th-sh*height_scale).length,
+        "direction_dot":float(sd.dot(td))})
 
 actions=[]
 for action in bpy.data.actions:
@@ -57,7 +79,7 @@ required = ["idle","walk","run","sprint","jump","fall","land","dodge","block","p
             "light1","light2","light3","heavy","skill1","skill2","skill3","hit","stagger",
             "death","interact","heal","switch"]
 # Alias candidates assist review only. Distinct, semantically appropriate clips remain required.
-aliases={"light1":("sword_attack",),"light2":("attack",),"light3":("attack",),
+aliases={"run":("run","jog"),"light1":("sword_attack",),"light2":("attack",),"light3":("attack",),
          "heavy":("heavy", "power_attack"),"fall":("jump_loop", "fall"),
          "land":("jump_land",),"dodge":("dodge", "roll"),"parry":("parry",),
          "skill1":("spell", "cast"),"skill2":("spell", "cast"),"skill3":("spell", "cast"),
@@ -65,7 +87,7 @@ aliases={"light1":("sword_attack",),"light2":("attack",),"light3":("attack",),
 def candidate_tokens(name, semantic):
     n=name.lower().replace(" ","_")
     tokens=aliases.get(semantic,(semantic,))
-    if semantic in ("idle","walk","run","sprint","jump","hit","death","interact"):
+    if semantic in ("idle","walk","sprint","jump","hit","death","interact"):
         tokens=(semantic,)
     return any(t in n for t in tokens)
 semantic_candidates={key:[a["name"] for a in actions if candidate_tokens(a["name"],key)]
@@ -79,6 +101,9 @@ report={"schema":"sunfall.melika.UAL-compatibility-probe.v1",
  "source_bone_count":len(source_names),"target_armature":target.name,
  "target_bone_count":len(target_names),"exact_bone_name_overlap_count":len(exact),
  "exact_bone_name_overlap":exact,"normalized_name_suggestions":normalized,
+ "normalized_name_coverage_count":len(normalized),"source_rig_height_m":source_height,
+ "target_rig_height_m":target_height,"target_over_source_height_scale":height_scale,
+ "height_normalized_bone_comparison":rest_comparison,
  "imported_actions_count":len(actions),"imported_actions":actions,
  "required_semantic_actions":required,"name_only_candidates_by_semantic":semantic_candidates,
  "direct_compatible":len(exact)==len(source_names),
