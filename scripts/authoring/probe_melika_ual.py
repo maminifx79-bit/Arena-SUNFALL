@@ -6,6 +6,7 @@ This is a compatibility screen, not semantic animation acceptance or a retargete
 import hashlib
 import json
 import lzma
+import math
 import os
 import re
 from pathlib import Path
@@ -197,6 +198,84 @@ def candidate_tokens(name, semantic):
     return any(t in n for t in tokens)
 semantic_candidates={key:[a["name"] for a in actions if candidate_tokens(a["name"],key)]
                      for key in required}
+# Bounded pose-retarget proof on a temporary copy whose rest bones come from surface-region
+# centroids. Sample representative UAL actions; never save this rig or treat the clips as accepted.
+def bone_depth(bone):
+    n=0; parent=bone.parent
+    while parent: n+=1; parent=parent.parent
+    return n
+probe_rig=target.copy(); probe_rig.data=target.data.copy(); probe_rig.name="UALRetargetProbe_Rig"
+bpy.context.collection.objects.link(probe_rig)
+probe_body=body.copy(); probe_body.data=body.data.copy(); probe_body.name="UALRetargetProbe_Body"
+bpy.context.collection.objects.link(probe_body)
+for mod in list(probe_body.modifiers):
+    if mod.type=="ARMATURE": mod.object=probe_rig
+    elif mod.type=="DECIMATE": probe_body.modifiers.remove(mod)
+# Apply the same predicted surface-centroid construction to the temporary duplicate.
+bpy.context.view_layer.objects.active=probe_rig
+bpy.ops.object.mode_set(mode="EDIT")
+edit_bones=probe_rig.data.edit_bones
+root_edit=edit_bones.get("Root") or edit_bones.get("root")
+if root_edit and "pelvis" in group_centers:
+    root_edit.head=probe_rig.matrix_world.inverted() @ Vector((0,0,0))
+    root_edit.tail=probe_rig.matrix_world.inverted() @ group_centers["pelvis"]
+for eb in edit_bones:
+    own=group_centers.get(eb.name)
+    if own is None: continue
+    parent_center=group_centers.get(eb.parent.name) if eb.parent else None
+    child_centers=[group_centers[ch.name] for ch in eb.children if ch.name in group_centers]
+    head=(parent_center+own)*0.5 if parent_center else own.copy()
+    if child_centers: tail=(own+sum(child_centers,Vector())/len(child_centers))*0.5
+    else:
+        old=eb.tail-eb.head
+        axis=(own-parent_center).normalized() if parent_center and (own-parent_center).length>1e-6 else old.normalized()
+        tail=own+axis*max(0.01,old.length*0.5)
+    if (tail-head).length<0.005: tail=head+Vector((0,0,0.005))
+    eb.head=probe_rig.matrix_world.inverted() @ head; eb.tail=probe_rig.matrix_world.inverted() @ tail
+    if eb.parent:
+        kids=[ch for ch in eb.parent.children if ch.name in group_centers]
+        eb.use_connect=bool((eb.parent.name in group_centers and len(kids)==1) or
+                            (eb.parent==root_edit and eb.name=="pelvis" and "pelvis" in group_centers))
+bpy.ops.object.mode_set(mode="OBJECT")
+bpy.context.view_layer.update()
+probe_rig.data.pose_position="POSE"
+base_eval=probe_body.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+base_positions=[probe_body.matrix_world @ v.co for v in base_eval.vertices]
+probe_body.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh_clear()
+source.animation_data_create()
+retarget_trials=[]
+for suffix in ("Idle_Loop","Walk_Loop","Sword_Attack","Jump_Loop","Death01"):
+    action=next((a for a in bpy.data.actions if a.name.endswith("|"+suffix)),None)
+    if action is None: continue
+    source.animation_data.action=action
+    start=float(action.frame_range[0]); end=float(action.frame_range[1]); mid=(start+end)*0.5
+    sample_frames=sorted(set((start,mid,end)))
+    bpy.context.scene.frame_set(int(start)); bpy.context.view_layer.update()
+    first={b.name:source.matrix_world @ source.pose.bones[b.name].matrix for b in source.data.bones}
+    frame_results=[]
+    for frame in sample_frames:
+        bpy.context.scene.frame_set(int(round(frame))); bpy.context.view_layer.update()
+        for pb in probe_rig.pose.bones: pb.matrix=probe_rig.data.bones[pb.name].matrix_local
+        bpy.context.view_layer.update()
+        for sb in sorted(source.data.bones,key=bone_depth):
+            dst_name=mapped_surface_name(sb.name)
+            if not dst_name or dst_name not in probe_rig.pose.bones: continue
+            current=source.matrix_world @ source.pose.bones[sb.name].matrix
+            delta=current @ first[sb.name].inverted()
+            delta_target=surface_rotation.to_4x4() @ delta @ surface_rotation.to_4x4().inverted()
+            rest_world=probe_rig.matrix_world @ probe_rig.data.bones[dst_name].matrix_local
+            desired=delta_target @ rest_world
+            probe_rig.pose.bones[dst_name].matrix=probe_rig.matrix_world.inverted() @ desired
+        bpy.context.view_layer.update()
+        ev=probe_body.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+        positions=[probe_body.matrix_world @ v.co for v in ev.vertices]
+        ev.to_mesh_clear()
+        disp=[(p-q).length for p,q in zip(positions,base_positions)]
+        frame_results.append({"frame":frame,"sampled":len(disp),"moved_gt_1e-5m":sum(x>1e-5 for x in disp),
+            "max_displacement_m":max(disp,default=0),"mean_displacement_m":sum(disp)/max(1,len(disp)),
+            "finite":all(math.isfinite(x) for p in positions for x in p)})
+    retarget_trials.append({"action":action.name,"frames":frame_results,
+        "mapped_source_bones":sum(1 for b in source.data.bones if mapped_surface_name(b.name))})
 landmarks={}
 for name in ("pelvis","spine_01","spine_02","spine_03","neck_01","clavicle_l","upperarm_l","lowerarm_l","hand_l","index_01_l","index_03_l"):
     if name not in source.data.bones or name not in target.data.bones: continue
@@ -223,6 +302,8 @@ report={"schema":"sunfall.melika.UAL-compatibility-probe.v1",
  "surface_centroid_rebuild_ual_test":{"scale":surface_scale,"rotation":[list(r) for r in surface_rotation],
      "translation_m":list(surface_translation),"mapped_bones":len(surface_rebuilt),
      "comparisons":surface_rebuilt,"is_predicted_only_not_saved":True},
+ "temporary_animation_retarget_trials":{"method":"pose delta from first action frame, transformed by anatomy basis, applied to surface-centroid-rebuilt duplicate rig",
+     "trials":retarget_trials,"is_production_asset":False},
  "imported_actions_count":len(actions),"imported_actions":actions,
  "required_semantic_actions":required,"name_only_candidates_by_semantic":semantic_candidates,
  "direct_compatible":len(exact)==len(source_names),
