@@ -1,0 +1,614 @@
+{
+  "schema": "sunfall.melika.UAL-compatibility-probe.v1",
+  "master_sha256": "aa67a1d1e390f184fe43f3bd93897c894ae3d8b5016f20adc0a3c45c7bd375a9",
+  "master_bytes": 2061754,
+  "ual_revision": "8456155dbae7eb861f553a2341871ccae633c857",
+  "ual_archive_path": "/home/runner/work/Arena-SUNFALL/Arena-SUNFALL/assets/sources/quaternius-ual/UAL1_Standard.fbx.xz",
+  "ual_archive_sha256": "cae2abff65654be5561ac05d11e05a03f313a5e5dc8964962121abc42089da6f",
+  "ual_fbx_uncompressed_bytes": 24908124,
+  "ual_fbx_sha256": "05b7912f6926eb023b3bf5133012dca1ee27e41f453909857e1d471e9eacef12",
+  "blender": "4.5.18 LTS",
+  "source_armature": "Armature",
+  "source_bone_count": 52,
+  "target_armature": "Melika_Rig",
+  "target_bone_count": 73,
+  "exact_bone_name_overlap_count": 51,
+  "exact_bone_name_overlap": [
+    "ball_l",
+    "ball_r",
+    "calf_l",
+    "calf_r",
+    "clavicle_l",
+    "clavicle_r",
+    "foot_l",
+    "foot_r",
+    "hand_l",
+    "hand_r",
+    "index_01_l",
+    "index_01_r",
+    "index_02_l",
+    "index_02_r",
+    "index_03_l",
+    "index_03_r",
+    "lowerarm_l",
+    "lowerarm_r",
+    "middle_01_l",
+    "middle_01_r",
+    "middle_02_l",
+    "middle_02_r",
+    "middle_03_l",
+    "middle_03_r",
+    "neck_01",
+    "pelvis",
+    "pinky_01_l",
+    "pinky_01_r",
+    "pinky_02_l",
+    "pinky_02_r",
+    "pinky_03_l",
+    "pinky_03_r",
+    "ring_01_l",
+    "ring_01_r",
+    "ring_02_l",
+    "ring_02_r",
+    "ring_03_l",
+    "ring_03_r",
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "thigh_l",
+    "thigh_r",
+    "thumb_01_l",
+    "thumb_01_r",
+    "thumb_02_l",
+    "thumb_02_r",
+    "thumb_03_l",
+    "thumb_03_r",
+    "upperarm_l",
+    "upperarm_r"
+  ],
+  "normalized_name_suggestions": {
+    "ball_l": [
+      "ball_l"
+    ],
+    "ball_r": [
+      "ball_r"
+    ],
+    "calf_l": [
+      "calf_l"
+    ],
+    "calf_r": [
+      "calf_r"
+    ],
+    "clavicle_l": [
+      "clavicle_l"
+    ],
+    "clavicle_r": [
+      "clavicle_r"
+    ],
+    "foot_l": [
+      "foot_l"
+    ],
+    "foot_r": [
+      "foot_r"
+    ],
+    "hand_l": [
+      "hand_l"
+    ],
+    "hand_r": [
+      "hand_r"
+    ],
+    "index_01_l": [
+      "index_01_l"
+    ],
+    "index_01_r": [
+      "index_01_r"
+    ],
+    "index_02_l": [
+      "index_02_l"
+    ],
+    "index_02_r": [
+      "index_02_r"
+    ],
+    "index_03_l": [
+      "index_03_l"
+    ],
+    "index_03_r": [
+      "index_03_r"
+    ],
+    "lowerarm_l": [
+      "lowerarm_l"
+    ],
+    "lowerarm_r": [
+      "lowerarm_r"
+    ],
+    "middle_01_l": [
+      "middle_01_l"
+    ],
+    "middle_01_r": [
+      "middle_01_r"
+    ],
+    "middle_02_l": [
+      "middle_02_l"
+    ],
+    "middle_02_r": [
+      "middle_02_r"
+    ],
+    "middle_03_l": [
+      "middle_03_l"
+    ],
+    "middle_03_r": [
+      "middle_03_r"
+    ],
+    "neck_01": [
+      "neck_01"
+    ],
+    "pelvis": [
+      "pelvis"
+    ],
+    "pinky_01_l": [
+      "pinky_01_l"
+    ],
+    "pinky_01_r": [
+      "pinky_01_r"
+    ],
+    "pinky_02_l": [
+      "pinky_02_l"
+    ],
+    "pinky_02_r": [
+      "pinky_02_r"
+    ],
+    "pinky_03_l": [
+      "pinky_03_l"
+    ],
+    "pinky_03_r": [
+      "pinky_03_r"
+    ],
+    "ring_01_l": [
+      "ring_01_l"
+    ],
+    "ring_01_r": [
+      "ring_01_r"
+    ],
+    "ring_02_l": [
+      "ring_02_l"
+    ],
+    "ring_02_r": [
+      "ring_02_r"
+    ],
+    "ring_03_l": [
+      "ring_03_l"
+    ],
+    "ring_03_r": [
+      "ring_03_r"
+    ],
+    "root": [
+      "Root"
+    ],
+    "spine_01": [
+      "spine_01"
+    ],
+    "spine_02": [
+      "spine_02"
+    ],
+    "spine_03": [
+      "spine_03"
+    ],
+    "thigh_l": [
+      "thigh_l"
+    ],
+    "thigh_r": [
+      "thigh_r"
+    ],
+    "thumb_01_l": [
+      "thumb_01_l"
+    ],
+    "thumb_01_r": [
+      "thumb_01_r"
+    ],
+    "thumb_02_l": [
+      "thumb_02_l"
+    ],
+    "thumb_02_r": [
+      "thumb_02_r"
+    ],
+    "thumb_03_l": [
+      "thumb_03_l"
+    ],
+    "thumb_03_r": [
+      "thumb_03_r"
+    ],
+    "upperarm_l": [
+      "upperarm_l"
+    ],
+    "upperarm_r": [
+      "upperarm_r"
+    ]
+  },
+  "imported_actions_count": 45,
+  "imported_actions": [
+    {
+      "name": "Armature|Armature|A_TPose",
+      "frame_start": 1.0,
+      "frame_end": 76.0,
+      "duration_frames": 75.0
+    },
+    {
+      "name": "Armature|Armature|Crouch_Fwd_Loop",
+      "frame_start": 1.0,
+      "frame_end": 61.0,
+      "duration_frames": 60.0
+    },
+    {
+      "name": "Armature|Armature|Crouch_Idle_Loop",
+      "frame_start": 1.0,
+      "frame_end": 89.0,
+      "duration_frames": 88.0
+    },
+    {
+      "name": "Armature|Armature|Dance_Loop",
+      "frame_start": 1.0,
+      "frame_end": 31.0,
+      "duration_frames": 30.0
+    },
+    {
+      "name": "Armature|Armature|Death01",
+      "frame_start": 1.0,
+      "frame_end": 73.0,
+      "duration_frames": 72.0
+    },
+    {
+      "name": "Armature|Armature|Driving_Loop",
+      "frame_start": 1.0,
+      "frame_end": 51.0,
+      "duration_frames": 50.0
+    },
+    {
+      "name": "Armature|Armature|Fixing_Kneeling",
+      "frame_start": 1.0,
+      "frame_end": 157.0,
+      "duration_frames": 156.0
+    },
+    {
+      "name": "Armature|Armature|Hit_Chest",
+      "frame_start": 1.0,
+      "frame_end": 11.0,
+      "duration_frames": 10.0
+    },
+    {
+      "name": "Armature|Armature|Hit_Head",
+      "frame_start": 1.0,
+      "frame_end": 14.0,
+      "duration_frames": 13.0
+    },
+    {
+      "name": "Armature|Armature|Idle_Loop",
+      "frame_start": 1.0,
+      "frame_end": 76.0,
+      "duration_frames": 75.0
+    },
+    {
+      "name": "Armature|Armature|Idle_Talking_Loop",
+      "frame_start": 1.0,
+      "frame_end": 89.0,
+      "duration_frames": 88.0
+    },
+    {
+      "name": "Armature|Armature|Idle_Torch_Loop",
+      "frame_start": 1.0,
+      "frame_end": 39.0,
+      "duration_frames": 38.0
+    },
+    {
+      "name": "Armature|Armature|Interact",
+      "frame_start": 1.0,
+      "frame_end": 61.0,
+      "duration_frames": 60.0
+    },
+    {
+      "name": "Armature|Armature|Jog_Fwd_Loop",
+      "frame_start": 1.0,
+      "frame_end": 29.0,
+      "duration_frames": 28.0
+    },
+    {
+      "name": "Armature|Armature|Jump_Land",
+      "frame_start": 1.0,
+      "frame_end": 39.0,
+      "duration_frames": 38.0
+    },
+    {
+      "name": "Armature|Armature|Jump_Loop",
+      "frame_start": 1.0,
+      "frame_end": 76.0,
+      "duration_frames": 75.0
+    },
+    {
+      "name": "Armature|Armature|Jump_Start",
+      "frame_start": 1.0,
+      "frame_end": 41.0,
+      "duration_frames": 40.0
+    },
+    {
+      "name": "Armature|Armature|PickUp_Table",
+      "frame_start": 1.0,
+      "frame_end": 26.0,
+      "duration_frames": 25.0
+    },
+    {
+      "name": "Armature|Armature|Pistol_Aim_Down",
+      "frame_start": 1.0,
+      "frame_end": 6.0,
+      "duration_frames": 5.0
+    },
+    {
+      "name": "Armature|Armature|Pistol_Aim_Neutral",
+      "frame_start": 1.0,
+      "frame_end": 6.0,
+      "duration_frames": 5.0
+    },
+    {
+      "name": "Armature|Armature|Pistol_Aim_Up",
+      "frame_start": 1.0,
+      "frame_end": 6.0,
+      "duration_frames": 5.0
+    },
+    {
+      "name": "Armature|Armature|Pistol_Idle_Loop",
+      "frame_start": 1.0,
+      "frame_end": 51.0,
+      "duration_frames": 50.0
+    },
+    {
+      "name": "Armature|Armature|Pistol_Reload",
+      "frame_start": 1.0,
+      "frame_end": 51.0,
+      "duration_frames": 50.0
+    },
+    {
+      "name": "Armature|Armature|Pistol_Shoot",
+      "frame_start": 1.0,
+      "frame_end": 20.0,
+      "duration_frames": 19.0
+    },
+    {
+      "name": "Armature|Armature|Punch_Cross",
+      "frame_start": 1.0,
+      "frame_end": 31.0,
+      "duration_frames": 30.0
+    },
+    {
+      "name": "Armature|Armature|Punch_Jab",
+      "frame_start": 1.0,
+      "frame_end": 27.0,
+      "duration_frames": 26.0
+    },
+    {
+      "name": "Armature|Armature|Push_Loop",
+      "frame_start": 1.0,
+      "frame_end": 81.0,
+      "duration_frames": 80.0
+    },
+    {
+      "name": "Armature|Armature|Roll",
+      "frame_start": 1.0,
+      "frame_end": 45.0,
+      "duration_frames": 44.0
+    },
+    {
+      "name": "Armature|Armature|Roll_RM",
+      "frame_start": 1.0,
+      "frame_end": 45.0,
+      "duration_frames": 44.0
+    },
+    {
+      "name": "Armature|Armature|Sitting_Enter",
+      "frame_start": 1.0,
+      "frame_end": 40.0,
+      "duration_frames": 39.0
+    },
+    {
+      "name": "Armature|Armature|Sitting_Exit",
+      "frame_start": 1.0,
+      "frame_end": 32.0,
+      "duration_frames": 31.0
+    },
+    {
+      "name": "Armature|Armature|Sitting_Idle_Loop",
+      "frame_start": 1.0,
+      "frame_end": 51.0,
+      "duration_frames": 50.0
+    },
+    {
+      "name": "Armature|Armature|Sitting_Talking_Loop",
+      "frame_start": 1.0,
+      "frame_end": 89.0,
+      "duration_frames": 88.0
+    },
+    {
+      "name": "Armature|Armature|Spell_Simple_Enter",
+      "frame_start": 1.0,
+      "frame_end": 17.0,
+      "duration_frames": 16.0
+    },
+    {
+      "name": "Armature|Armature|Spell_Simple_Exit",
+      "frame_start": 1.0,
+      "frame_end": 14.0,
+      "duration_frames": 13.0
+    },
+    {
+      "name": "Armature|Armature|Spell_Simple_Idle_Loop",
+      "frame_start": 1.0,
+      "frame_end": 64.0,
+      "duration_frames": 63.0
+    },
+    {
+      "name": "Armature|Armature|Spell_Simple_Shoot",
+      "frame_start": 1.0,
+      "frame_end": 16.0,
+      "duration_frames": 15.0
+    },
+    {
+      "name": "Armature|Armature|Sprint_Loop",
+      "frame_start": 1.0,
+      "frame_end": 21.0,
+      "duration_frames": 20.0
+    },
+    {
+      "name": "Armature|Armature|Swim_Fwd_Loop",
+      "frame_start": 1.0,
+      "frame_end": 41.0,
+      "duration_frames": 40.0
+    },
+    {
+      "name": "Armature|Armature|Swim_Idle_Loop",
+      "frame_start": 1.0,
+      "frame_end": 101.0,
+      "duration_frames": 100.0
+    },
+    {
+      "name": "Armature|Armature|Sword_Attack",
+      "frame_start": 1.0,
+      "frame_end": 47.0,
+      "duration_frames": 46.0
+    },
+    {
+      "name": "Armature|Armature|Sword_Attack_RM",
+      "frame_start": 1.0,
+      "frame_end": 47.0,
+      "duration_frames": 46.0
+    },
+    {
+      "name": "Armature|Armature|Sword_Idle",
+      "frame_start": 1.0,
+      "frame_end": 51.0,
+      "duration_frames": 50.0
+    },
+    {
+      "name": "Armature|Armature|Walk_Formal_Loop",
+      "frame_start": 1.0,
+      "frame_end": 41.0,
+      "duration_frames": 40.0
+    },
+    {
+      "name": "Armature|Armature|Walk_Loop",
+      "frame_start": 1.0,
+      "frame_end": 41.0,
+      "duration_frames": 40.0
+    }
+  ],
+  "required_semantic_actions": [
+    "idle",
+    "walk",
+    "run",
+    "sprint",
+    "jump",
+    "fall",
+    "land",
+    "dodge",
+    "block",
+    "parry",
+    "light1",
+    "light2",
+    "light3",
+    "heavy",
+    "skill1",
+    "skill2",
+    "skill3",
+    "hit",
+    "stagger",
+    "death",
+    "interact",
+    "heal",
+    "switch"
+  ],
+  "name_only_candidates_by_semantic": {
+    "idle": [
+      "Armature|Armature|Crouch_Idle_Loop",
+      "Armature|Armature|Idle_Loop",
+      "Armature|Armature|Idle_Talking_Loop",
+      "Armature|Armature|Idle_Torch_Loop",
+      "Armature|Armature|Pistol_Idle_Loop",
+      "Armature|Armature|Sitting_Idle_Loop",
+      "Armature|Armature|Spell_Simple_Idle_Loop",
+      "Armature|Armature|Swim_Idle_Loop",
+      "Armature|Armature|Sword_Idle"
+    ],
+    "walk": [
+      "Armature|Armature|Walk_Formal_Loop",
+      "Armature|Armature|Walk_Loop"
+    ],
+    "run": [],
+    "sprint": [
+      "Armature|Armature|Sprint_Loop"
+    ],
+    "jump": [
+      "Armature|Armature|Jump_Land",
+      "Armature|Armature|Jump_Loop",
+      "Armature|Armature|Jump_Start"
+    ],
+    "fall": [
+      "Armature|Armature|Jump_Loop"
+    ],
+    "land": [
+      "Armature|Armature|Jump_Land"
+    ],
+    "dodge": [
+      "Armature|Armature|Roll",
+      "Armature|Armature|Roll_RM"
+    ],
+    "block": [],
+    "parry": [],
+    "light1": [
+      "Armature|Armature|Sword_Attack",
+      "Armature|Armature|Sword_Attack_RM"
+    ],
+    "light2": [
+      "Armature|Armature|Sword_Attack",
+      "Armature|Armature|Sword_Attack_RM"
+    ],
+    "light3": [
+      "Armature|Armature|Sword_Attack",
+      "Armature|Armature|Sword_Attack_RM"
+    ],
+    "heavy": [],
+    "skill1": [
+      "Armature|Armature|Spell_Simple_Enter",
+      "Armature|Armature|Spell_Simple_Exit",
+      "Armature|Armature|Spell_Simple_Idle_Loop",
+      "Armature|Armature|Spell_Simple_Shoot"
+    ],
+    "skill2": [
+      "Armature|Armature|Spell_Simple_Enter",
+      "Armature|Armature|Spell_Simple_Exit",
+      "Armature|Armature|Spell_Simple_Idle_Loop",
+      "Armature|Armature|Spell_Simple_Shoot"
+    ],
+    "skill3": [
+      "Armature|Armature|Spell_Simple_Enter",
+      "Armature|Armature|Spell_Simple_Exit",
+      "Armature|Armature|Spell_Simple_Idle_Loop",
+      "Armature|Armature|Spell_Simple_Shoot"
+    ],
+    "hit": [
+      "Armature|Armature|Hit_Chest",
+      "Armature|Armature|Hit_Head"
+    ],
+    "stagger": [],
+    "death": [
+      "Armature|Armature|Death01"
+    ],
+    "interact": [
+      "Armature|Armature|Interact"
+    ],
+    "heal": [],
+    "switch": []
+  },
+  "direct_compatible": false,
+  "limitations": [
+    "no retargeting performed",
+    "name candidates are not semantic acceptance",
+    "no deformation or pose quality review",
+    "no export or runtime budget validation"
+  ]
+}
