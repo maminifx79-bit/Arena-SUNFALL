@@ -356,6 +356,12 @@ bpy.context.view_layer.objects.active=rig
 bpy.ops.object.mode_set(mode="EDIT")
 for eb in rig.data.edit_bones:
     eb.head,eb.tail=original_rest[eb.name]
+root_bone=bpy.context.object.data.edit_bones.get("Root") or bpy.context.object.data.edit_bones.get("root")
+pelvis_center=group_centers.get("pelvis")
+if root_bone and pelvis_center:
+    root_bone.head=rig.matrix_world.inverted() @ Vector((0,0,0))
+    root_bone.tail=rig.matrix_world.inverted() @ pelvis_center
+    root_bone.use_connect=False
 for eb in rig.data.edit_bones:
     own=group_centers.get(eb.name)
     if own is None: continue
@@ -375,7 +381,8 @@ for eb in rig.data.edit_bones:
     eb.tail=rig.matrix_world.inverted() @ tail
     if eb.parent:
         siblings=[ch for ch in eb.parent.children if ch.name in group_centers]
-        eb.use_connect=bool(eb.parent.name in group_centers and len(siblings)==1)
+        eb.use_connect=bool((eb.parent.name in group_centers and len(siblings)==1) or
+                            (eb.parent==root_bone and eb.name=="pelvis" and pelvis_center is not None))
     else:
         eb.use_connect=False
 bpy.ops.object.mode_set(mode="OBJECT")
