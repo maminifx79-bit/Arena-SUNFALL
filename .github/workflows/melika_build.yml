@@ -68,6 +68,17 @@ jobs:
           cat "$SUNFALL_MELIKA_OUT/build.log"
           printf '%s\n' "$result" > "$SUNFALL_MELIKA_OUT/exit-status.txt"
           exit "$result"
+      - name: Reopen and verify saved A1 editable master
+        if: always()
+        env:
+          SUNFALL_MELIKA_MASTER: ${{ runner.temp }}/melika-A1/melika-base-rigged.blend
+          SUNFALL_MELIKA_VERIFY_OUT: ${{ runner.temp }}/melika-A1/readback
+        run: |
+          if [[ -f "$SUNFALL_MELIKA_MASTER" ]]; then
+            python -u scripts/authoring/verify_melika_master.py
+          else
+            echo "No editable A1 master exists to reopen; preserve the build failure evidence."
+          fi
       - name: Preserve A1 outputs and diagnostics on assigned branch
         if: always()
         env:
