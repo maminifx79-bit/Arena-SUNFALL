@@ -303,6 +303,36 @@ for invert in (True, False):
     body.modifiers.remove(dec)
     body.vertex_groups.remove(protect)
 emit("decimation_inversion_probe", results=inversion_results)
+# Budget feasibility for a materially different strategy: keep original focal source polygons
+# intact and simplify only the non-focal partition. Report how many original triangles must be
+# retained as the focal surface before attempting any join/weld implementation.
+face_adjacency = {i: set() for i in range(len(body.data.vertices))}
+for edge in body.data.edges:
+    a,b=edge.vertices
+    face_adjacency[a].add(b); face_adjacency[b].add(a)
+region = set(face_ids | hand_ids)
+partition_counts = []
+for rings in range(5):
+    if rings:
+        region |= {n for i in tuple(region) for n in face_adjacency[i]}
+    stats = {"rings": rings, "region_vertices": len(region), "focal_triangles_any": 0,
+             "focal_triangles_all": 0, "focal_triangles_majority": 0,
+             "rest_triangles_after_any_partition": 0}
+    for poly in body.data.polygons:
+        verts = tuple(poly.vertices)
+        tri = max(0, len(verts)-2)
+        inside = sum(i in region for i in verts)
+        if inside:
+            stats["focal_triangles_any"] += tri
+        if inside == len(verts):
+            stats["focal_triangles_all"] += tri
+        if inside * 2 >= len(verts):
+            stats["focal_triangles_majority"] += tri
+        if inside == 0:
+            stats["rest_triangles_after_any_partition"] += tri
+    partition_counts.append(stats)
+emit("preserve_original_focal_partition_budget", total_source_triangles=source_tris,
+     full_body_allocation_target=8000, counts=partition_counts)
 emit("diagnostic_complete", elapsed_s=round(time.monotonic()-started, 3))
 # Blender 4.5's headless native teardown stalls after large mesh evaluation even though all
 # measurement stages are finished; outputs above are fsync'd. Exit directly after completion.
