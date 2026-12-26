@@ -305,11 +305,13 @@ body_tris_source = sum(max(0, len(p.vertices) - 2) for p in body.data.polygons)
 print(f"A1 stage: decimate source_tris={body_tris_source}", flush=True)
 dec = body.modifiers.new("A1_BodyBudget_Decimate", "DECIMATE")
 dec.decimate_type = "COLLAPSE"
-dec.ratio = min(1.0, 7200.0 / max(1, body_tris_source))
+# The old 0.1947 ratio visibly collapsed large regions. Existing-master render trials show
+# 0.60 without mask inversion retains the source silhouette while remaining inside the FULL cap.
+dec.ratio = 0.60
 dec.vertex_group = protect.name
-# Invert the protection mask so zero-weight vertices are eligible for collapse while the
-# semantic face/hand vertices (weight 1) receive no decimation pressure.
-dec.invert_vertex_group = True
+# Non-inverted weights preserve the face/hand mask; this path is kept only as a retopology
+# reduction step and must still pass explicit surface-shape diagnostics and later visual review.
+dec.invert_vertex_group = False
 print("A1 stage: decimate evaluate", flush=True)
 bpy.context.view_layer.update()
 eval_obj = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
@@ -321,11 +323,45 @@ source_attr_values = [int(item.value) for item in source_attr_eval.data] if sour
 source_tagged_output_tris = sum(max(0, len(poly.vertices)-2) for poly, source_id in zip(eval_mesh.polygons, source_attr_values)
                                 if 0 <= source_id < len(source_faces))
 source_tagged_unique_faces = len({v for v in source_attr_values if 0 <= v < len(source_faces)})
+# Independently compare actual output triangle centroids to the registered source surface in
+# both directions. This tests geometric correspondence after reduction; it does not rely on
+# Blender's propagated face-ID attribute, which is explicitly diagnostic-only.
+from mathutils.bvhtree import BVHTree
+source_bvh = BVHTree.FromPolygons([v.co.copy() for v in body.data.vertices], [tuple(p.vertices) for p in body.data.polygons], all_triangles=False)
+output_bvh = BVHTree.FromPolygons([v.co.copy() for v in eval_mesh.vertices], [tuple(p.vertices) for p in eval_mesh.polygons], all_triangles=False)
+def triangle_centroids(mesh_vertices, mesh_polygons):
+    out = []
+    for poly in mesh_polygons:
+        ids = list(poly.vertices)
+        for i in range(1, len(ids)-1):
+            out.append((mesh_vertices[ids[0]].co + mesh_vertices[ids[i]].co + mesh_vertices[ids[i+1]].co) / 3.0)
+    return out
+source_samples = triangle_centroids(body.data.vertices, body.data.polygons)
+output_samples = triangle_centroids(eval_mesh.vertices, eval_mesh.polygons)
+def nearest_distances(tree, samples):
+    vals=[]
+    for pt in samples:
+        hit=tree.find_nearest(pt)
+        vals.append(float(hit[3]) if hit else float('inf'))
+    return vals
+def distance_summary(vals):
+    ordered=sorted(vals)
+    return {"samples":len(vals), "median_m":ordered[len(ordered)//2], "p95_m":ordered[min(len(ordered)-1, int(len(ordered)*0.95))],
+            "max_m":ordered[-1], "fraction_within_0_035m":sum(v<=0.035 for v in vals)/max(1,len(vals))}
+source_to_output_distance = nearest_distances(output_bvh, source_samples)
+output_to_source_distance = nearest_distances(source_bvh, output_samples)
+source_surface_correspondence = {"source_triangle_centroids_to_output_surface":distance_summary(source_to_output_distance),
+    "output_triangle_centroids_to_source_surface":distance_summary(output_to_source_distance),
+    "interpretation":"bidirectional geometric proximity diagnostic for decimator-derived output; not by itself a PRD acceptance pass or literal surviving face identity"}
 source_lineage_diagnostic = {"output_triangles": triangles,
     "output_face_attribute_present": bool(source_attr_eval),
     "faces_tagged_with_registered_source_ids": sum(1 for v in source_attr_values if 0 <= v < len(source_faces)),
     "unique_registered_source_face_ids_on_output": source_tagged_unique_faces,
     "output_triangles_on_tagged_polygons_candidate_only": source_tagged_output_tris, "generated_face_ids_preserved_on_output": False,
+    "registered_source_fan_triangles_before_reduction": source_triangles_registered,
+    "decimation_operation": {"type": dec.decimate_type, "ratio": dec.ratio, "vertex_group": dec.vertex_group,
+                              "invert_vertex_group": dec.invert_vertex_group},
+    "bidirectional_surface_correspondence": source_surface_correspondence,
     "candidate_fraction_of_final_triangles": source_tagged_output_tris / max(1, triangles),
     "prd_7_4_pass": None,
     "limitation": "propagated face-ID attribute is a diagnostic, not sufficient to establish geometric source-triangle contribution after decimation"}
