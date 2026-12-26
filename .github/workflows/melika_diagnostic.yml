@@ -47,7 +47,7 @@ jobs:
           mkdir -p "$SUNFALL_DIAGNOSTIC_OUT"
           set +e
           timeout --signal=TERM --kill-after=20s 7m \
-            python -u scripts/rig_diagnostic/diagnose_melika_rig_fit.py \
+            python -u scripts/rig_diagnostic/run_diagnostic_bounded.py \
             > "$SUNFALL_DIAGNOSTIC_OUT/diagnostic.log" 2>&1
           result=$?
           cat "$SUNFALL_DIAGNOSTIC_OUT/diagnostic.log"

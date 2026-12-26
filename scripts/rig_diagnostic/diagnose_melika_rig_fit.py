@@ -293,7 +293,7 @@ for invert in (True, False):
     bpy.context.view_layer.update()
     evaluated = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
     mesh = evaluated.to_mesh()
-    tri_count = sum(max(0, len(p)-2) for p in mesh.polygons)
+    tri_count = sum(max(0, len(p.vertices)-2) for p in mesh.polygons)
     evaluated.to_mesh_clear()
     bvh = BVHTree.FromObject(evaluated, bpy.context.evaluated_depsgraph_get())
     inversion_results.append({"invert_vertex_group": invert, "evaluated_triangles": tri_count,
