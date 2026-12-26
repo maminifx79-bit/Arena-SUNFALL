@@ -57,6 +57,8 @@ def pbr_material(name,base,kind,metal,rough):
     mat=bpy.data.materials.new(name); mat.use_nodes=True
     nodes=mat.node_tree.nodes; links=mat.node_tree.links; bs=nodes.get('Principled BSDF')
     bs.inputs['Metallic'].default_value=metal; bs.inputs['Roughness'].default_value=rough
+    if name in ('Melika_Dark_Hair','Melika_Charcoal_Leather') and 'Specular IOR Level' in bs.inputs:
+      bs.inputs['Specular IOR Level'].default_value=0.16
     img=nodes.new('ShaderNodeTexImage'); img.image=tex; img.label='Hand-authored patterned base color'; links.new(img.outputs['Color'],bs.inputs['Base Color'])
     return mat
 
@@ -181,8 +183,8 @@ def create_hair_cap():
     # Authored fitted crown shell: smooth ellipsoidal scalp cap with explicit head weighting.
     # Avoids patchy copied source triangles while leaving the face and brow exposed.
     rings=10; cols=40; verts=[]; faces=[]
-    cx,cy,cz=0.0,-0.055,1.58
-    rx,ry,rz=.128,.140,.128
+    cx,cy,cz=0.0,-0.105,1.59
+    rx,ry,rz=.128,.140,.132
     for j in range(rings):
       theta=.035+(1.46-.035)*j/(rings-1)
       for i in range(cols):
