@@ -55,9 +55,10 @@ def bone_point(obj,name,endpoint="head"):
     if bone is None: return None
     local=bone.head_local if endpoint=="head" else bone.tail_local
     return obj.matrix_world @ local
-def anatomical_basis(obj):
+def anatomical_basis(obj,swap_side_labels=False):
     pelvis=bone_point(obj,"pelvis"); neck=bone_point(obj,"neck_01")
-    left=bone_point(obj,"clavicle_l"); right=bone_point(obj,"clavicle_r")
+    left_name,right_name=("clavicle_r","clavicle_l") if swap_side_labels else ("clavicle_l","clavicle_r")
+    left=bone_point(obj,left_name); right=bone_point(obj,right_name)
     if not all((pelvis,neck,left,right)):
         raise RuntimeError(f"Rig {obj.name} lacks pelvis/neck/clavicle alignment landmarks")
     z=(neck-pelvis).normalized()
@@ -65,11 +66,14 @@ def anatomical_basis(obj):
     y=z.cross(x).normalized()
     x=y.cross(z).normalized()
     return pelvis,neck,Matrix((x,y,z)).transposed()
-source_pelvis_point,source_upper_point,source_basis=anatomical_basis(source)
-target_pelvis_point,target_upper_point,target_basis=anatomical_basis(target)
-height_scale=(target_upper_point-target_pelvis_point).length/max((source_upper_point-source_pelvis_point).length,1e-9)
-rotation=target_basis @ source_basis.transposed()
-translation=target_pelvis_point-(rotation @ source_pelvis_point)*height_scale
+def fit_frames(swap_side_labels=False):
+    sp,sn,sbasis=anatomical_basis(source,swap_side_labels)
+    tp,tn,tbasis=anatomical_basis(target,False)
+    scale=(tn-tp).length/max((sn-sp).length,1e-9)
+    transform=tbasis @ sbasis.transposed()
+    offset=tp-(transform @ sp)*scale
+    return scale,transform,offset
+height_scale,rotation,translation=fit_frames(False)
 rest_comparison=[]
 for src_name in sorted(source_names):
     matches=normalized.get(src_name,[])
@@ -86,6 +90,31 @@ for src_name in sorted(source_names):
         "length_ratio_target_over_scaled_source":(tt-th).length/max((st-sh).length*height_scale,1e-9),
         "head_error_after_anatomical_basis_alignment_m":(th-(rotation @ (sh*height_scale)+translation)).length,
         "direction_dot_after_alignment":float((rotation @ sd).dot(td))})
+# Test whether apparent left/right inversion is a coordinate convention mismatch. This maps
+# source *_l bones to target *_r (and vice versa), fits the lateral basis accordingly, and reports
+# rather than silently selecting the mapping.
+swap_scale,swap_rotation,swap_translation=fit_frames(True)
+def swap_side(name):
+    if name.endswith("_l"): return name[:-2]+"_r"
+    if name.endswith("_r"): return name[:-2]+"_l"
+    if name=="Root": return "Root"
+    return name
+side_swapped=[]
+for src_name in sorted(source_names):
+    dst_name=swap_side(src_name)
+    if dst_name=="Root": dst_name="root" if "root" in target_names else dst_name
+    if dst_name not in target_names: continue
+    sb=source.data.bones[src_name]; tb=target.data.bones[dst_name]
+    sh=source.matrix_world @ sb.head_local; st=source.matrix_world @ sb.tail_local
+    th=target.matrix_world @ tb.head_local; tt=target.matrix_world @ tb.tail_local
+    sd=(st-sh).normalized(); td=(tt-th).normalized()
+    parent_expected=swap_side(sb.parent.name) if sb.parent else None
+    if parent_expected=="Root": parent_expected="root" if "root" in target_names else parent_expected
+    side_swapped.append({"source_bone":src_name,"target_bone":dst_name,
+        "parent_match_after_side_swap":(parent_expected==tb.parent.name if tb.parent else parent_expected is None),
+        "head_error_after_alignment_m":(th-(swap_rotation @ (sh*swap_scale)+swap_translation)).length,
+        "length_ratio_target_over_scaled_source":(tt-th).length/max((st-sh).length*swap_scale,1e-9),
+        "direction_dot_after_alignment":float((swap_rotation @ sd).dot(td))})
 
 actions=[]
 for action in bpy.data.actions:
@@ -133,6 +162,8 @@ report={"schema":"sunfall.melika.UAL-compatibility-probe.v1",
  "target_rig_height_m":target_height,"pelvis_to_neck_scale":height_scale,
  "pelvis_anchor_translation_m":list(translation),"anatomical_basis_alignment_rotation":[list(r) for r in rotation],
  "height_normalized_bone_comparison":rest_comparison,"selected_landmark_coordinates":landmarks,
+ "side_swapped_mapping_test":{"scale":swap_scale,"rotation":[list(r) for r in swap_rotation],
+     "translation_m":list(swap_translation),"mapped_bones":len(side_swapped),"comparisons":side_swapped},
  "imported_actions_count":len(actions),"imported_actions":actions,
  "required_semantic_actions":required,"name_only_candidates_by_semantic":semantic_candidates,
  "direct_compatible":len(exact)==len(source_names),
